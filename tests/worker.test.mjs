@@ -157,7 +157,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     assert.equal(contract.status, 200);
     assert.deepEqual(
       await contract.json(),
-      JSON.parse(await readFile("openapi.json", "utf8")),
+      JSON.parse(await readFile("openapi31.json", "utf8")),
     );
   });
 
@@ -181,19 +181,19 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   it("redirects legacy URLs directly to the current page and format", async () => {
     for (const [from, to, status] of [
       ["/online-payments/plugins/", "/plugins/", 301],
-      ["/ai-features/", "/ai/", 301],
-      ["/ai-features/setup/index.md", "/ai/setup/index.md", 301],
+      ["/ai/", "/ai/", 301],
+      ["/ai/setup/index.md", "/ai/setup/index.md", 301],
       [
-        "/developer-resources/authorization/oauth",
+        "/resources/authorization/oauth",
         "/resources/authorization/oauth/",
         301,
       ],
       [
-        "/developer-resources/errors/index.mdx",
+        "/resources/errors/index.mdx",
         "/resources/errors/index.mdx",
         301,
       ],
-      ["/resources/open-banking/", "/open-banking/", 301],
+      ["/open-banking/", "/open-banking/", 301],
       ["/docs/online-payments/features/open-banking/", "/open-banking/", 302],
       ["/tools/ai/setup/index.md", "/ai/setup/index.md", 301],
       ["/tools/account/roles/", "/resources/account/roles/", 301],
@@ -262,6 +262,22 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
       assert.equal(response.status, 301);
       assert.equal(response.headers.get("location"), url);
     }
+  });
+
+  it("redirects retired core schema pages to their tag sections", async () => {
+    const response = await fetchWorker("/api/schemas/Checkout/", {
+      redirect: "manual",
+    });
+    assert.equal(response.status, 301);
+    const target = new URL(
+      response.headers.get("location"),
+      "https://developer.sumup.com",
+    );
+    assert.equal(target.pathname, "/api/tags/checkouts/");
+    assert.equal(target.hash, "#checkouts-object-checkout");
+    const tag = await fetchWorker(target.pathname);
+    assert.equal(tag.status, 200);
+    assert.match(await tag.text(), /id="checkouts-object-checkout"/);
   });
 
   it("redirects the retired contact page to SumUp", async () => {
