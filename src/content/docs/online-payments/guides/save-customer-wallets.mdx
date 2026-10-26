@@ -9,7 +9,7 @@ import Callout from "@components/content/Callout";
 
 Save a customer's Apple Pay or Google Pay wallet to charge it later, for example for a monthly subscription. The customer authorizes the setup in their wallet. Your server uses the saved token for future charges.
 
-This guide is for merchants who show their own Apple Pay or Google Pay button. To save cards that customers type into the Payment Widget, see [Save Customer Cards](/online-payments/guides/tokenization-with-payment-sdk/).
+This guide is for merchants who show their own Apple Pay or Google Pay button. To save cards that customers type into the Payment Widget, see [Save Customer Cards](/online-payments/guides/saved-cards/).
 
 ## How it works
 
@@ -34,7 +34,7 @@ Make sure that:
 - Apple Pay or Google Pay already works on your website. If not, follow the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide first.
 - You make all SumUp API calls from your server with your secret API key. Never use the secret API key in the browser.
 - If you use OAuth, your access token includes the [`payment_instruments` and `payments` scopes](/resources/authorization/oauth/).
-- You have a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) for testing.
+- You have a [sandbox merchant account](/tools/sandbox/) for testing.
 
 If you use an SDK, initialize the client as shown in its [setup guide](/tools/sdks/). Set `SUMUP_API_KEY` for the HTTP examples. The Go examples use `ctx` for the request context and `encoding/json` for wallet payloads. The Rust examples use `serde_json` for wallet payloads.
 
@@ -966,7 +966,7 @@ Run these steps each time a payment is due. Your server initiates the charge usi
 
 [Retrieve the charge checkout](/api/checkouts/get/) to confirm its status is `PAID`. If the result is uncertain, reconcile that checkout before attempting another charge. See [Check an uncertain payment](/online-payments/guides/response-handling/#check-an-uncertain-payment).
 
-Keep `credentials_on_file.initiator` set to `merchant` because the customer isn't present. For details, see [Customer-initiated and merchant-initiated payments](/online-payments/guides/tokenization-with-payment-sdk/#customer-initiated-and-merchant-initiated-payments).
+Keep `credentials_on_file.initiator` set to `merchant` because the customer isn't present. For details, see [Customer-initiated and merchant-initiated payments](/online-payments/guides/saved-cards/recurring-payments/#customer-initiated-and-merchant-initiated-payments).
 
 Set `credentials_on_file.usage` as follows:
 
@@ -1052,6 +1052,6 @@ See [Testing](/online-payments/testing/) for test cards and failure scenarios.
 
 ## Next steps
 
-- [Save Customer Cards](/online-payments/guides/tokenization-with-payment-sdk/)
+- [Save Customer Cards](/online-payments/guides/saved-cards/)
 - [Response Handling](/online-payments/guides/response-handling/)
 - [Refunds](/online-payments/guides/refund/)
