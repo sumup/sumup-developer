@@ -1,0 +1,347 @@
+---
+title: Manage Cloud API readers
+description: List paired readers, check their status, update their details, and unpair them.
+sidebar:
+  order: 4
+  label: Manage readers
+---
+
+These operations apply to readers paired with your merchant. Follow the [setup and pairing guide](/terminal-payments/cloud-api/setup/) before managing a reader.
+
+## Reader Settings (Menu Lock)
+
+These Cloud API endpoints let you require a 4-digit passcode before anyone can open the menu on a paired Solo reader. Use the merchant code and reader ID from [pairing](/terminal-payments/cloud-api/setup/#pairing-solo-reader-via-cloud-api). Authenticate with the same Bearer API key as the other reader requests on this page.
+
+Menu lock applies to Solo readers running firmware **3.3.44.0 or higher**. Solo Lite and other reader models are rejected with `422` and error type `UNSUPPORTED_DEVICE_MODEL`. A Solo reader on an older firmware version, or a reader whose firmware status is unavailable, is rejected with `422` and error type `UNSUPPORTED_FIRMWARE_VERSION`.
+
+### Update Reader Settings
+
+Send a `PATCH` request to enable or disable menu lock and set the passcode. The reader must be online. A `200` response means the reader applied the update.
+
+The SDK examples use an authenticated client and the merchant code and reader ID from pairing. In Go, import `github.com/sumup/sumup-go/secret` for the passcode value.
+
+<CodeGroup title="Update Reader Settings">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl -X PATCH \
+      https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/settings \
+      -H "Authorization: Bearer $SUMUP_API_KEY" \
+      -H 'Content-Type: application/json' \
+      -d '{
+            "menu_lock": {
+              "enabled": true,
+              "passcode": "1234"
+            }
+          }'
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const settings = await client.readers.settings.update(merchantCode, readerId, {
+      menu_lock: {
+        enabled: true,
+        passcode: "1234",
+      },
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var settings = await client.Readers.Settings.UpdateAsync(
+        merchantCode,
+        readerId,
+        new UpdateReaderSettingsRequest
+        {
+            MenuLock = new UpdateReaderSettingsRequestMenuLock
+            {
+                Enabled = true,
+                Passcode = "1234",
+            },
+        });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    import com.sumup.sdk.models.readers.settings.UpdateReaderSettingsRequest;
+    import com.sumup.sdk.models.readers.settings.UpdateReaderSettingsRequestMenuLock;
+
+    var settings = client.readers().settings().update(
+        merchantCode,
+        readerId,
+        UpdateReaderSettingsRequest.builder()
+            .menuLock(UpdateReaderSettingsRequestMenuLock.builder()
+                .enabled(true)
+                .passcode("1234")
+                .build())
+            .build()
+    );
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    settings, err := client.Readers.Settings.Update(ctx, merchantCode, readerID, sumup.ReaderSettingsUpdateParams{
+        MenuLock: sumup.UpdateReaderSettingsRequestMenuLock{
+            Enabled:  new(true),
+            Passcode: new(secret.New("1234")),
+        },
+    })
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    settings = client.readers.settings.update(
+        merchant_code,
+        reader_id,
+        menu_lock={
+            "enabled": True,
+            "passcode": "1234",
+        },
+    )
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    let settings = client.readers().settings().update(
+        &merchant_code,
+        &reader_id,
+        sumup::resources::readers::settings::UpdateRequest::builder()
+            .menu_lock(
+                sumup::resources::readers::settings::UpdateRequestMenuLock::builder()
+                    .enabled(true)
+                    .passcode(sumup::secret::Secret::new("1234"))
+                    .build(),
+            )
+            .build(),
+    ).await?;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $settings = $sumup->readers()->settings()->update($merchantCode, $readerId, [
+        'menu_lock' => [
+            'enabled' => true,
+            'passcode' => '1234',
+        ],
+    ]);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    require "sumup"
+
+    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
+
+    settings = client.readers.settings.update(
+      merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
+      reader_id: "READER_ID",
+      body: {menu_lock: {enabled: true, passcode: "1234"}}
+    )
+    ```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "data": {
+    "status": "applied",
+    "menu_lock": {
+      "enabled": true,
+      "passcode": "1234"
+    }
+  }
+}
+```
+
+The `menu_lock` object in the response contains only the fields you sent.
+
+`menu_lock` is required and must include at least one of `enabled` or `passcode`. Omitted fields keep their current values. `passcode` is a 4-digit numeric string, for example `"1234"`. When you enable menu lock on a reader that does not already have a passcode, include `passcode` in that same request.
+
+If the reader is offline, the update is rejected with `422` and error type `READER_OFFLINE`. If the reader does not acknowledge the update in time, the response is `504` with error type `READER_ACTION_TIMEOUT`. If the reader cannot apply the update, the response is `422` with error type `READER_ACTION_FAILED`.
+
+### Get Reader Settings
+
+Retrieve the menu lock settings for a reader.
+
+<CodeGroup title="Get Reader Settings">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl \
+      https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/settings \
+      -H "Authorization: Bearer $SUMUP_API_KEY"
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const settings = await client.readers.settings.get(merchantCode, readerId);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var settings = await client.Readers.Settings.GetAsync(merchantCode, readerId);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var settings = client.readers().settings().get(merchantCode, readerId);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    settings, err := client.Readers.Settings.Get(ctx, merchantCode, readerID)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    settings = client.readers.settings.get(merchant_code, reader_id)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    let settings = client.readers().settings().get(&merchant_code, &reader_id).await?;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $settings = $sumup->readers()->settings()->get($merchantCode, $readerId);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    require "sumup"
+
+    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
+
+    settings = client.readers.settings.get(
+      merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
+      reader_id: "READER_ID"
+    )
+    ```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+Example response:
+
+```json
+{
+  "data": {
+    "menu_lock": {
+      "enabled": true,
+      "passcode": "1234"
+    }
+  }
+}
+```
+
+When the reader is online, the response is the settings reported by the device. When the reader is offline, the response is the last saved menu lock, which can differ from the configuration currently on the device. If the reader is offline and no settings have been saved, the response is `404`.
+
+The same timeout and failure errors as [Update Reader Settings](#update-reader-settings) apply when the reader is online but cannot return its settings.
+
+On the Solo reader, when menu lock is enabled, opening the menu prompts for the passcode on the lock screen. Entering the correct code unlocks the menu. An incorrect code shows an error and allows another attempt.
+
+## List Connected Readers
+
+List all readers connected to your merchant account.
+
+<CodeGroup title="List Connected Readers">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers \
+      -H "Authorization: Bearer $SUMUP_API_KEY"
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const readers = await client.readers.list(merchantCode)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var readers = await client.Readers.ListAsync(merchantCode);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var readers = client.readers().list(merchantCode);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    readers, err := client.Readers.List(ctx, merchantCode)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    readers = client.readers.list(merchant_code)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    let readers = client.readers().list(&merchant_code).await?;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    require "sumup"
+
+    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
+
+    readers = client.readers.list(merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"))
+    ```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+Read the [List API endpoint documentation](/api/readers/list) for details on the API request, examples, and parameter descriptions.
+
+## Check Reader Pairing
+
+Check the pairing status of a specific reader.
+
+Read the [Retrieve a Reader endpoint documentation](/api/readers/get) for details on the API request, examples, and parameter descriptions.
+
+## Get Reader Status
+
+Get the last known status for a Reader
+
+Read the [Get Reader Status endpoint documentation](/api/readers/get-status) for details on the API request, examples, and parameter descriptions.
+
+## Update Reader
+
+Update the data of a specific reader.
+
+Check the [Update a Reader endpoint documentation](/api/readers/update) for details on the API request, examples, and parameter descriptions.
+
+## Delete Reader
+
+Delete a reader from the Cloud API. After doing this, you also need to physically disconnect the reader using its menu.
+
+Check the [Delete a Reader endpoint documentation](/api/readers/delete) for details on the API request, examples, and parameter descriptions.
+
+## Unpairing Solo Reader
+
+In order to unpair a reader from the merchant account, two steps are required:
+
+1. [Delete Reader](#delete-reader) from the Merchant account (via Readers API).
+2. [Disconnect Reader](#disconnect-reader-physically) (manually via Solo).
+
+### Disconnect Reader Physically
+
+<Steps>
+
+1. Open the menu drawer on your Solo.
+2. Go to **Connections**.
+3. Select **API** from the menu.
+4. Tap on **Disconnect**.
+
+</Steps>
+
+Your Solo device is now disconnected.
+
+## API reference
+
+[Look up all reader operations and request fields](/api/tags/readers/).

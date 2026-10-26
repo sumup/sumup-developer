@@ -1,0 +1,128 @@
+---
+title: Create a customer
+description: Create a customer with your own identifier before saving a payment card.
+sidebar:
+  order: 1
+  label: Create a customer
+---
+
+## Creating Customer
+
+Create a customer on your server. Replace `MYCUSTOMERID-123` with the customer's ID from your system. The [Customer schema](/api/schemas/Customer/) requires only `customer_id`.
+
+For cURL, set `SUMUP_API_KEY` to your secret API key. For the SDK examples, [set up a server-side client](/tools/sdks/) first.
+
+<CodeGroup title="Create a customer">
+<CodeGroupItem label="cURL">
+
+```bash
+curl https://api.sumup.com/v0.1/customers \
+  -H "Authorization: Bearer $SUMUP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":"MYCUSTOMERID-123"}'
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="JavaScript">
+
+```ts
+const customer = await client.customers.create({
+  customer_id: "MYCUSTOMERID-123",
+});
+```
+
+</CodeGroupItem>
+<CodeGroupItem label=".NET">
+
+```csharp
+var response = await client.Customers.CreateAsync(new Customer
+{
+    CustomerId = "MYCUSTOMERID-123",
+});
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="Java">
+
+```java
+var customer = client.customers().create(
+    Customer.builder().customerId("MYCUSTOMERID-123").build()
+);
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="Go">
+
+```go
+customer, err := client.Customers.Create(ctx, sumup.CustomersCreateParams{
+    CustomerID: "MYCUSTOMERID-123",
+})
+if err != nil {
+    return err
+}
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="Python">
+
+```py
+customer = client.customers.create(customer_id="MYCUSTOMERID-123")
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="Rust">
+
+```rust
+let customer = client
+    .customers()
+    .create(
+        sumup::customers::CreateRequest::builder()
+            .customer_id("MYCUSTOMERID-123")
+            .build(),
+    )
+    .await?;
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="PHP">
+
+```php
+$customer = $sumup->customers()->create([
+    'customer_id' => 'MYCUSTOMERID-123',
+]);
+```
+
+</CodeGroupItem>
+<CodeGroupItem label="Ruby">
+
+```ruby
+customer = client.customers.create(body: { customer_id: "MYCUSTOMERID-123" })
+```
+
+</CodeGroupItem>
+</CodeGroup>
+
+The API returns `201 Created` and the customer details. Use the same `customer_id` when you save the card and when you charge it later.
+
+### Optional personal details
+
+If you need to include [personal details](/api/schemas/PersonalDetails/), add `personal_details` to the same request. For example, use this request body instead of the one above to include an email address, date of birth, and address.
+
+```json
+{
+  "customer_id": "MYCUSTOMERID-123",
+  "personal_details": {
+    "email": "customer@example.com",
+    "birth_date": "1990-01-15",
+    "address": {
+      "country": "DE",
+      "line_1": "Example Street 1",
+      "line_2": "Apartment 2"
+    }
+  }
+}
+```
+
+## Next step
+
+[Save the customer's card](/online-payments/guides/saved-cards/save-card/) using the same `customer_id`.

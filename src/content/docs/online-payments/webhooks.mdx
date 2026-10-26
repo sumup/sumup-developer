@@ -13,7 +13,7 @@ The event is similar to one in real-life, where you’re awaiting your favorite 
 
 ## Events
 
-At this time our system only allows you to get notified about a status change for a checkout. To subscribe to an event, specify a `return_url` parameter upon [checkout creation](/api/checkouts/create).
+This integration sends `CHECKOUT_STATUS_CHANGED` events. Subscribe by setting `return_url` during [checkout creation](/api/checkouts/create/). Cloud API reader payments use a [different event payload](/terminal-payments/cloud-api/payments/#receive-transaction-results).
 
 New events may be introduced at any time, without prior notice. Your application has to be able to cope with such. Our recommendation would be to silently ignore unknown events.
 
