@@ -1,0 +1,342 @@
+---
+title: Signed webhooks
+description: Receive signed event notifications from SumUp, verify webhook signatures, and test your integration with a checkout payment.
+sidebar:
+  order: 60
+---
+
+Signed webhooks notify your application about changes to checkouts, sales, members, readers, and roles in your SumUp account. This guide uses `checkouts.paid` to show how to receive and verify a payment notification.
+
+Create an event destination to choose [which events to receive](#events) and where SumUp sends them. If you use `return_url` on individual checkouts, see [checkout status callbacks](/online-payments/webhooks/). Those callbacks use a different payload and do not include the event destination signature.
+
+## Before you begin
+
+- Choose a [sandbox merchant account](/online-payments/testing/#setting-up-a-sandbox-merchant-account) for testing.
+- Deploy an endpoint that accepts HTTP POST requests at a public HTTPS URL, such as `https://example.com/events`. Use port 443. SumUp rejects localhost and private network addresses.
+- Install a [SumUp SDK](/tools/sdks/) with event handlers. To retrieve the checkout in the examples, use a [secret API key](/resources/authorization/api-keys/) or an [OAuth access token](/resources/authorization/oauth/) for the same merchant account.
+
+## Create an event destination
+
+1. In the SumUp Dashboard, open [Event destinations](https://me.sumup.com/settings/event-destinations) for your sandbox merchant account.
+2. Select **Create event destination**.
+3. Enter a **Name**, **URL**, and **Description**. Use the HTTPS URL of your endpoint.
+4. Under **Events**, select `checkouts.paid`.
+5. Select **Create**.
+6. Copy the signing secret from the confirmation screen and store it on your server as `SUMUP_EVENT_SECRET`.
+
+Each destination has its own signing secret. Use it to verify deliveries. Use your API credentials to retrieve resources. The subscription applies to the merchant account, so you can omit `return_url` when creating checkouts.
+
+## Receive and verify events
+
+1. Read the raw request body and the complete `X-SumUp-Webhook-Signature` header. Parsing and reformatting the JSON before verification can invalidate the signature.
+2. Pass both values to the SDK's event handler. It checks the signature and timestamp before calling your code.
+3. Process the verified event or save it in a durable queue. Record the event ID so a second delivery cannot repeat the same action.
+4. Return an empty `204 No Content` response as soon as processing or storage succeeds. Acknowledge and ignore event types you don't handle.
+
+Return `400` for an invalid signature or malformed payload. If a temporary failure prevents you from processing or storing an event, return `500` so SumUp can [retry the delivery](#retries).
+
+### Event payload
+
+A `checkouts.paid` notification contains a reference to the checkout.
+
+```json
+{
+  "id": "event_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "type": "checkouts.paid",
+  "created_at": "2026-10-15T12:00:00Z",
+  "object": {
+    "id": "e552de3b-1777-4c91-bdb8-756967678572",
+    "type": "checkout",
+    "url": "https://api.sumup.com/v0.1/checkouts/e552de3b-1777-4c91-bdb8-756967678572"
+  }
+}
+```
+
+Use `id` to identify the event and `object.id` to find the checkout. Fetching the resource returns its current state. It may have changed since the event occurred, and deleted resources may no longer be available.
+
+### SDK examples
+
+Call the function for your language from your HTTP POST route with the original body bytes and signature header. Each example verifies the request, fetches the checkout for `checkouts.paid`, and logs the event and checkout IDs. Other event types go to an empty fallback handler.
+
+<Tabs syncKey="sdk-language">
+  <TabItem label="TypeScript / JavaScript">
+
+Set `SUMUP_API_KEY` to your secret API key to retrieve the checkout.
+
+```ts
+import SumUp from "@sumup/sdk";
+
+const client = new SumUp({ apiKey: process.env.SUMUP_API_KEY });
+const events = client.eventsHandler(
+  process.env.SUMUP_EVENT_SECRET!,
+  () => {},
+);
+events.on("checkouts.paid", async (event) => {
+  const checkout = await event.fetchObject();
+  console.info("Checkout paid", event.id, checkout.id);
+});
+
+export async function receiveEvent(body: Uint8Array, signature: string) {
+  await events.handle(body, signature);
+}
+```
+
+With Express, use `express.raw({ type: "application/json", inflate: false })` before any JSON middleware. See the complete [Node.js receiver](https://github.com/sumup/sumup-ts/tree/main/examples/events-nodejs), or the [Bun](https://github.com/sumup/sumup-ts/tree/main/examples/events-bun) and [Deno](https://github.com/sumup/sumup-ts/tree/main/examples/events-deno) examples.
+
+  </TabItem>
+  <TabItem label="Python">
+
+Set `SUMUP_API_KEY` to your secret API key to retrieve the checkout.
+
+```py
+import os
+
+from sumup import Sumup
+from sumup.events import CheckoutPaidEvent
+
+client = Sumup(api_key=os.environ["SUMUP_API_KEY"])
+events = client.events_handler(os.environ["SUMUP_EVENT_SECRET"], lambda event: None)
+
+
+@events.on_checkout_paid
+def checkout_paid(event: CheckoutPaidEvent) -> None:
+    checkout = event.fetch_object()
+    print("Checkout paid", event.id, checkout.id)
+
+
+def receive_event(body: bytes, signature: str) -> None:
+    events.handle(body, signature)
+```
+
+For async servers, use `AsyncSumup`, async callbacks, `await events.handle(...)`, and `await event.fetch_object_async()`. See the complete [Flask](https://github.com/sumup/sumup-py/tree/main/examples/events-flask) and [FastAPI](https://github.com/sumup/sumup-py/tree/main/examples/events-fastapi) receivers.
+
+  </TabItem>
+  <TabItem label="PHP">
+
+Set `SUMUP_API_KEY` to your secret API key to retrieve the checkout.
+
+```php
+<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use SumUp\Events\CheckoutPaidEvent;
+use SumUp\Events\EventNotification;
+use SumUp\SumUp;
+
+$client = new SumUp();
+$events = $client->eventsHandler(
+    getenv('SUMUP_EVENT_SECRET'),
+    static function (EventNotification $event): void {}
+)->onCheckoutPaid(static function (CheckoutPaidEvent $event): void {
+    $checkout = $event->fetchObject();
+    error_log('Checkout paid ' . $event->id . ' ' . $checkout?->id);
+});
+
+function receiveEvent(string $body, string $signature): void
+{
+    global $events;
+    $events->handle($body, $signature);
+}
+```
+
+Read the body with `file_get_contents('php://input')` and the signature from `$_SERVER['HTTP_X_SUMUP_WEBHOOK_SIGNATURE']`. See the complete [PHP receiver](https://github.com/sumup/sumup-php/blob/main/examples/events.php).
+
+  </TabItem>
+  <TabItem label="Go">
+
+Set `SUMUP_API_KEY` to your secret API key to retrieve the checkout.
+
+```go
+package receiver
+
+import (
+    "context"
+    "log"
+    "os"
+
+    "github.com/sumup/sumup-go"
+)
+
+func ReceiveEvent(ctx context.Context, body []byte, signature string) error {
+    client := sumup.NewClient()
+    events, err := client.EventsHandler(
+        os.Getenv("SUMUP_EVENT_SECRET"),
+        func(context.Context, sumup.EventNotification) error { return nil },
+    )
+    if err != nil {
+        return err
+    }
+    if err := events.OnCheckoutPaid(func(ctx context.Context, event *sumup.CheckoutPaidEvent) error {
+        _, err := event.FetchObject(ctx)
+        if err != nil {
+            return err
+        }
+        log.Printf("Checkout paid %s %s", event.ID, event.Object.ID)
+        return nil
+    }); err != nil {
+        return err
+    }
+    return events.Handle(ctx, body, signature)
+}
+```
+
+Use `http.MaxBytesReader` before `io.ReadAll` and read the signature with `r.Header.Get(sumup.EventSignatureHeader)`. See the complete [Go receiver](https://github.com/sumup/sumup-go/tree/main/example/events).
+
+  </TabItem>
+  <TabItem label="C# / .NET">
+
+Set `SUMUP_ACCESS_TOKEN` to an access token that can read the checkout.
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using SumUp;
+
+public static class EventReceiver
+{
+    public static async Task ReceiveEventAsync(
+        byte[] body, string signature, CancellationToken cancellationToken = default)
+    {
+        using var client = new SumUpClient();
+        var secret = Environment.GetEnvironmentVariable("SUMUP_EVENT_SECRET")
+            ?? throw new InvalidOperationException("Set SUMUP_EVENT_SECRET.");
+        var events = client.CreateEventsHandler(secret, (_, _) => Task.CompletedTask);
+        events.OnCheckoutPaid(async (notification, token) =>
+        {
+            var checkout = await notification.FetchObjectAsync(cancellationToken: token);
+            Console.WriteLine($"Checkout paid {notification.Id} {checkout?.Id}");
+        });
+        await events.HandleAsync(body, signature, cancellationToken);
+    }
+}
+```
+
+Pass the bytes read from `HttpRequest.Body` and `request.Headers[EventSignature.HeaderName].ToString()`. See the complete [ASP.NET Core receiver](https://github.com/sumup/sumup-dotnet/tree/main/examples/Events).
+
+  </TabItem>
+  <TabItem label="Java">
+
+Set `SUMUP_API_KEY` to your secret API key to retrieve the checkout.
+
+```java
+import com.sumup.sdk.SumUpClient;
+
+public final class EventReceiver {
+    public static void receiveEvent(byte[] body, String signature) {
+        var client = new SumUpClient();
+        var events = client.eventsHandler(
+            System.getenv("SUMUP_EVENT_SECRET"), event -> {});
+        events.onCheckoutPaid(event -> {
+            var checkout = event.fetchObject();
+            System.out.printf("Checkout paid %s %s%n", event.id(), checkout.id());
+        });
+        events.handle(body, signature);
+    }
+}
+```
+
+Read the original request bytes and the header named by `EventSignature.HEADER_NAME`. See the complete [Java HTTP receiver](https://github.com/sumup/sumup-java/tree/main/examples/events).
+
+  </TabItem>
+  <TabItem label="Rust">
+
+Set `SUMUP_API_KEY` to your secret API key to retrieve the checkout. Run this function in an async runtime such as Tokio.
+
+```rust
+use sumup::{Client, SdkError};
+use sumup::events::{EventNotification, FetchObject};
+
+pub async fn receive_event(
+    body: &[u8],
+    signature: &str,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let client = Client::default();
+    let secret = std::env::var("SUMUP_EVENT_SECRET")?;
+    let mut events = client.events_handler(
+        &secret,
+        |_event: EventNotification, _client: Client| async {},
+    );
+    events.on_checkout_paid(|event, _client| async move {
+        let checkout = event.fetch_object().await?;
+        println!("Checkout paid {} {:?}", event.id, checkout.id);
+        Ok::<(), SdkError>(())
+    })?;
+    events.handle(body, signature).await?;
+    Ok(())
+}
+```
+
+Pass the original request bytes and the header named by `sumup::events::SIGNATURE_HEADER`. See the complete [Axum receiver](https://github.com/sumup/sumup-rs/blob/main/examples/events.rs).
+
+  </TabItem>
+</Tabs>
+
+### Verify signatures manually
+
+If you don't use an SDK, verify each request before parsing the JSON. SumUp sends the signing timestamp and signature in this header format.
+
+```text
+X-SumUp-Webhook-Signature: t=<unix timestamp>,v1=<hex HMAC>
+```
+
+1. Extract `t` and `v1`. Reject missing or malformed values.
+2. Check that `t`, in Unix seconds, is within five minutes of your server time. Keep your server clock synchronized.
+3. Append the raw request body bytes to the UTF-8 bytes of `v1:<timestamp>:`, using the exact `t` value from the header.
+4. Compute the HMAC-SHA256 digest of those bytes with the destination's signing secret as the key.
+5. Decode the hexadecimal `v1` value and compare it with the digest using a constant-time comparison. Reject the request if they differ.
+
+If you queue events, verify them when they arrive. Checking the timestamp again when a worker reads the queue can reject a valid event after a delay.
+
+## Test your integration
+
+1. [Create a checkout](/api/checkouts/create) for the sandbox merchant account that owns the destination. Save the checkout ID.
+2. Complete the payment with a [test card for a successful payment](/online-payments/testing/#test-successful-payments).
+3. Check your application logs for `Checkout paid` followed by the event ID and the checkout ID you saved.
+4. In the SumUp Dashboard, open the destination and check that the delivery succeeded. Your endpoint should have returned `204`.
+
+If no event arrives, check the merchant account, subscription, and endpoint URL. If verification fails, check the destination's signing secret, the original body bytes, and your server clock.
+
+## Events
+
+Select the event types your application needs in the destination settings.
+
+| Resource  | Event types                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| Checkouts | `checkouts.created`, `checkouts.updated`, `checkouts.paid`, `checkouts.failed`, `checkouts.expired` |
+| Sales     | `sales.completed`, `sales.updated`                                                                  |
+| Members   | `members.created`, `members.updated`, `members.deleted`                                             |
+| Readers   | `readers.created`, `readers.deleted`                                                                |
+| Roles     | `roles.created`, `roles.updated`, `roles.deleted`                                                   |
+
+## Retries
+
+SumUp uses the HTTP response from your endpoint to decide whether to retry a delivery.
+
+| Result                                                          | What SumUp does                                                |
+| --------------------------------------------------------------- | -------------------------------------------------------------- |
+| Any `2xx` response                                              | Marks the delivery as successful.                              |
+| Network error, timeout, `408`, `425`, `429`, or `5xx`           | Retries until the attempt limit is reached.                    |
+| `410 Gone`                                                      | Deactivates the destination and stops sending events to it.    |
+| Redirect or any other `4xx` response, including `403 Forbidden` | Stops retrying this delivery. SumUp does not follow redirects. |
+
+The base delay starts at 5 seconds and doubles up to 10 minutes. SumUp varies each delay by up to 20%. A valid `Retry-After` header on a retryable response can extend the delay to one hour.
+
+### Duplicate and out-of-order events
+
+SumUp can deliver the same event more than once, and events can arrive out of order. Use the event `id` to recognize duplicates across retries and manual redeliveries. The signature and signing timestamp can change on each attempt.
+
+If a delivery fails permanently, use the API to check the current state of the resource. For example, [retrieve the checkout](/api/checkouts/get) and [check its status](/online-payments/guides/response-handling/) before updating the order.
+
+## Identify SumUp webhook requests
+
+SumUp Webhooks sends JSON notifications by HTTPS POST to endpoints that merchants register as event destinations. The service sends requests when subscribed events occur and [retries failed deliveries](#retries). It does not crawl websites.
+
+Look for this `User-Agent` in your server or firewall logs.
+
+```http
+User-Agent: SumUp-Webhooks/1.0 (+https://developer.sumup.com/)
+```
+
+Anyone can set this header. Always [verify the signature](#receive-and-verify-events) before processing a notification. If a firewall returns `403`, SumUp won't retry that delivery.
