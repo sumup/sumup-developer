@@ -1,49 +1,58 @@
 ---
 title: Sale
-description: A sale records what was sold and connects the commercial event to its payments.
+description: A sale records the items sold, their prices, and the associated payments.
 sidebar:
-  order: 30
+  order: 50
 ---
 
-A sale is the commercial record of an exchange between a merchant and a
-customer. It answers **what was sold**, independently of how the customer paid.
+A sale records what a merchant sold, including the items, prices, discounts,
+taxes, and associated payments. Use the [Sales API](/api/tags/sales/) to read
+this information for reporting or bookkeeping.
 
-A sale can contain business details such as:
+## Choose the right API
 
-- Items and quantities
-- Taxes, discounts, and tips
-- The sales channel, device, or location
-- The total amount and associated payments
+| If you need to…                                                                                                  | Use                                         |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Read what the merchant sold and for how much                                                                     | [Sales API](/api/tags/sales/)               |
+| Collect payment with an [online checkout](/tools/glossary/checkout/)                                             | [Checkouts API](/api/tags/checkouts/)       |
+| Inspect a [transaction](/tools/glossary/transaction/), check its refund or chargeback history, or issue a refund | [Transactions API](/api/tags/transactions/) |
 
-Keeping the commercial record separate from payment processing lets a merchant
-record what was sold even when a purchase uses multiple payments or a method
-such as cash.
+## Choose an operation
 
-## How sales, checkouts, and transactions relate
+- [List sales](/api/sales/list/) to browse recent sales by latest activity.
+- [Search sales](/api/sales/search/) to find summary records by date, payment
+  outcome, or sales channel.
+- [Get a sale](/api/sales/get/) to retrieve item lines and payments using the
+  sale `id` from a list or search result.
 
-Use these terms to describe different parts of the same flow:
+List and search cover the last two years. For older sales, see how to
+[download reports from the SumUp Dashboard](https://help.sumup.com/en-GB/articles/1br5lK4GCnWFYJ84SE83dp-my-sales-report).
 
-| Term                                        | Purpose                                                                 |
-| ------------------------------------------- | ----------------------------------------------------------------------- |
-| Sale                                        | Records what the customer is buying and the associated payments.        |
-| [Checkout](/tools/glossary/checkout/)       | Carries the amount, currency, and instructions used to collect payment. |
-| [Transaction](/tools/glossary/transaction/) | Records the outcome of a payment attempt and related financial events.  |
+## Understand sale and payment status
 
-In a typical online purchase, your system holds the order or basket. You create
-a checkout for the amount to collect, and payment processing produces a
-transaction. You then use the payment result to update the order in your system.
+The Sales API returns sales that closed fully paid, including sales whose
+payments were later refunded or charged back. Every returned sale has
+`state: "CLOSED"`. In search, the `PAID` payment filter includes original sales
+that were later refunded. Include both `PAID` and `CHARGED_BACK` when filtering
+by payment outcome for reconciliation.
 
-The exact relationship depends on the integration. A merchant can split one
-sale across multiple payments, and a cash payment does not require an online
-checkout.
+Search filters and sorts sales by close date, using the creation date when the
+close date is unavailable. A later chargeback leaves the original close date
+unchanged. Searching recent close dates finds newly closed sales. To check for
+later changes to older sales, revisit their original date ranges. The Sales API
+has no webhooks for sale changes.
 
-## Sales in the public API
+## Work with amounts and payments
 
-The [Sales API](/api/tags/sales/) exposes fully paid, closed sales, including
-item lines and a `payments` array. It does not return unfinished or unpaid
-sales. Your own order or basket can exist before payment; that does not mean
-it is already available as a sale through the Sales API.
+Amounts are integers in minor units. For example, `1234` with EUR and
+`currency.scale: 2` is EUR 12.34. Use `price.net_amount` and `price.gross_amount`
+for the final sale totals after discounts. For individual lines, use the
+`_final` totals to include discounts and modifiers. The gross sale total
+excludes tips. Each payment amount includes its tip when present. See the
+[Sale schema](/api/schemas/Sale/) for field definitions.
 
-A sale's payment entries support bookkeeping and reconciliation. Use the
-[Transactions API](/api/transactions/get/) for the processing details and
-financial events of a SumUp transaction.
+A sale can have multiple entries in `payments`, such as when a customer splits
+a purchase across payment methods. Use the sale `id` to identify the sale. For
+each payment with a SumUp transaction code in its `reference`, use that code to
+[retrieve the transaction](/api/transactions/get/). Payments such as cash or gift
+cards may have no SumUp transaction code.
