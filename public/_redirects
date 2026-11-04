@@ -246,6 +246,10 @@
 /tools/glossary/merchant /resources/glossary/merchant/ 301
 /tools/sales-api-guide /resources/sales-api-guide/ 301
 
+# Permission reference
+/tools/authorization/permissions /resources/account/roles/permissions/ 301
+/tools/authorization/roles/permissions /resources/account/roles/permissions/ 301
+
 # Short guide paths without trailing slashes
 /ai-features /ai/ 301
 /ai-features/agent-skills /ai/agent-skills/ 301
@@ -286,6 +290,8 @@
 
 /online-payments/plugins/* /plugins/:splat 301
 /tools/ai/* /ai/:splat 301
+/tools/authorization/permissions/* /resources/account/roles/permissions/:splat 301
+/tools/authorization/roles/permissions/* /resources/account/roles/permissions/:splat 301
 /tools/authorization/* /resources/authorization/:splat 301
 /tools/account/* /resources/account/:splat 301
 /tools/glossary/* /resources/glossary/:splat 301
