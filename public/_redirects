@@ -244,7 +244,7 @@
 /tools/glossary/countries /resources/glossary/countries/ 301
 /tools/glossary/currencies /resources/glossary/currencies/ 301
 /tools/glossary/merchant /resources/glossary/merchant/ 301
-/tools/sales-api-guide /resources/sales-api-guide/ 301
+/tools/sales-api-guide /resources/glossary/sale/ 301
 
 # Short guide paths without trailing slashes
 /ai-features /ai/ 301
@@ -268,8 +268,9 @@
 /developer-resources/glossary/countries /resources/glossary/countries/ 301
 /developer-resources/glossary/currencies /resources/glossary/currencies/ 301
 /developer-resources/glossary/merchant /resources/glossary/merchant/ 301
-/developer-resources/sales-api-guide /resources/sales-api-guide/ 301
+/developer-resources/sales-api-guide /resources/glossary/sale/ 301
 /resources/open-banking /open-banking/ 301
+/resources/sales-api-guide /resources/glossary/sale/ 301
 
 # Dynamic rules follow static rules. Match renamed tools before the general prefix.
 /tools/llms/plugins/* /agent-setup/:splat 301
@@ -278,6 +279,8 @@
 
 # Keep HTML, Markdown and MDX links together when a page moves.
 /ai-features/* /ai/:splat 301
+/developer-resources/sales-api-guide/* /resources/glossary/sale/:splat 301
+/resources/sales-api-guide/* /resources/glossary/sale/:splat 301
 /developer-resources/* /resources/:splat 301
 /resources/open-banking/* /open-banking/:splat 301
 /terminal-payments/sdks/offline-transactions/* /terminal-payments/offline-payments/:splat 301
@@ -290,7 +293,7 @@
 /tools/account/* /resources/account/:splat 301
 /tools/glossary/* /resources/glossary/:splat 301
 /tools/errors/* /resources/errors/:splat 301
-/tools/sales-api-guide/* /resources/sales-api-guide/:splat 301
+/tools/sales-api-guide/* /resources/glossary/sale/:splat 301
 /docs/online-payments/plugins/* /plugins/:splat 301
 
 # Legacy problem URLs included the HTTP status code.
