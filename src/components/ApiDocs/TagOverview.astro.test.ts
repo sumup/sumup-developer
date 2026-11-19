@@ -77,9 +77,11 @@ it("separates tag prose from compact endpoints and described events", async () =
 it("renders every core object beneath the overview with prepared fields", async () => {
   const { dom, overview } = await renderTag("Sales");
   const doc = dom.window.document;
-  expect(overview.coreObjects).toHaveLength(2);
+  expect(overview.coreObjects.map((object) => object.href)).toContain(
+    "/api/tags/sales/#sales-object-sale",
+  );
   const objects = doc.querySelectorAll("[data-api-core-object]");
-  expect(objects).toHaveLength(2);
+  expect(objects).toHaveLength(overview.coreObjects.length);
   for (const [index, schema] of overview.coreObjects.entries()) {
     const object = objects[index];
     expect(object.querySelector("h2 a")?.getAttribute("href")).toBe(

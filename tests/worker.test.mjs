@@ -181,19 +181,19 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   it("redirects legacy URLs directly to the current page and format", async () => {
     for (const [from, to, status] of [
       ["/online-payments/plugins/", "/plugins/", 301],
-      ["/ai/", "/ai/", 301],
-      ["/ai/setup/index.md", "/ai/setup/index.md", 301],
+      ["/ai-features/", "/ai/", 301],
+      ["/ai-features/setup/index.md", "/ai/setup/index.md", 301],
       [
-        "/resources/authorization/oauth",
+        "/developer-resources/authorization/oauth",
         "/resources/authorization/oauth/",
         301,
       ],
       [
-        "/resources/errors/index.mdx",
+        "/developer-resources/errors/index.mdx",
         "/resources/errors/index.mdx",
         301,
       ],
-      ["/open-banking/", "/open-banking/", 301],
+      ["/resources/open-banking/", "/open-banking/", 301],
       ["/docs/online-payments/features/open-banking/", "/open-banking/", 302],
       ["/tools/ai/setup/index.md", "/ai/setup/index.md", 301],
       ["/tools/account/roles/", "/resources/account/roles/", 301],

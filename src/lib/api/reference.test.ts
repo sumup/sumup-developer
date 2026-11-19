@@ -8,6 +8,7 @@ import {
   type ApiModel,
   type JsonValue,
 } from "@cloudflare/nimbus-docs/api";
+import { markdownToMdast } from "satteri";
 import source from "../../../openapi31.json";
 import operationPaths from "./operationPaths.json";
 import { createApiReference } from "./reference";
@@ -110,6 +111,16 @@ it("retains callouts, access requirements, beta status and object links in agent
   const members = renderApiPageMarkdown(getApiPageProps(model, "tags.Members"));
   expect(members).toContain("**Beta.**");
   expect(members).toContain("/api/tags/members/#members-object-member");
+});
+
+it("preserves the Sales example as a code block in the long tag description", () => {
+  const page = getApiPageProps(model, "tags.Sales");
+  const markdown = renderApiPageMarkdown(page);
+  const examples = markdownToMdast(markdown)
+    .children.filter((node) => node.type === "code")
+    .map((node) => node.value);
+  const [sale] = tagOverviews["/api/tags/sales/"].coreObjects;
+  expect(examples).toContain(JSON.stringify(sale.example.value, null, 2));
 });
 
 it("resolves legacy operation and object bookmarks to published pages", () => {

@@ -106,5 +106,11 @@ export function coreObjectMarkdown(object: CoreObject) {
     /^## Fields$/gm,
     "**Fields:**",
   );
-  return `**${object.title} object:**\n\n${schema}\n**Example:**\n\n\`\`\`json\n${JSON.stringify(object.example.value, null, 2)}\n\`\`\``;
+  // Nimbus escapes fences in long tag descriptions. Indented blocks keep
+  // the JSON readable as code in both page Markdown and llms-full.txt.
+  const example = JSON.stringify(object.example.value, null, 2).replace(
+    /^/gm,
+    "    ",
+  );
+  return `**${object.title} object:**\n\n${schema}\n**JSON example:**\n\n${example}`;
 }
