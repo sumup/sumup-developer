@@ -69,8 +69,8 @@ Search returns summary rows. To retrieve the items and other details for a sale,
 
 ## Choose an Operation
 
-| Goal                                                   | Operation                                                                                            | Notes                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Goal                                                   | Operation                                                                 | Notes                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------- |
 | List recent sales without filters                      | [`GET /v1.0/merchants/{merchant_code}/sales`](/api/sales/list/)           | Results are ordered by most recent event.             |
 | Find sales within a date range or by status or channel | [`POST /v1.0/merchants/{merchant_code}/sales/search`](/api/sales/search/) | Results are ordered by sale close date, newest first. |
 | Retrieve one sale                                      | [`GET /v1.0/merchants/{merchant_code}/sales/{sale_id}`](/api/sales/get/)  | Use the sale ID from a list or search result.         |
