@@ -4,6 +4,7 @@ description: Learn how the SumUp Sales API fits into your integration, how to sy
 sidebar:
   order: 110
 ---
+
 import Callout from "@components/content/Callout";
 
 The Sales API lets your integration read a merchant’s sales. Use it to bring sales data into accounting, ERP, and reporting systems.
@@ -14,13 +15,13 @@ This guide explains how the Sales API fits into the SumUp platform and suggests 
 
 The Sales API and [Transactions API](https://developer.sumup.com/api/tags/transactions/) describe related data at different levels.
 
-| If you need to… | Use… |
-| --- | --- |
-| See what was sold, including items, prices, discounts, and taxes | Sales API |
-| Retrieve a sale using its sale ID | Sales API |
-| Inspect a payment’s outcome and event history | Transactions API |
-| Issue a refund | Transactions API |
-| Investigate payouts and settlement activity | Transactions API and Payouts API |
+| If you need to…                                                  | Use…                             |
+| ---------------------------------------------------------------- | -------------------------------- |
+| See what was sold, including items, prices, discounts, and taxes | Sales API                        |
+| Retrieve a sale using its sale ID                                | Sales API                        |
+| Inspect a payment’s outcome and event history                    | Transactions API                 |
+| Issue a refund                                                   | Transactions API                 |
+| Investigate payouts and settlement activity                      | Transactions API and Payouts API |
 
 ![Diagram showing checkout creating a sale, with the Sales API, Transactions API, and Payouts API in the wider SumUp context](/img/guides/SumUp_Sales_API_Overview.svg)
 
@@ -28,9 +29,10 @@ Use the Sales API for the **business view** of a sale. A sale object is created 
 
 ## Out of Scope
 
-* Sales API is read-only, no write operations are available.
-* Sales API does not support multi-merchant operations.
-* Sales API does not provide webhooks nor async event support.
+- In countries other than the UK, sales created via the Invoices product are only included when the transaction happened through SumUp payments. This means invoices paid via cash or bank transfer won’t be listed. UK sales are an exception to this rule.
+- Sales API is read-only, no write operations are available.
+- Sales API does not support multi-merchant operations.
+- Sales API does not provide webhooks nor async event support.
 
 ## Get Access
 
@@ -67,11 +69,11 @@ Search returns summary rows. To retrieve the items and other details for a sale,
 
 ## Choose an Operation
 
-| Goal | Operation | Notes |
-| --- | --- | --- |
-| List recent sales without filters | [`GET /v1.0/merchants/{merchant_code}/sales`](https://developer.sumup.com/api/sales/list/) | Results are ordered by most recent event. |
+| Goal                                                   | Operation                                                                                            | Notes                                                 |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| List recent sales without filters                      | [`GET /v1.0/merchants/{merchant_code}/sales`](https://developer.sumup.com/api/sales/list/)           | Results are ordered by most recent event.             |
 | Find sales within a date range or by status or channel | [`POST /v1.0/merchants/{merchant_code}/sales/search`](https://developer.sumup.com/api/sales/search/) | Results are ordered by sale close date, newest first. |
-| Retrieve one sale | [`GET /v1.0/merchants/{merchant_code}/sales/{sale_id}`](https://developer.sumup.com/api/sales/get/) | Use the sale ID from a list or search result. |
+| Retrieve one sale                                      | [`GET /v1.0/merchants/{merchant_code}/sales/{sale_id}`](https://developer.sumup.com/api/sales/get/)  | Use the sale ID from a list or search result.         |
 
 Use search for a scheduled sync that needs a date window or filters. Use list when you need to browse recent results without filters.
 
@@ -121,8 +123,8 @@ The API does not determine how long after a sale’s creation its payment detail
 
 A sale has two separate statuses. The sale state describes its lifecycle. The API returns only closed sales, so `sale_statuses: ["CLOSED"]` matches every sale it returns. The payment status describes the payment outcome, which can change after the sale closes:
 
-* `PAID` returns sales whose payment is paid, including sales that have since been refunded.
-* `CHARGED_BACK` returns sales whose payment was charged back.
+- `PAID` returns sales whose payment is paid, including sales that have since been refunded.
+- `CHARGED_BACK` returns sales whose payment was charged back.
 
 A paid sale can still be refunded or charged back, so `PAID` does not mean the money can never be reversed. Use the [Search sales reference](https://developer.sumup.com/api/sales/search/) for the accepted values and their current descriptions.
 
@@ -160,9 +162,9 @@ A sale total and a payment amount may not be equal. The search response describe
 
 The payment `reference` is the reference stored for that payment. It is often a SumUp transaction code, but not always:
 
-* Some payments have no transaction code. Other payment methods, which are mapped to external payment methods, may not include one.
-* The value can be `n/a` when no reference was stored.
-* Other values appear too, such as gift-card references and charge URNs like `urn:sumup:charge:....`
+- Some payments have no transaction code. Other payment methods, which are mapped to external payment methods, may not include one.
+- The value can be `n/a` when no reference was stored.
+- Other values appear too, such as gift-card references and charge URNs like `urn:sumup:charge:....`
 
 A sale can have several entries in `payments[]`. Use the sale ID as your primary key. Use a payment reference for transaction lookup only when it has the transaction identifier format you expect.
 
@@ -172,10 +174,10 @@ The API uses standard HTTP status codes and Problem Details responses. See the [
 
 Common checks:
 
-* For `401`, check that the authorization header contains a valid token.
-* For `403`, check the scope, permission, and merchant code.
-* For `412`, add a non-empty `User-Agent` header.
-* For other errors, use the response details and the operation-specific reference to correct the request before retrying.
+- For `401`, check that the authorization header contains a valid token.
+- For `403`, check the scope, permission, and merchant code.
+- For `412`, add a non-empty `User-Agent` header.
+- For other errors, use the response details and the operation-specific reference to correct the request before retrying.
 
 For transient server errors, use a bounded retry policy with backoff. Do not retry an invalid request unchanged.
 
@@ -183,13 +185,13 @@ For transient server errors, use a bounded retry policy with backoff. Do not ret
 
 Build your integration to tolerate additive changes:
 
-* Ignore response fields that your integration does not use.
-* Handle unknown item types and feature names without failing the sale.
-* Check the [SumUp changelog](https://developer.sumup.com/changelog/) for API changes that may affect your integration.
+- Ignore response fields that your integration does not use.
+- Handle unknown item types and feature names without failing the sale.
+- Check the [SumUp changelog](https://developer.sumup.com/changelog/) for API changes that may affect your integration.
 
 ## Protect Merchant Data
 
-* Request only the access your integration needs.
-* Store access tokens securely. Do not include them in logs or error reports.
-* Keep only the sale data needed for your use case and define an appropriate retention period.
-* Keep records for different merchants separate.
+- Request only the access your integration needs.
+- Store access tokens securely. Do not include them in logs or error reports.
+- Keep only the sale data needed for your use case and define an appropriate retention period.
+- Keep records for different merchants separate.
