@@ -25,7 +25,7 @@ The Sales API and [Transactions API](/api/tags/transactions/) describe related d
 
 ![Diagram showing checkout creating a sale, with the Sales API, Transactions API, and Payouts API in the wider SumUp context](/img/guides/SumUp_Sales_API_Overview.svg)
 
-Use the Sales API for the **business view** of a sale. A sale object is created at a checkout, but the Sales API only returns closed and fully paid sales. The diagram shows how checkout, sale data, payment processing, and the public APIs relate. Use the Transactions API for the **payment view**. If you need both, retrieve the sale first, then use its payment reference, provided it is a transaction identifier, to look for a related transaction. Check the [Transactions API reference](/api/tags/transactions/) for the current lookup options.
+Use the Sales API for the **business view** of a sale. A sale object is created at a checkout, but the Sales API only returns closed and fully paid sales. The diagram shows how checkout, sale data, payment processing, and the public APIs relate. Use the Transactions API for the **payment view**. If you need both, retrieve the sale first, find its payment references inside the `payments[]` list, and finally verify that the reference is a transaction identifier, to look for a related transaction. Check the [Transactions API reference](/api/tags/transactions/) for the current lookup options.
 
 ## Out of Scope
 
