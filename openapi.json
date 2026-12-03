@@ -5036,10 +5036,11 @@
         },
         "x-scopes": [
           "user.profile",
-          "user.profile_readonly"
+          "user.profile_readonly",
+          "merchants.read"
         ],
         "x-permissions": [
-          "merchant_read"
+          "merchant.read"
         ],
         "security": [
           {
@@ -5053,6 +5054,11 @@
           {
             "oauth2": [
               "user.profile_readonly"
+            ]
+          },
+          {
+            "oauth2": [
+              "merchants.read"
             ]
           }
         ],
@@ -5106,7 +5112,8 @@
         },
         "x-scopes": [
           "user.profile",
-          "user.profile_readonly"
+          "user.profile_readonly",
+          "merchants.read"
         ],
         "x-permissions": [
           "persons_read"
@@ -5126,6 +5133,11 @@
           {
             "oauth2": [
               "user.profile_readonly"
+            ]
+          },
+          {
+            "oauth2": [
+              "merchants.read"
             ]
           }
         ],
@@ -5179,7 +5191,8 @@
         },
         "x-scopes": [
           "user.profile",
-          "user.profile_readonly"
+          "user.profile_readonly",
+          "merchants.read"
         ],
         "x-permissions": [
           "persons_read"
@@ -5199,6 +5212,11 @@
           {
             "oauth2": [
               "user.profile_readonly"
+            ]
+          },
+          {
+            "oauth2": [
+              "merchants.read"
             ]
           }
         ],
@@ -10323,6 +10341,7 @@
           },
           "website": {
             "type": "string",
+            "format": "uri",
             "description": "The business's publicly available website.",
             "minLength": 1,
             "maxLength": 255,
@@ -10477,7 +10496,7 @@
           "description": "Address documentation",
           "url": "https://developer.sumup.com/tools/glossary/merchant#addresses"
         },
-        "description": "An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses is `state`, whereas in Chile it's `region`.\nWhether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored.",
+        "description": "An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses is `state`, whereas in Chile it's `region`.\nWhether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored.\nThe street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed `street_address`. Addresses written with only `street_address` are returned without structured fields.\nLocations don't support the structured street fields yet and reject them.",
         "type": "object",
         "required": [
           "country"
@@ -10495,6 +10514,30 @@
             "example": [
               "Paul-Linke-Ufer 39-40",
               "2. Hinterhof"
+            ]
+          },
+          "street_name": {
+            "type": "string",
+            "description": "The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is set. Together with the building number and separator, the composed street line must fit the 100 character database column.\n",
+            "maxLength": 88,
+            "example": "Rua Augusta"
+          },
+          "building_number": {
+            "type": "string",
+            "description": "The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N` for addresses without a number. Requires `street_name`.\n",
+            "maxLength": 10,
+            "example": "1500"
+          },
+          "additional_address_lines": {
+            "type": "array",
+            "description": "Further street lines after the street name and building number, for example an apartment. At most one line is supported.\n",
+            "maxItems": 1,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": [
+              "Sala 4"
             ]
           },
           "post_code": {
@@ -10520,6 +10563,12 @@
             "description": "The city of the address.\n",
             "maxLength": 60,
             "example": "Berlin"
+          },
+          "locality": {
+            "type": "string",
+            "description": "A locality represents a suburb or locality as used in postal addresses in Australia.\n",
+            "maxLength": 60,
+            "example": "Kensington"
           },
           "province": {
             "type": "string",
@@ -10676,8 +10725,10 @@
           "type": "string",
           "maxLength": 256
         },
-        "description": "Object metadata which should only be writable for internal applications, and readable by all clients.\n**Warning**: Updating Attributes will overwrite the existing data. Make sure to always include the complete JSON object.\n",
-        "example": {}
+        "description": "Object metadata of a Company or a Person, readable by all clients.\nUpdating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.\nThe public Merchants API doesn't return the `business_explanation` Company attribute.\n",
+        "example": {
+          "nature_and_purpose": "Retail sales of coffee and pastries"
+        }
       },
       "CompanyIdentifier": {
         "externalDocs": {
@@ -10780,8 +10831,7 @@
           },
           "birthdate": {
             "type": "string",
-            "format": "date",
-            "description": "The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.\n",
+            "description": "The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM, or YYYY.\n",
             "example": "1980-01-12"
           },
           "given_name": {
@@ -10851,6 +10901,9 @@
             "description": "An [ISO3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code representing the country where the Person resides.\n",
             "pattern": "^[A-Z]{2}$",
             "nullable": true
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/MerchantsAttributes"
           },
           "version": {
             "type": "string",
@@ -10939,6 +10992,7 @@
           "website": {
             "description": "HTTP(S) URL of the company's website.\n",
             "type": "string",
+            "format": "uri",
             "minLength": 1,
             "maxLength": 255,
             "example": "https://www.sumup.com"
