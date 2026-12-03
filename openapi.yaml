@@ -4473,12 +4473,6 @@ paths:
                 $ref: '#/components/schemas/CreateReaderCheckoutUnprocessableEntity'
             application/problem+json:
               examples:
-                PaymentMethodNotAllowed:
-                  value:
-                    detail: Payment method not allowed for this merchant.
-                    status: 422
-                    title: Payment Method Not Allowed
-                    type: https://developer.sumup.com/problem/payment-method-not-allowed
                 ValidationError:
                   value:
                     detail: Validation failed
@@ -4840,15 +4834,8 @@ paths:
           required: true
           schema:
             type: string
-      requestBody:
-        content:
-          application/json: {}
-        description: A checkout initial attributes
-        required: false
       responses:
         '202':
-          content:
-            application/json: {}
           description: The Terminate action was successfully dispatched for the given reader.
         '400':
           content:
@@ -9822,12 +9809,6 @@ components:
             errors:
               installments:
                 - is invalid
-        PaymentMethodNotAllowed:
-          description: Error returned when the requested payment method is not supported for the merchant (e.g. pix for non-BR merchants).
-          value:
-            errors:
-              detail: Payment method not allowed for this merchant.
-              type: PAYMENT_METHOD_NOT_ALLOWED
         ReaderBusy:
           description: Error returned when a checkout was requested in the last 60 seconds.
           value:
@@ -9923,7 +9904,6 @@ components:
               description: Type of the payment. Required for some countries
               enum:
                 - card
-                - pix
               type: string
             reader_firmware_version:
               description: Reader firmware version
@@ -10398,18 +10378,6 @@ components:
           minimum: 1
           nullable: true
           type: integer
-        payment_type:
-          default: card
-          description: |
-            The payment method type for the transaction. Defaults to `card`.
-
-            Use `pix` to initiate a Pix QR-code payment flow on the device.
-            Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-          enum:
-            - card
-            - pix
-          example: card
-          type: string
         return_url:
           description: |
             Webhook URL to which the payment result will be sent.
