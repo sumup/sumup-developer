@@ -1,6 +1,6 @@
 ---
 title: MCP Server
-description: Learn about SumUp MCP capabilities, authentication, documentation resources, local setup, and troubleshooting.
+description: Learn about SumUp MCP capabilities, authentication, documentation resources, and troubleshooting.
 sidebar:
   order: 53
 ---
@@ -33,16 +33,15 @@ The documentation index points to guides and API reference pages available as Ma
 
 ## Authentication
 
-| Setup                                        | Authentication                   | Requirements                                         |
-| -------------------------------------------- | -------------------------------- | ---------------------------------------------------- |
-| Hosted server at `https://mcp.sumup.com/mcp` | Sign in with SumUp through OAuth | A client that supports Streamable HTTP and OAuth     |
-| Local `@sumup/mcp` process                   | SumUp API key in `SUMUP_API_KEY` | Node.js 22 or later and a client that supports stdio |
+| Setup                                        | Authentication                   | Requirements                                     |
+| -------------------------------------------- | -------------------------------- | ------------------------------------------------ |
+| Hosted server at `https://mcp.sumup.com/mcp` | Sign in with SumUp through OAuth | A client that supports Streamable HTTP and OAuth |
 
 ### Connect the Hosted Server
 
 The client discovers the SumUp authorization server through the endpoint's protected resource metadata and asks you to authorize access in your browser. Follow the login steps for your client in the [assistant setup guide](/tools/llms/setup/#choose-your-assistant).
 
-The hosted server accepts OAuth access tokens issued for the MCP resource. SumUp API keys such as `sup_sk_...` are used by the local server and are not valid Bearer tokens for the hosted endpoint.
+The hosted server accepts OAuth access tokens issued for the MCP resource.
 
 The hosted server supports Streamable HTTP at `/mcp` and the legacy SSE transport at `/sse`. Use `/mcp` for new connections.
 
@@ -57,44 +56,9 @@ Using my sandbox merchant, create a checkout for 12.34 EUR with a unique
 reference and return its ID. Do not process a payment.
 ```
 
-## Run the Local Server
-
-Use the [local MCP CLI](https://github.com/sumup/sumup-ai/tree/main/mcp) for clients that launch stdio servers or for workflows using a [SumUp API key](/tools/authorization/api-keys/). It requires Node.js 22 or later.
-
-To start it from your terminal:
-
-```bash
-SUMUP_API_KEY='sup_sk_...' npx -y @sumup/mcp
-```
-
-For Codex, add a local server instead of the hosted URL:
-
-```bash
-codex mcp add sumup --env SUMUP_API_KEY=sup_sk_... -- npx -y @sumup/mcp
-codex mcp list
-```
-
-For clients such as Cursor or Claude Desktop that accept `mcpServers` configuration, use:
-
-```json
-{
-  "mcpServers": {
-    "sumup": {
-      "command": "npx",
-      "args": ["-y", "@sumup/mcp"],
-      "env": {
-        "SUMUP_API_KEY": "sup_sk_..."
-      }
-    }
-  }
-}
-```
-
-Replace the placeholder with your API key in your client's private configuration. Keep credentials out of shared project files. For Claude Desktop, this goes in `claude_desktop_config.json`.
-
 ## Troubleshooting
 
-- **Authorization fails:** use your client's OAuth login flow for the hosted server. If you configured a `sup_sk_...` Bearer token, remove it and reconnect through OAuth. For the local server, check `SUMUP_API_KEY`.
+- **Authorization fails:** use your client's OAuth login flow for the hosted server. If you configured a `sup_sk_...` Bearer token, remove it and reconnect through OAuth.
 - **Tools are missing:** restart or refresh the MCP connection and check its status in your client. After installing a Codex plugin, start a new session.
 - **Duplicate tools appear:** if the SumUp plugin already configures MCP, remove the separate manual entry for the same server.
 - **The server cannot connect:** check the `/mcp` URL, outbound HTTPS access, and Streamable HTTP support. The hosted server also exposes the legacy `/sse` endpoint, but new connections should use `/mcp`.
