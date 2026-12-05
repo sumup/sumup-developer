@@ -13,7 +13,7 @@ import CopyPrompt from '@components/nimbus/CopyPrompt.astro';
 
 Set up your assistant to build SumUp integrations and work with your merchant account. Choose your assistant below, install the available package, and sign in with SumUp to use account tools.
 
-The [SumUp plugin](https://github.com/sumup/sumup-ai/blob/main/docs/agent-skills.md) bundles skills and MCP tools.
+The [SumUp plugin](https://github.com/sumup/sumup-ai) bundles skills and MCP tools.
 
 - **Agent Skills** provide guidance for implementing, testing, upgrading, and debugging payment integrations. Skills work without connecting a SumUp account.
 - **MCP tools** let your assistant call SumUp APIs and read documentation resources. The hosted server at `https://mcp.sumup.com/mcp` uses OAuth: sign in with SumUp through your client when prompted.
@@ -268,4 +268,4 @@ npx skills add https://github.com/sumup/sumup-ai
 
 For account tools, add `https://mcp.sumup.com/mcp` using your client's Streamable HTTP configuration and complete its OAuth login flow. Check that SumUp tools appear, then use the verification prompt above.
 
-For more installation options, see [Agent Skills](/tools/llms/agent-skills/). For server capabilities, local setup, and troubleshooting, see [MCP Server](/tools/llms/mcp-server/).
+For more installation options, see [Agent Skills](/tools/llms/agent-skills/). For server capabilities, authentication, and troubleshooting, see [MCP Server](/tools/llms/mcp-server/).
