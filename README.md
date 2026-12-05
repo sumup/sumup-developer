@@ -197,7 +197,7 @@ Use `client:visible` and keep the explanation readable before hydration.
 
 Skills are imported verbatim from the commit in `agent-skills.source.json`.
 Run `npm run sync:agent-skills` to reproduce them, or add
-`-- --source /path/to/sumup-skills` to use an existing Git checkout offline.
+`-- --source /path/to/sumup-ai` to use an existing Git checkout offline.
 The command reads the pinned Git tree and ignores uncommitted source edits.
 To publish an upstream change, review and update the pinned revision, sync, and
 commit the lock and imported `skills/` files together. Builds need no source

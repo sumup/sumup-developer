@@ -13,7 +13,7 @@ import CopyPrompt from '@components/nimbus/CopyPrompt.astro';
 
 Set up your assistant to build SumUp integrations and work with your merchant account. Choose your assistant below, install the available package, and sign in with SumUp to use account tools.
 
-The [SumUp plugin](https://github.com/sumup/sumup-skills) bundles two capabilities:
+The [SumUp plugin](https://github.com/sumup/sumup-ai/blob/main/docs/agent-skills.md) bundles skills and MCP tools.
 
 - **Agent Skills** provide guidance for implementing, testing, upgrading, and debugging payment integrations. Skills work without connecting a SumUp account.
 - **MCP tools** let your assistant call SumUp APIs and read documentation resources. The hosted server at `https://mcp.sumup.com/mcp` uses OAuth: sign in with SumUp through your client when prompted.
@@ -36,7 +36,7 @@ Copy the setup prompt and paste it into your assistant, or follow the client-spe
 Run these commands in your terminal:
 
 ```bash
-codex plugin marketplace add sumup/sumup-skills
+codex plugin marketplace add sumup/sumup-ai
 codex plugin add sumup@sumup
 codex plugin list
 ```
@@ -76,12 +76,12 @@ The Codex CLI, ChatGPT desktop app, and Codex IDE extension share this MCP confi
 Run these commands in your terminal:
 
 ```bash
-claude plugin marketplace add sumup/sumup-skills
+claude plugin marketplace add sumup/sumup-ai
 claude plugin install sumup@sumup
 claude plugin list
 ```
 
-You can also run `/plugin marketplace add sumup/sumup-skills` and `/plugin install sumup@sumup` inside Claude Code.
+You can also run `/plugin marketplace add sumup/sumup-ai` and `/plugin install sumup@sumup` inside Claude Code.
 
 Open `/plugin` to confirm SumUp is installed. Follow the install summary's reload instructions, then open `/mcp` and authenticate the SumUp server in your browser.
 
@@ -109,7 +109,7 @@ For a team marketplace, an administrator can import the repository:
 
 1. Open the Cursor dashboard and go to **Plugins & MCPs**.
 2. Under **Team Marketplaces**, choose **Add Marketplace**, then **Import from Repo**.
-3. Enter `https://github.com/sumup/sumup-skills` and add the SumUp plugin to the marketplace.
+3. Enter `https://github.com/sumup/sumup-ai` and add the SumUp plugin to the marketplace.
 4. In Cursor, install SumUp from your team's marketplace and authorize the MCP connection when prompted.
 
 For an individual setup, [install standalone SumUp skills](/tools/llms/agent-skills/#install-standalone-skills) and add the hosted MCP server using the configuration below.
@@ -142,7 +142,7 @@ See the [Cursor MCP documentation](https://cursor.com/docs/context/mcp).
 Install the SumUp extension from your terminal:
 
 ```bash
-gemini extensions install https://github.com/sumup/sumup-skills --ref=main
+gemini extensions install https://github.com/sumup/sumup-ai --ref=main
 gemini extensions list
 ```
 
@@ -172,7 +172,7 @@ Import SumUp as a custom power:
 
 1. Open **Powers**.
 2. Select **Add Custom Power**, then **Import power from GitHub**.
-3. Enter `https://github.com/sumup/sumup-skills`.
+3. Enter `https://github.com/sumup/sumup-ai`.
 4. Activate the SumUp power and complete authentication when its MCP tools are needed.
 
 For local testing, use **Import power from a folder** and select a clone of the repository.
@@ -263,7 +263,7 @@ For Kiro, open the SumUp power, select **Check for updates**, and install any av
 For clients that support Agent Skills, install the skills separately:
 
 ```bash
-npx skills add https://github.com/sumup/sumup-skills
+npx skills add https://github.com/sumup/sumup-ai
 ```
 
 For account tools, add `https://mcp.sumup.com/mcp` using your client's Streamable HTTP configuration and complete its OAuth login flow. Check that SumUp tools appear, then use the verification prompt above.
