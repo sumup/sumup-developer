@@ -1,6 +1,6 @@
 ---
 title: Set up your AI assistant
-description: Install SumUp skills and connect MCP tools in Codex, Claude Code, Cursor, Gemini CLI, Kiro, VS Code, and Claude Desktop.
+description: Install SumUp skills and connect MCP tools in Codex, Claude Code, Cursor, GitHub Copilot CLI, Gemini CLI, Kiro, VS Code, and Claude Desktop.
 sidebar:
   label: Set up your assistant
   order: 51
@@ -135,6 +135,26 @@ Open Cursor's MCP settings, connect the SumUp server, and complete authorization
 See the [Cursor MCP documentation](https://cursor.com/docs/context/mcp).
 
 </TabItem>
+<TabItem label="GitHub Copilot CLI">
+
+### Install the SumUp plugin in GitHub Copilot CLI
+
+Sign in to GitHub in Copilot CLI, then run these commands to add the marketplace, install SumUp, and check that `sumup@sumup` is listed.
+
+```bash
+copilot plugin marketplace add sumup/sumup-ai
+copilot plugin install sumup@sumup
+copilot plugin list
+```
+
+You can also install the plugin directly with `copilot plugin install sumup/sumup-ai`.
+
+Start a new Copilot CLI session to load the skills. To use account tools, open `/mcp` and check the SumUp server. If it needs authorization, run `/mcp auth sumup` and sign in to SumUp in your browser.
+
+See the [GitHub Copilot CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference).
+
+</TabItem>
+
 <TabItem label="Gemini CLI">
 
 ### Install the Gemini Extension
