@@ -18,6 +18,8 @@ Complete OAuth in the client's browser flow. Verify a new connection with a read
 
 ## Documentation resources
 
+Use the hosted server's `docs` tool, when available, to find pages by keyword and read their Markdown.
+
 When the client supports MCP resources, read the [documentation index](https://developer.sumup.com/llms.txt) and [OpenAPI specification](https://developer.sumup.com/openapi.json). Otherwise fetch those URLs directly; the [API index](https://developer.sumup.com/api/llms.txt) links to endpoint pages and SDK samples. Use the installed tools and current contract rather than guessing tool names or parameters.
 
 ## Connection failures
