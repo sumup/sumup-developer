@@ -5,6 +5,7 @@ sidebar:
   order: 200
 ---
 
+import Callout from '@components/content/Callout';
 import Image from '@components/content/Image.astro';
 
 ## About Card Tokenization
@@ -15,7 +16,7 @@ This feature is also known as **card on file** or **tokenization**.
 You will go through the following steps:
 
 1. [Create a customer](#creating-customer).
-2. [Create a checkout for card tokenization](#creating-checkout-to-save-card). This is where 3D Secure authentication takes place. The transaction amount is instantly reimbursed.
+2. [Create a checkout for card tokenization](#creating-checkout-to-save-card). Eligible merchants can use a zero-amount checkout, while the existing amount-based authorization flow remains supported. This is where 3D Secure authentication takes place. For amount-based authorization, the amount is instantly reimbursed.
 3. [Process the payment with the Payment Widget](#processing-request-with-payment-widget).
 4. [Retrieve the tokenized card](#retrieving-tokenized-card).
 5. [Make subsequent payments with the tokenized card](#processing-recurring-payments).
@@ -26,6 +27,12 @@ You will go through the following steps:
   - For testing, use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) and [test cards](/online-payments/testing/). You can test card tokenization with `SETUP_RECURRING_PAYMENT` through the Payment Widget, including 3DS authentication, without additional activation or contacting support.
 - You have an API Key. For more details see the [Authorization Guide](/tools/authorization/api-keys/).
 - You have control over the backend server to retrieve data securely.
+
+<Callout type="note" title="Availability">
+
+Zero-amount card tokenization is available only to merchants based in Europe or the United States. Eligible merchants can choose either zero-amount tokenization or the existing amount-based flow. Merchants in other regions should continue using the amount-based flow.
+
+</Callout>
 
 ## Creating Customer
 
@@ -271,7 +278,11 @@ You should expect a standard `201 Created` response, with the customer details y
 Now, we need to tokenize the customer's card, and we will need a checkout for this. The checkout resource is a representation of a payment being made by the previously created customer.
 It contains information such as the amount, currency, and a unique `checkout_reference` identifier that is relevant to your business logic.
 
-The flow is initiated with the `create a checkout` endpoint. It is important to pass the `customer_id` parameter in this step, for future linking to a payment instrument. Critically, a `purpose` parameter is passed to indicate the payment type as **recurring payment** and process an authorization charge of the checkout amount indicated, **which is instantly reimbursed**. Note that this doesn't automatically imply further payments from this customer - at this point, we're just tokenizing the card.
+To tokenize the customer's card, create a checkout with `purpose` set to `SETUP_RECURRING_PAYMENT` and include the `customer_id`.
+
+Merchants based in Europe or the United States can set `amount` to `0` to tokenize the card without an authorization charge. These merchants can also continue using the existing amount-based flow with an amount of `1`.
+
+The request is otherwise identical. When using an amount greater than zero, the authorization amount is instantly reimbursed. Creating this checkout only tokenizes the card; it does not initiate subsequent recurring payments.
 
 1. To create a new checkout resource, make a POST request to the `https://api.sumup.com/v0.1/checkouts` endpoint.
 
@@ -286,7 +297,7 @@ Example of such request:
       -H 'Content-Type: application/json' \
       -d '{
             "checkout_reference": "MYCHECKOUT",
-            "amount": 1,
+            "amount": 0,
             "currency": "EUR",
             "merchant_code": "MDEERENR",
             "description": "My checkout",
@@ -299,7 +310,7 @@ Example of such request:
     ```ts
     const checkout = await client.checkouts.create({
       checkout_reference: "MYCHECKOUT",
-      amount: 1,
+      amount: 0,
       currency: "EUR",
       merchant_code: "MDEERENR",
       description: "My checkout",
@@ -313,7 +324,7 @@ Example of such request:
     var checkout = await client.Checkouts.CreateAsync(new CheckoutCreateRequest
     {
         CheckoutReference = "MYCHECKOUT",
-        Amount = 1.0f,
+        Amount = 0.0f,
         Currency = Currency.Eur,
         MerchantCode = "MDEERENR",
         Description = "My checkout",
@@ -327,7 +338,7 @@ Example of such request:
     var checkout = client.checkouts().createCheckout(
         CheckoutCreateRequest.builder()
             .checkoutReference("MYCHECKOUT")
-            .amount(1.0f)
+            .amount(0.0f)
             .currency(Currency.EUR)
             .merchantCode("MDEERENR")
             .description("My checkout")
@@ -345,7 +356,7 @@ Example of such request:
 
     checkout, err := client.Checkouts.Create(ctx, sumup.CheckoutsCreateParams{
     	CheckoutReference: "MYCHECKOUT",
-    	Amount:            1,
+    	Amount:            0,
     	Currency:          sumup.CurrencyEUR,
     	MerchantCode:      "MDEERENR",
     	Description:       &description,
@@ -362,7 +373,7 @@ Example of such request:
     checkout = client.checkouts.create(
         CreateCheckoutBody(
             checkout_reference="MYCHECKOUT",
-            amount=1,
+            amount=0,
             currency="EUR",
             merchant_code="MDEERENR",
             description="My checkout",
@@ -379,7 +390,7 @@ Example of such request:
         .checkouts()
         .create(Some(sumup::resources::checkouts::CheckoutCreateRequest {
             checkout_reference: "MYCHECKOUT".into(),
-            amount: 1.0,
+            amount: 0.0,
             currency: sumup::resources::checkouts::Currency::EUR,
             merchant_code: "MDEERENR".into(),
             description: Some("My checkout".into()),
@@ -400,7 +411,7 @@ Example of such request:
     ```php
     $checkout = $sumup->checkouts->create([
         'checkout_reference' => 'MYCHECKOUT',
-        'amount' => 1,
+        'amount' => 0,
         'currency' => 'EUR',
         'merchant_code' => 'MDEERENR',
         'description' => 'My checkout',
@@ -417,7 +428,7 @@ Example of such request:
 
     checkout = client.checkouts.create(
       checkout_reference: "MYCHECKOUT",
-      amount: 1,
+      amount: 0,
       currency: "EUR",
       merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
       description: "My checkout",
@@ -429,11 +440,17 @@ Example of such request:
   </CodeGroupItem>
 </CodeGroup>
 
+<Callout type="note" title="Note">
+
+To use the existing amount-based tokenization flow, set `amount` to `1`. No other request fields need to change.
+
+</Callout>
+
 You should expect a standard `201 Created` response, with the checkout reference and both merchant and customer information.
 
 ```json
 {
-    "amount": 1,
+    "amount": 0,
     "checkout_reference": "MYCHECKOUT",
     "checkout_type": "checkout",
     "currency": "EUR",
