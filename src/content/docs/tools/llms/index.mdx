@@ -6,28 +6,25 @@ sidebar:
   order: 50
 ---
 
-Use your AI assistant to build SumUp payment integrations, troubleshoot checkout flows, or query your merchant account. SumUp provides integration guidance through Agent Skills and API access through the Model Context Protocol (MCP).
+Use your AI assistant to build SumUp payment integrations, troubleshoot checkout flows, or work with your merchant account.
 
-## Get Started
+## Get started
 
-[Set up your AI assistant](/tools/llms/setup/) for client-specific installation, authentication, and verification instructions. The guide covers Codex, Claude Code, Cursor, Gemini CLI, Kiro, VS Code, and Claude Desktop.
+[Set up your AI assistant](/tools/llms/setup/) to install the SumUp plugin or connect the Model Context Protocol (MCP) server directly.
 
-After setup, try prompts such as:
+| If you want to                                                  | Use                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Implement, test, upgrade, or debug a payment integration        | [Agent Skills](/tools/llms/agent-skills/). Skills work without a SumUp sign-in. |
+| Search guides and call SumUp APIs with your account permissions | [SumUp MCP server](/tools/llms/mcp-server/). Sign in through your MCP client.   |
+| Browse or read public docs without signing in                   | [Public documentation MCP and Markdown](#plain-text-docs).                      |
 
-- "Help me choose between SumUp Hosted Checkout and the Payment Widget."
-- "Implement a SumUp Payment Widget checkout with server-side checkout creation."
-- "Use the SumUp MCP tools to show my merchant profile."
+After setup, try these prompts:
 
-Skills provide integration guidance without requiring credentials. Account queries require an authenticated MCP connection.
+- “Use the SumUp skills to help me choose between Hosted Checkout and the Payment Widget.”
+- “Search the SumUp docs for how to test a checkout in the sandbox.”
+- “Use SumUp MCP to show the profile for merchant MERCHANT_CODE.”
 
-## Explore the Tools
-
-| Tool                                      | Use it for                                                                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Agent Skills](/tools/llms/agent-skills/) | Focused guidance for implementing, testing, upgrading, and debugging integrations; browse the skill catalog or install skills on their own. |
-| [MCP Server](/tools/llms/mcp-server/)     | Connect to SumUp API tools and documentation resources through OAuth.                                                                       |
-
-## Plain Text Docs
+## Plain text docs
 
 For public documentation access over MCP, connect your client to
 `https://developer.sumup.com/mcp`. No SumUp sign-in is required. The server
@@ -37,9 +34,9 @@ and its OAuth sign-in.
 
 {/* Nimbus's route map omits generated text endpoints. */}
 {/* nimbus-rule-disable-next-line nimbus/internal-link */}
-AI tools can discover our documentation through [/llms.txt](/llms.txt). To read a page as Markdown, append `index.md` to its URL, for example [this overview as Markdown](/tools/llms/index.md).
+AI tools can discover the SumUp documentation through [/llms.txt](/llms.txt). To read a page as Markdown, append `index.md` to its URL, for example [this overview as Markdown](/tools/llms/index.md).
 
-Markdown versions include content from every tab and preserve heading structure, making them useful for assistants and agents. For hosted skill discovery, see [Discover Skills](/tools/llms/agent-skills/#discover-skills).
+Markdown versions include content from every tab and preserve heading structure, so assistants can read the complete page. For hosted skill discovery, see [Discover Skills](/tools/llms/agent-skills/#discover-skills).
 
 {/* Nimbus’s link map omits generated text and JSON endpoints; check:agent-docs verifies these. */}
 {/* nimbus-rule-disable-next-line nimbus/internal-link */}

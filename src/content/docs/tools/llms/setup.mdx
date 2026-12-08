@@ -1,6 +1,6 @@
 ---
 title: Set up your AI assistant
-description: Install SumUp skills and connect MCP tools in Codex, Claude Code, Cursor, GitHub Copilot CLI, Gemini CLI, Kiro, VS Code, and Claude Desktop.
+description: Install the SumUp plugin or connect directly to the MCP server in your AI assistant.
 sidebar:
   label: Set up your assistant
   order: 51
@@ -16,7 +16,7 @@ Set up your assistant to build SumUp integrations and work with your merchant ac
 The [SumUp plugin](https://github.com/sumup/sumup-ai) bundles skills and MCP tools.
 
 - **Agent Skills** provide guidance for implementing, testing, upgrading, and debugging payment integrations. Skills work without connecting a SumUp account.
-- **MCP tools** let your assistant call SumUp APIs and read documentation resources. The hosted server at `https://mcp.sumup.com/mcp` uses OAuth: sign in with SumUp through your client when prompted.
+- **MCP tools** let your assistant search developer documentation and call SumUp APIs. Sign in with SumUp through your client when prompted by the server at `https://mcp.sumup.com/mcp`.
 
 If you install a plugin, extension, or power that configures MCP, use its bundled connection. The direct MCP instructions are an alternative for clients without plugins or when you only need account tools.
 
@@ -105,14 +105,14 @@ See the [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp).
 
 ### Install the Cursor Plugin
 
-For a team marketplace, an administrator can import the repository:
+In Cursor Desktop, import SumUp into your personal marketplace:
 
-1. Open the Cursor dashboard and go to **Plugins & MCPs**.
-2. Under **Team Marketplaces**, choose **Add Marketplace**, then **Import from Repo**.
-3. Enter `https://github.com/sumup/sumup-ai` and add the SumUp plugin to the marketplace.
-4. In Cursor, install SumUp from your team's marketplace and authorize the MCP connection when prompted.
+1. Open **Customize** and choose **Plugins** > **Browse Marketplace**.
+2. Choose **Add Marketplace** > **Import from GitHub**.
+3. Enter `https://github.com/sumup/sumup-ai` and import it with **User** scope.
+4. Install **SumUp** from the imported marketplace and authorize the MCP connection when prompted.
 
-For an individual setup, [install standalone SumUp skills](/tools/llms/agent-skills/#install-standalone-skills) and add the hosted MCP server using the configuration below.
+Team administrators can import the same repository from **Plugins & MCPs** > **Team Marketplaces** in the Cursor dashboard.
 
 See the [Cursor plugin documentation](https://cursor.com/docs/plugins).
 
@@ -184,6 +184,34 @@ Start Gemini CLI and run `/mcp auth sumup` to sign in through your browser. Use 
 See the [Gemini CLI MCP documentation](https://geminicli.com/docs/tools/mcp-server/).
 
 </TabItem>
+<TabItem label="Grok Build">
+
+### Install the Grok Build plugin
+
+In the Agents Window, import `https://github.com/sumup/sumup-ai` under **Dashboard** > **Plugins & MCPs**. Install **SumUp** from **Customize** and sign in when prompted. See the [Grok Build team marketplace instructions](https://docs.grok.com/build/agents-window/plugins#add-a-team-marketplace).
+
+In the Terminal UI, install the SumUp plugin from its `grok/` directory:
+
+```bash
+grok plugin install 'sumup/sumup-ai#grok' --trust
+```
+
+Start a new session, open `/mcps`, select **SumUp**, and press **i** to sign in through your browser.
+
+</TabItem>
+<TabItem label="Google Antigravity">
+
+### Install the Google Antigravity plugin
+
+Run this command to install the SumUp plugin:
+
+```bash
+agy plugin install https://github.com/sumup/sumup-ai
+```
+
+Open the plugin in Antigravity App, CLI, or IDE and sign in when prompted.
+
+</TabItem>
 <TabItem label="Kiro">
 
 ### Install the Kiro Power
@@ -202,7 +230,13 @@ See the [Kiro power installation documentation](https://kiro.dev/docs/powers/ins
 </TabItem>
 <TabItem label="VS Code">
 
-### Connect VS Code to SumUp
+### Install the VS Code plugin
+
+1. In the Command Palette, run **Chat: Open Customizations** in the Copilot harness.
+2. Add `sumup/sumup-ai` as a marketplace and install the `sumup` plugin.
+3. Authorize the bundled MCP connection when prompted.
+
+### Connect VS Code directly
 
 For GitHub Copilot, add this configuration to `.vscode/mcp.json` in your workspace. Merge it with any existing servers:
 
@@ -246,13 +280,13 @@ If you installed skills, start with a guidance prompt:
 Use the SumUp skills to explain how to build a Hosted Checkout integration.
 ```
 
-After authorizing MCP, check the connection with a read-only request:
+After authorizing MCP, ask your assistant to check the connection:
 
 ```text
-Use the SumUp MCP tools to show my merchant profile.
+Use the SumUp MCP whoami tool to check my connected identity and OAuth scopes.
 ```
 
-If the skills load but account tools fail, follow [MCP troubleshooting](/tools/llms/mcp-server/#troubleshooting). Before trying payment flows, use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account).
+The tool returns your connected identity and granted scopes. To test API access, ask for the profile of a merchant code you can access. If account tools fail, follow [MCP troubleshooting](/tools/llms/mcp-server/#troubleshooting). Before trying payment flows, use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account).
 
 ## Keep the Plugin Updated
 

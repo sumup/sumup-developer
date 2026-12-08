@@ -21,7 +21,7 @@ For the documentation links below, append `index.md` to the page's trailing-slas
 
 Skills can guide payment development without access to a SumUp account. When the user needs merchant account tools, connect `https://mcp.sumup.com/mcp` using the client's Streamable HTTP and OAuth support. Follow the [client-specific connection instructions](/tools/llms/setup/).
 
-If the installed SumUp plugin, extension, or power already configures MCP, use that connection. Let the user complete OAuth sign-in in their browser. Verify the connection with a read-only request, such as retrieving their merchant profile.
+If the installed SumUp plugin, extension, or power already configures MCP, use that connection. Let the user complete OAuth sign-in in their browser. Verify the connection with the `whoami` tool. To check API access, use a read-only request for a merchant code the user can access.
 
 ## Start building
 

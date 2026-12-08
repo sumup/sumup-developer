@@ -1,66 +1,64 @@
 ---
 title: MCP Server
-description: Learn about SumUp MCP capabilities, authentication, documentation resources, and troubleshooting.
+description: Connect to the SumUp MCP server, search developer documentation, and call SumUp APIs with your account permissions.
 sidebar:
   order: 53
 ---
 
-The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) connects AI assistants to external tools and context. The [SumUp MCP server](https://github.com/sumup/sumup-mcp) provides tools for calling SumUp APIs and resources for reading developer documentation.
+The SumUp Model Context Protocol (MCP) server lets your assistant look up integration guidance and call SumUp APIs. You can use it to inspect a merchant profile, look up transactions, or check the status of a checkout.
 
-For client-specific installation and login steps, start with [Set up your AI assistant](/tools/llms/setup/).
+## Connect to SumUp
 
-## What You Can Do
+| Setting        | Value                         |
+| -------------- | ----------------------------- |
+| Server URL     | `https://mcp.sumup.com/mcp`   |
+| Transport      | Streamable HTTP               |
+| Authentication | OAuth with your SumUp account |
 
-Use the server to:
+Use the [SumUp plugin](https://github.com/sumup/sumup-ai) where available to install skills and configure the connection together. For plugin and direct connection instructions, choose your client in [Set up your AI assistant](/tools/llms/setup/#choose-your-assistant).
 
-- Query your merchant profile and review transactions.
-- Create checkouts and inspect their status.
-- Build payment workflows with [Cloud API](/terminal-payments/cloud-api/).
-- Read SumUp developer documentation and the OpenAPI specification through MCP resources.
+Your client discovers the SumUp authorization server and opens a browser for sign-in. The MCP server requires an OAuth access token issued for this server. Each API operation runs with the permissions of your signed-in account and may require additional OAuth scopes.
 
-## Documentation Resources
+## Verify the connection
 
-Clients that support MCP resources can read:
-
-| Resource                      | URI                                        |
-| ----------------------------- | ------------------------------------------ |
-| Developer documentation index | `https://developer.sumup.com/llms.txt`     |
-| API OpenAPI specification     | `https://developer.sumup.com/openapi.json` |
-
-{/* Custom Astro endpoint, verified by check:agent-docs. */}
-{/* nimbus-rule-disable-next-line nimbus/internal-link */}
-The documentation index points to guides and API reference pages available as Markdown, including SDK samples. Clients without resource support can read the [documentation index](/llms.txt), the [API reference index](/api/llms.txt), and the [OpenAPI specification](/openapi.json) directly.
-
-## Authentication
-
-| Setup                                        | Authentication                   | Requirements                                     |
-| -------------------------------------------- | -------------------------------- | ------------------------------------------------ |
-| Hosted server at `https://mcp.sumup.com/mcp` | Sign in with SumUp through OAuth | A client that supports Streamable HTTP and OAuth |
-
-### Connect the Hosted Server
-
-The client discovers the SumUp authorization server through the endpoint's protected resource metadata and asks you to authorize access in your browser. Follow the login steps for your client in the [assistant setup guide](/tools/llms/setup/#choose-your-assistant).
-
-The hosted server accepts OAuth access tokens issued for the MCP resource.
-
-The hosted server supports Streamable HTTP at `/mcp` and the legacy SSE transport at `/sse`. Use `/mcp` for new connections.
-
-## Verify the Connection
-
-Follow the [setup verification steps](/tools/llms/setup/#verify-the-setup) to check that tools are available and make a read-only request. Before testing payment workflows, connect a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account).
-
-For example, once your sandbox connection is ready:
+After signing in, ask your assistant to check its MCP identity:
 
 ```text
-Using my sandbox merchant, create a checkout for 12.34 EUR with a unique
-reference and return its ID. Do not process a payment.
+Use the SumUp MCP whoami tool to check which identity and OAuth scopes are
+connected.
 ```
+
+The tool returns identity claims and granted scopes without making a merchant API request. To check API access, ask the assistant to retrieve the profile for a merchant code you can access.
+
+## Tools
+
+| Tool      | What it does                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `docs`    | Search developer documentation by question or keyword. Pass the URL of a search result to retrieve the page as Markdown. |
+| `search`  | Find API operations by keyword and return their operation IDs.                                                           |
+| `details` | Get one operation's OpenAPI definition and the parameter schema for `execute`.                                           |
+| `execute` | Call the API operation using the operation ID and parameters from `details`.                                             |
+| `whoami`  | Inspect the signed-in identity and its granted OAuth scopes.                                                             |
+
+For an account request, the assistant uses `search` to find the operation, `details` to inspect its schema, and `execute` to make the API call. For example, try this read-only prompt with a checkout ID you can access:
+
+```text
+Use SumUp MCP to retrieve checkout CHECKOUT_ID and report its status.
+```
+
+Some operations change account data or move money. Review the intended action before approving a write and use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) when testing payment flows.
+
+## Documentation resources
+
+Use the `docs` tool in your existing SumUp MCP connection to search guides and read pages. If your client supports MCP resources, it can also read the documentation index at `https://developer.sumup.com/llms.txt`.
+
+For documentation without a SumUp sign-in, connect to the [public documentation MCP server](/tools/llms/#plain-text-docs) at `https://developer.sumup.com/mcp`. The [OpenAPI specification](/openapi.json) is also available as a direct download.
+
+Clients that support the MCP Skills extension can also discover and read the bundled [SumUp Agent Skills](/tools/llms/agent-skills/) through the signed-in connection.
 
 ## Troubleshooting
 
-- **Authorization fails:** use your client's OAuth login flow for the hosted server. If you configured a `sup_sk_...` Bearer token, remove it and reconnect through OAuth.
-- **Tools are missing:** restart or refresh the MCP connection and check its status in your client. After installing a Codex plugin, start a new session.
-- **Duplicate tools appear:** if the SumUp plugin already configures MCP, remove the separate manual entry for the same server.
-- **The server cannot connect:** check the `/mcp` URL, outbound HTTPS access, and Streamable HTTP support. The hosted server also exposes the legacy `/sse` endpoint, but new connections should use `/mcp`.
-
-For integration guidance alongside the tools, see [Agent Skills](/tools/llms/agent-skills/) and [Set up your AI assistant](/tools/llms/setup/).
+- **Sign-in fails.** Start your client's OAuth flow again and sign in with SumUp. If you configured an API key in the MCP client, remove it before reconnecting.
+- **An API operation returns `403 Forbidden`.** Check that your signed-in account can access the merchant and perform the operation. If your client prompts for additional scopes, review the request and authorize it.
+- **Tools are missing or duplicated.** Refresh the connection or start a new session. If the plugin already added SumUp MCP, use that entry and remove the duplicate.
+- **The server does not connect.** Check the full endpoint URL, outbound HTTPS access, and your client's support for Streamable HTTP and OAuth.
