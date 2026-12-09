@@ -1,0 +1,14 @@
+---
+title: "Tell SumUp who starts a saved-card payment"
+tags: ["API", "Online Payments"]
+publishedDate: 2026-12-09
+---
+
+If your customers can pay with a saved card, you can now tell SumUp when they start the payment themselves. This lets their bank verify the payment with [3D Secure](/online-payments/3ds/) when needed and can help protect you from fraud-related chargebacks.
+
+When you [charge a saved card through the Checkout API](/api/checkouts/process/), set `credentials_on_file.initiator` to:
+
+- `customer` when the customer chooses their saved card and pays at checkout.
+- `merchant` when your business starts the charge, for example an automatic subscription renewal. For a fixed schedule, set `credentials_on_file.usage` to `recurring`.
+
+If you leave out `credentials_on_file`, SumUp treats the payment as a charge started by your business. See [saved-card payment examples](/online-payments/guides/tokenization-with-payment-sdk/#customer-initiated-and-merchant-initiated-payments) for how to use the new field and handle a 3D Secure challenge.
