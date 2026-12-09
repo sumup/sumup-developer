@@ -16,8 +16,8 @@ This feature is also known as **card on file** or **tokenization**.
 You will go through the following steps:
 
 1. [Create a customer](#creating-customer).
-2. [Create a checkout for card tokenization](#creating-checkout-to-save-card). Eligible merchants can use a zero-amount checkout, while the existing amount-based authorization flow remains supported. This is where 3D Secure authentication takes place. For amount-based authorization, the amount is instantly reimbursed.
-3. [Process the payment with the Payment Widget](#processing-request-with-payment-widget).
+2. [Create a checkout for card tokenization](#creating-checkout-to-save-card). Eligible merchants can use a zero-amount checkout, while the existing amount-based authorization flow remains supported. For amount-based authorization, the amount is instantly reimbursed.
+3. [Process the checkout with the Payment Widget](#processing-request-with-payment-widget). The widget collects the customer's consent and handles 3D Secure authentication.
 4. [Retrieve the tokenized card](#retrieving-tokenized-card).
 5. [Make subsequent payments with the tokenized card](#processing-recurring-payments).
 
@@ -278,11 +278,11 @@ You should expect a standard `201 Created` response, with the customer details y
 Now, we need to tokenize the customer's card, and we will need a checkout for this. The checkout resource is a representation of a payment being made by the previously created customer.
 It contains information such as the amount, currency, and a unique `checkout_reference` identifier that is relevant to your business logic.
 
-To tokenize the customer's card, create a checkout with `purpose` set to `SETUP_RECURRING_PAYMENT` and include the `customer_id`.
+Create a checkout with `purpose` set to `SETUP_RECURRING_PAYMENT` and include the `customer_id`. Creating the checkout starts tokenization. The card is saved only after the customer consents and completes checkout in the Payment Widget.
 
 Merchants based in Europe or the United States can set `amount` to `0` to tokenize the card without an authorization charge. These merchants can also continue using the existing amount-based flow with an amount of `1`.
 
-The request is otherwise identical. When using an amount greater than zero, the authorization amount is instantly reimbursed. Creating this checkout only tokenizes the card; it does not initiate subsequent recurring payments.
+The request is otherwise identical. When using an amount greater than zero, the authorization amount is instantly reimbursed.
 
 1. To create a new checkout resource, make a POST request to the `https://api.sumup.com/v0.1/checkouts` endpoint.
 
@@ -446,7 +446,7 @@ To use the existing amount-based tokenization flow, set `amount` to `1`. No othe
 
 </Callout>
 
-You should expect a standard `201 Created` response, with the checkout reference and both merchant and customer information.
+The API returns `201 Created` with the checkout status `PENDING`, the checkout reference, and merchant and customer information.
 
 ```json
 {
