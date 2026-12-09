@@ -605,6 +605,30 @@ Having tokenized the customer's card, you can now process recurring payments by 
 }
 ```
 
+### Customer-Initiated and Merchant-Initiated Payments
+
+Use `credentials_on_file` to say who starts the payment with the saved card:
+
+| Who starts the payment                                                    | `initiator` | 3D Secure                                                                                              |
+| ------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ |
+| The customer, for example by choosing their saved card at checkout        | `customer`  | Yes. Handle the [`next_step`](/online-payments/guides/response-handling/) if a challenge is requested. |
+| You, without the customer taking part, for example a monthly subscription | `merchant`  | No                                                                                                     |
+
+```json
+{
+  "payment_type": "card",
+  "token": "{{CARD_TOKEN}}",
+  "customer_id": "{{CUSTOMER_ID}}",
+  "credentials_on_file": {
+    "initiator": "customer"
+  }
+}
+```
+
+If you leave out `credentials_on_file`, the payment is processed as merchant-initiated. Send `customer` whenever the customer is present. Merchant-initiated payments are not authenticated with 3D Secure, so the liability for fraud disputes stays with you.
+
+Optionally, set `usage` to `recurring` for payments on a fixed schedule or `unscheduled` (default) for payments at irregular times.
+
 ## What's Next?
 
 You may be interested in the following resources related to Online Payments:
