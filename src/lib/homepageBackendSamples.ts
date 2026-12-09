@@ -199,10 +199,10 @@ export const readerCheckoutSamples: ApiCodeSampleView[] = [
     source: `import SumUp from "@sumup/sdk";
 
 const client = new SumUp({ apiKey: "sup_sk_your_api_key" });
-const checkout = await client.readers.createCheckout(
+const checkout = await client.readers.checkouts.create(
   "MERCHANT_CODE",
   "READER_ID",
-  { total_amount: { currency: "EUR", minor_unit: 2, value: 1200 } },
+  { total_amount: { currency: "EUR", value: 1200 } },
 );
 
 console.log(checkout.data.client_transaction_id);`,
@@ -227,7 +227,7 @@ using var client = new SumUpClient(new SumUpClientOptions
 {
     AccessToken = "sup_sk_your_api_key",
 });
-var response = await client.Readers.CreateCheckoutAsync(
+var response = await client.Readers.Checkouts.CreateAsync(
     "MERCHANT_CODE",
     "READER_ID",
     new CreateReaderCheckoutRequest
@@ -235,31 +235,29 @@ var response = await client.Readers.CreateCheckoutAsync(
         TotalAmount = new CreateReaderCheckoutRequestTotalAmount
         {
             Currency = "EUR",
-            MinorUnit = 2,
             Value = 1200,
         },
     });
 
-Console.WriteLine(response.Data?.Data.ClientTransactionId);`,
+Console.WriteLine(response.Data?.Data?.ClientTransactionId);`,
   },
   {
     id: "java",
     lang: "java",
     label: "Java",
     source: `import com.sumup.sdk.SumUpClient;
-import com.sumup.sdk.models.CreateReaderCheckoutRequest;
-import com.sumup.sdk.models.Money;
+import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequest;
+import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequestTotalAmount;
 
 public class ReaderCheckoutSample {
     public static void main(String[] args) throws Exception {
         var client = new SumUpClient("sup_sk_your_api_key");
-        var checkout = client.readers().createCheckout(
+        var checkout = client.readers().checkouts().create(
             "MERCHANT_CODE",
             "READER_ID",
             CreateReaderCheckoutRequest.builder()
-                .totalAmount(Money.builder()
+                .totalAmount(CreateReaderCheckoutRequestTotalAmount.builder()
                     .currency("EUR")
-                    .minorUnit(2L)
                     .value(1200L)
                     .build())
                 .build()
@@ -276,10 +274,10 @@ public class ReaderCheckoutSample {
     source: `from sumup import Sumup
 
 with Sumup(api_key="sup_sk_your_api_key") as client:
-    checkout = client.readers.create_checkout(
+    checkout = client.readers.checkouts.create(
         "MERCHANT_CODE",
         "READER_ID",
-        total_amount={"currency": "EUR", "minor_unit": 2, "value": 1200},
+        total_amount={"currency": "EUR", "value": 1200},
     )
 
     print(checkout.data.client_transaction_id)`,
@@ -293,10 +291,9 @@ with Sumup(api_key="sup_sk_your_api_key") as client:
 require __DIR__ . '/vendor/autoload.php';
 
 $client = new \\SumUp\\SumUp('sup_sk_your_api_key');
-$checkout = $client->readers()->createCheckout('MERCHANT_CODE', 'READER_ID', [
+$checkout = $client->readers()->checkouts()->create('MERCHANT_CODE', 'READER_ID', [
     'total_amount' => [
         'currency' => 'EUR',
-        'minor_unit' => 2,
         'value' => 1200,
     ],
 ]);
@@ -319,12 +316,11 @@ import (
 
 func main() {
 	client := sumup.NewClient()
-	checkout, err := client.Readers.CreateCheckout(
+	checkout, err := client.Readers.Checkouts.Create(
 		context.Background(), "MERCHANT_CODE", "READER_ID",
-		sumup.ReadersCreateCheckoutParams{
-			TotalAmount: sumup.CreateCheckoutRequestTotalAmount{
+		sumup.ReaderCheckoutsCreateParams{
+			TotalAmount: sumup.CreateReaderCheckoutRequestTotalAmount{
 				Currency:  "EUR",
-				MinorUnit: 2,
 				Value:     1200,
 			},
 		},
@@ -341,21 +337,20 @@ func main() {
     lang: "rust",
     label: "Rust",
     source: `use sumup::{Authorization, Client};
-use sumup::resources::readers::{CreateCheckoutRequest, CreateCheckoutRequestTotalAmount};
+use sumup::resources::readers::checkouts::{CreateRequest, CreateRequestTotalAmount};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::default()
         .with_authorization(Authorization::api_key("sup_sk_your_api_key"));
-    let body = CreateCheckoutRequest::builder()
-        .total_amount(CreateCheckoutRequestTotalAmount::builder()
+    let body = CreateRequest::builder()
+        .total_amount(CreateRequestTotalAmount::builder()
             .currency("EUR")
-            .minor_unit(2)
             .value(1200)
             .build())
         .build();
-    let checkout = client.readers()
-        .create_checkout("MERCHANT_CODE", "READER_ID", body)
+    let checkout = client.readers().checkouts()
+        .create("MERCHANT_CODE", "READER_ID", body)
         .await?;
 
     println!("{}", checkout.data.client_transaction_id);
@@ -370,10 +365,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 client = SumUp::Client.new(api_key: "sup_sk_your_api_key")
 
-checkout = client.readers.create_checkout(
+checkout = client.readers.checkouts.create(
   merchant_code: "MERCHANT_CODE",
   reader_id: "READER_ID",
-  total_amount: {currency: "EUR", minor_unit: 2, value: 1200}
+  body: {total_amount: {currency: "EUR", value: 1200}}
 )
 
 puts checkout.data.client_transaction_id`,

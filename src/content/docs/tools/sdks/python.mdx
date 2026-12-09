@@ -32,18 +32,15 @@ client = Sumup(api_key="sup_sk_MvxmLOl0...")
 import os
 
 from sumup import Sumup
-from sumup.checkouts.resource import CreateCheckoutBody
 
 
 client = Sumup(api_key=os.environ["SUMUP_API_KEY"])
 checkout = client.checkouts.create(
-    CreateCheckoutBody(
-        merchant_code=os.environ["SUMUP_MERCHANT_CODE"],
-        amount=25.00,
-        checkout_reference="ORDER-1001",
-        currency="EUR",
-        description="Online payment via Payment Widget",
-    )
+    merchant_code=os.environ["SUMUP_MERCHANT_CODE"],
+    amount=25.00,
+    checkout_reference="ORDER-1001",
+    currency="EUR",
+    description="Online payment via Payment Widget",
 )
 
 print(checkout.id)
@@ -55,14 +52,8 @@ print(checkout.id)
 ```py
 import asyncio
 import os
-from time import time
 
 from sumup import AsyncSumup
-from sumup.readers.resource import (
-    CreateReaderCheckoutBody,
-    CreateReaderCheckoutBodyAffiliate,
-    CreateReaderCheckoutBodyTotalAmount,
-)
 
 
 async def create_solo_checkout() -> None:
@@ -73,12 +64,10 @@ async def create_solo_checkout() -> None:
     if solo is None:
         raise RuntimeError("Pair a Solo reader before using the Cloud API.")
 
-    checkout = await client.readers.create_checkout(
+    checkout = await client.readers.checkouts.create(
         merchant_code,
         solo.id,
-        CreateReaderCheckoutBody(
-            total_amount=CreateReaderCheckoutBodyTotalAmount(currency="EUR", minor_unit=2, value=1500),
-        ),
+        total_amount={"currency": "EUR", "value": 1500},
     )
 
     print(checkout.data.client_transaction_id)

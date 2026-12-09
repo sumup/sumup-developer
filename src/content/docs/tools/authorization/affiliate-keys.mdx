@@ -9,7 +9,6 @@ SumUp uses Affiliate Keys to identify critical metrics such as Total Processing 
 
 - Mobile SDKs including Android SDK and [iOS SDK](/terminal-payments/sdks/ios/)
 - [API Payment Switch](/terminal-payments/payment-switch/)
-- [Solo API (Cloud API)](/terminal-payments/cloud-api/)
 
 Affiliate keys are not an authorization mechanism. Use them together with either [API keys](/tools/authorization/api-keys/) or [OAuth 2.0](/tools/authorization/oauth/) depending on how your integration calls SumUp APIs.
 
@@ -27,10 +26,7 @@ Affiliate keys are not an authorization mechanism. Use them together with either
 
 ## Example Usage
 
-The Solo Terminal API includes the Affiliate Key in the [Reader Checkout Request](/api/readers/create-checkout) under the affiliate section:
-
-- `app_id`: This is the aforementioned application ID.
-- `key`: This is the Affiliate key unique to each account and mandatory for every merchant in their checkout requests.
+To attribute a [Cloud API reader checkout](/api/readers/create-checkout/) to your integration, include the optional `affiliate` object. When you send it, provide both the application identifier (`app_id`) and its Affiliate Key (`key`).
 
 ```json
 {
@@ -38,10 +34,9 @@ The Solo Terminal API includes the Affiliate Key in the [Reader Checkout Request
     "app_id": "your_application_id",
     "key": "your_affiliate_key"
   },
-  "checkout": {
-    "amount": 10.0,
+  "total_amount": {
     "currency": "EUR",
-    "description": "Test Transaction"
+    "value": 1000
   }
 }
 ```

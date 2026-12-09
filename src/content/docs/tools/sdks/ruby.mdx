@@ -41,14 +41,14 @@ require "sumup"
 require "securerandom"
 
 client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-checkout = client.checkouts.create(
+checkout = client.checkouts.create(body: {
   checkout_reference: SecureRandom.uuid,
   amount: 19.99,
   currency: "EUR",
   merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
   description: "Order 1234",
   hosted_checkout: {enabled: true}
-)
+})
 
 puts checkout.hosted_checkout_url
 ```
@@ -57,7 +57,7 @@ Send the customer to `hosted_checkout_url` to pay. [Retrieve the checkout](/api/
 
 ## Start a reader checkout
 
-Follow the [Cloud API setup and pairing instructions](/terminal-payments/cloud-api/) first, including its affiliate key requirements. Set `SUMUP_READER_ID` to the paired reader's ID.
+Follow the [Cloud API setup and pairing instructions](/terminal-payments/cloud-api/) first. Set `SUMUP_READER_ID` to the paired reader's ID.
 
 Start a checkout for EUR 19.99 on that reader:
 
@@ -65,11 +65,13 @@ Start a checkout for EUR 19.99 on that reader:
 require "sumup"
 
 client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-checkout = client.readers.create_checkout(
+checkout = client.readers.checkouts.create(
   merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
   reader_id: ENV.fetch("SUMUP_READER_ID"),
-  total_amount: {currency: "EUR", minor_unit: 2, value: 1999},
-  description: "Order 1234"
+  body: {
+    total_amount: {currency: "EUR", value: 1999},
+    description: "Order 1234"
+  }
 )
 
 puts checkout.data.client_transaction_id

@@ -74,7 +74,6 @@ import (
 	"log"
 	"os"
 	"strings"
-	"time"
 
 	sumup "github.com/sumup/sumup-go"
 )
@@ -84,8 +83,6 @@ func main() {
 	client := sumup.NewClient()
 
 	merchantCode := os.Getenv("SUMUP_MERCHANT_CODE")
-	affiliateKey := os.Getenv("SUMUP_AFFILIATE_KEY")
-	appID := os.Getenv("SUMUP_APP_ID")
 
 	readerList, err := client.Readers.List(ctx, merchantCode)
 	if err != nil {
@@ -103,10 +100,9 @@ func main() {
 		log.Fatal("Pair a Solo reader before using the Cloud API.")
 	}
 
-	checkout, err := client.Readers.CreateCheckout(ctx, merchantCode, string(solo.ID), sumup.CreateCheckoutRequest{
-		TotalAmount: sumup.CreateCheckoutRequestTotalAmount{
+	checkout, err := client.Readers.Checkouts.Create(ctx, merchantCode, string(solo.ID), sumup.ReaderCheckoutsCreateParams{
+		TotalAmount: sumup.CreateReaderCheckoutRequestTotalAmount{
 			Currency: "EUR",
-			MinorUnit: 2,
 			Value:    1500,
 		},
 	})
@@ -114,6 +110,6 @@ func main() {
 		log.Fatalf("create checkout: %v", err)
 	}
 
-	fmt.Println(checkout.Data.ClientTransactionId)
+	fmt.Println(checkout.Data.ClientTransactionID)
 }
 ```

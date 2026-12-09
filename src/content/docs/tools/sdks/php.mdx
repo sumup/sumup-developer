@@ -44,7 +44,7 @@ use SumUp\Exception\SDKException;
 try {
     $sumup = new SumUp();
 
-    $checkout = $sumup->checkouts->create([
+    $checkout = $sumup->checkouts()->create([
         'merchant_code' => getenv('SUMUP_MERCHANT_CODE'),
         'amount' => 25.00,
         'currency' => 'EUR',
@@ -71,7 +71,7 @@ try {
     $sumup = new SumUp();
 
     $merchantCode = getenv('SUMUP_MERCHANT_CODE');
-    $readers = $sumup->readers->list($merchantCode)->items ?? [];
+    $readers = $sumup->readers()->list($merchantCode)->items ?? [];
     $firstSolo = $readers[0] ?? null;
 
     if (!$firstSolo) {
@@ -81,24 +81,18 @@ try {
     $payload = [
         'total_amount' => [
             'currency' => 'EUR',
-            'minor_unit' => 2,
             'value' => 1500,
-        ],
-        'affiliate' => [
-            'app_id' => getenv('SUMUP_APP_ID'),
-            'foreign_transaction_id' => 'solo-' . time(),
-            'key' => getenv('SUMUP_AFFILIATE_KEY'),
         ],
         'description' => 'Cloud API checkout',
     ];
 
-    $checkoutResponse = $sumup->readers->createCheckout(
+    $checkoutResponse = $sumup->readers()->checkouts()->create(
         $merchantCode,
         $firstSolo->id,
         $payload
     );
 
-    echo $checkoutResponse->data['client_transaction_id'] . PHP_EOL;
+    echo $checkoutResponse->data->clientTransactionId . PHP_EOL;
 } catch (SDKException | RuntimeException $exception) {
     echo 'Error: ' . $exception->getMessage();
 }

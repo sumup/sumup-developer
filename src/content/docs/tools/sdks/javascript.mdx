@@ -66,11 +66,10 @@ const client = new SumUp({ apiKey: process.env.SUMUP_API_KEY ?? "" });
 
 async function createOnlineCheckout() {
   const checkout = await client.checkouts.create({
-    amount: 2500,
+    amount: 25.00,
     checkout_reference: "ORDER-1001",
     currency: "EUR",
     merchant_code: process.env.SUMUP_MERCHANT_CODE ?? "",
-    pay_to_email: process.env.SUMUP_PAY_TO_EMAIL ?? "",
     description: "Online payment via Payment Widget",
   });
 
@@ -93,23 +92,15 @@ const client = new SumUp({ apiKey: process.env.SUMUP_API_KEY ?? "" });
 
 async function createSoloCheckout() {
   const merchantCode = process.env.SUMUP_MERCHANT_CODE ?? "";
-  const affiliateKey = process.env.SUMUP_AFFILIATE_KEY ?? "";
-  const affiliateAppId = process.env.SUMUP_APP_ID ?? "";
-  if (!affiliateKey || !affiliateAppId) {
-    throw new Error(
-      "Set SUMUP_AFFILIATE_KEY and SUMUP_APP_ID to use the Cloud API.",
-    );
-  }
   const { items: readers } = await client.readers.list(merchantCode);
   const solo = readers.find((reader) => reader.device.model === "solo");
   if (!solo) {
     throw new Error("Pair a Solo reader before using the Cloud API.");
   }
 
-  const checkout = await client.readers.createCheckout(merchantCode, solo.id, {
+  const checkout = await client.readers.checkouts.create(merchantCode, solo.id, {
     total_amount: {
       currency: "EUR",
-      minor_unit: 2,
       value: 1500,
     },
   });

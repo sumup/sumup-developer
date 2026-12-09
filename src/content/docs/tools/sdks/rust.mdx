@@ -18,12 +18,13 @@ Install the crate with `cargo add sumup` (enable the `jiff` feature if you prefe
 
 ## Configure Authentication
 
-Set the `SUMUP_API_KEY` environment variable (or provide an OAuth token) and pass it to `Client::builder().with_api_key`. You can also inject the key directly:
+Set `SUMUP_API_KEY` and pass it to `Authorization::api_key`. You can also supply the key directly.
 
 ```rs
-let client = Client::builder()
-    .with_api_key("sup_sk_MvxmLOl0...")
-    .build()?;
+use sumup::{Authorization, Client};
+
+let client = Client::default()
+    .with_authorization(Authorization::api_key("sup_sk_your_api_key"));
 ```
 
 ## Examples
@@ -31,36 +32,24 @@ let client = Client::builder()
 ### Online Payment Checkout
 
 ```rs
-use sumup::{resources::checkouts::CheckoutCreateRequest, Client, Currency};
+use sumup::resources::{checkouts::CreateRequest, Currency};
+use sumup::{Authorization, Client};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Client::builder()
-        .with_api_key(std::env::var("SUMUP_API_KEY")?)
-        .build()?;
-
-    let checkout = client
-        .checkouts()
-        .create(Some(CheckoutCreateRequest {
-            merchant_code: std::env::var("SUMUP_MERCHANT_CODE")?,
-            amount: 25.00,
-            checkout_reference: "ORDER-1001".into(),
-            currency: Currency::EUR,
-            description: Some("Online payment via Payment Widget".into()),
-            customer_id: None,
-            purpose: None,
-            id: None,
-            status: None,
-            date: None,
-            valid_until: None,
-            transactions: None,
-            redirect_url: None,
-            return_url: None,
-        }))
-        .await?;
+    let client = Client::default()
+        .with_authorization(Authorization::api_key(std::env::var("SUMUP_API_KEY")?));
+    let body = CreateRequest::builder()
+        .merchant_code(std::env::var("SUMUP_MERCHANT_CODE")?)
+        .amount(25.00)
+        .checkout_reference("ORDER-1001")
+        .currency(Currency::EUR)
+        .description("Online payment via Payment Widget")
+        .build();
+    let checkout = client.checkouts().create(body).await?;
 
     println!("{}", checkout.id.unwrap_or_default());
-    // Return checkout ID to your webpage so the SumUp Payment Widget can complete the payment.
+    // Return the checkout ID to your webpage so the SumUp Payment Widget can complete the payment.
     Ok(())
 }
 ```
@@ -68,51 +57,30 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Cloud API Checkout
 
 ```rs
-use std::{
-    io::{Error, ErrorKind},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::io::{Error, ErrorKind};
 
-use sumup::{
-    resources::readers::CreateReaderCheckoutRequestAffiliate,
-    Client, CreateReaderCheckoutRequest, Money,
+use sumup::resources::readers::{
+    checkouts::{CreateRequest, CreateRequestTotalAmount},
+    ReaderDeviceModel,
 };
+use sumup::{Authorization, Client};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Client::builder()
-        .with_api_key(std::env::var("SUMUP_API_KEY")?)
-        .build()?;
-
+    let client = Client::default()
+        .with_authorization(Authorization::api_key(std::env::var("SUMUP_API_KEY")?));
     let merchant_code = std::env::var("SUMUP_MERCHANT_CODE")?;
     let readers = client.readers().list(&merchant_code).await?;
     let solo = readers
         .items
         .into_iter()
-        .find(|reader| reader.device.model == "solo")
+        .find(|reader| reader.device.model == ReaderDeviceModel::Solo)
         .ok_or_else(|| Error::new(ErrorKind::NotFound, "Pair a Solo reader before using the Cloud API."))?;
 
-    let checkout = client
-        .readers()
-        .create_checkout(
-            &merchant_code,
-            &solo.id,
-            CreateReaderCheckoutRequest {
-                total_amount: Money {
-                    currency: "EUR".into(),
-                    minor_unit: 2,
-                    value: 1_500,
-                },
-                affiliate: None,
-                card_type: None,
-                description: None,
-                installments: None,
-                return_url: None,
-                tip_rates: None,
-                tip_timeout: None,
-            },
-        )
-        .await?;
+    let body = CreateRequest::builder()
+        .total_amount(CreateRequestTotalAmount::builder().currency("EUR").value(1_500).build())
+        .build();
+    let checkout = client.readers().checkouts().create(&merchant_code, &solo.id, body).await?;
 
     println!("{}", checkout.data.client_transaction_id);
     Ok(())

@@ -54,7 +54,7 @@ CheckoutCreateRequest request =
         .description("Online payment via Payment Widget")
         .build();
 
-var checkout = client.checkouts().createCheckout(request);
+var checkout = client.checkouts().create(request);
 System.out.println(checkout.id());
 ```
 
@@ -62,29 +62,27 @@ System.out.println(checkout.id());
 
 ```java
 import com.sumup.sdk.SumUpClient;
-import com.sumup.sdk.models.CreateReaderCheckoutRequest;
-import com.sumup.sdk.models.Money;
+import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequest;
+import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequestTotalAmount;
 
 SumUpClient client = SumUpClient.builder().build();
 
 String merchantCode = System.getenv("SUMUP_MERCHANT_CODE");
 String readerId =
-    client.readers().listReaders(merchantCode).items().stream()
+    client.readers().list(merchantCode).items().stream()
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("No paired readers found."))
-        .id()
-        .value();
+        .id();
 
 CreateReaderCheckoutRequest request =
     CreateReaderCheckoutRequest.builder()
         .description("Reader checkout")
         .totalAmount(
-            Money.builder()
+            CreateReaderCheckoutRequestTotalAmount.builder()
                 .currency("EUR")
-                .minorUnit(2L)
                 .value(1500L)
                 .build())
         .build();
 
-client.readers().createReaderCheckout(merchantCode, readerId, request);
+client.readers().checkouts().create(merchantCode, readerId, request);
 ```

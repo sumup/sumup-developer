@@ -36,7 +36,6 @@ The Cloud API integration supports:
 ## Prerequisites
 
 - Your device must be authorized to use the Cloud API. [Refer to the authorization guide](/tools/authorization/) and implement the method that best fits your use case. An API key should be sufficient if you don’t plan to delegate access to third parties.
-- You must [create an Affiliate Key](/tools/authorization/affiliate-keys/) for your app, as SumUp Cloud API requires this key in checkout requests.
 - We strongly recommend keeping the Solo terminal plugged in when using the Cloud API.
 - If you want to use mobile data, ensure you are not connected to Wi-Fi. Disconnect from Wi-Fi if necessary—when both mobile data and Wi-Fi are available, the Solo reader will always use Wi-Fi.
 
@@ -154,7 +153,7 @@ Read the [Create Checkout API endpoint documentation](/api/readers/create-checko
 
 ### Initiate Transaction
 
-This is an asynchronous process; starting the transaction on the device may take some time.
+Starting the transaction on the device is asynchronous.
 
 <CodeGroup title="Initiate Transaction">
   <CodeGroupItem label="cURL">
@@ -164,20 +163,15 @@ This is an asynchronous process; starting the transaction on the device may take
       -H "Authorization: Bearer $SUMUP_API_KEY" \
       -H 'Content-Type: application/json' \
       -d '{
-            "total_amount": {
-              "currency": "EUR",
-              "minor_unit": 2,
-              "value": 1500
-            }
+            "total_amount": {"currency": "EUR", "value": 1500}
           }'
     ```
   </CodeGroupItem>
   <CodeGroupItem label="JavaScript">
     ```ts
-    const checkout = await client.readers.createCheckout(merchantCode, readerId, {
+    const checkout = await client.readers.checkouts.create(merchantCode, readerId, {
       total_amount: {
         currency: "EUR",
-        minor_unit: 2,
         value: 1500,
       },
     });
@@ -185,7 +179,7 @@ This is an asynchronous process; starting the transaction on the device may take
   </CodeGroupItem>
   <CodeGroupItem label=".NET">
     ```csharp
-    var checkout = await client.Readers.CreateCheckoutAsync(
+    var checkout = await client.Readers.Checkouts.CreateAsync(
         merchantCode,
         readerId,
         new CreateReaderCheckoutRequest
@@ -193,7 +187,6 @@ This is an asynchronous process; starting the transaction on the device may take
             TotalAmount = new CreateReaderCheckoutRequestTotalAmount
             {
                 Currency = "EUR",
-                MinorUnit = 2,
                 Value = 1500,
             },
         });
@@ -201,63 +194,60 @@ This is an asynchronous process; starting the transaction on the device may take
   </CodeGroupItem>
   <CodeGroupItem label="Java">
     ```java
-    var checkout = client.readers().createReaderCheckout(
+    import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequest;
+    import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequestTotalAmount;
+
+    var checkout = client.readers().checkouts().create(
         merchantCode,
         readerId,
         CreateReaderCheckoutRequest.builder()
             .totalAmount(
-                Money.builder()
+                CreateReaderCheckoutRequestTotalAmount.builder()
                     .currency("EUR")
-                    .minorUnit(2L)
                     .value(1500L)
                     .build()
             )
             .build()
     );
     ```
+
   </CodeGroupItem>
   <CodeGroupItem label="Go">
     ```go
-    checkout, err := client.Readers.CreateCheckout(ctx, merchantCode, readerID, sumup.CreateCheckoutRequest{
-          TotalAmount: sumup.CreateCheckoutRequestTotalAmount{
-              Currency:  "EUR",
-              MinorUnit: 2,
-              Value:     1500,
-          },
-      })
+    checkout, err := client.Readers.Checkouts.Create(ctx, merchantCode, readerID, sumup.ReaderCheckoutsCreateParams{
+        TotalAmount: sumup.CreateReaderCheckoutRequestTotalAmount{
+            Currency: "EUR",
+            Value:    1500,
+        },
+    })
     ```
+
   </CodeGroupItem>
   <CodeGroupItem label="Python">
     ```py
-    checkout = await client.readers.create_checkout(
+    checkout = client.readers.checkouts.create(
         merchant_code,
         reader_id,
-        CreateReaderCheckoutBody(
-            total_amount=CreateReaderCheckoutBodyTotalAmount(currency="EUR", minor_unit=2, value=1500),
-        ),
+        total_amount={"currency": "EUR", "value": 1500},
     )
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Rust">
     ```rust
-    let checkout = client.readers().create_checkout(
-        &merchant_code,
-        &reader_id,
-        CreateReaderCheckoutRequest {
-            total_amount: Money {
-                currency: "EUR".into(),
-                minor_unit: 2,
-                value: 1_500,
-            },
-            affiliate: None,
-            card_type: None,
-            description: None,
-            installments: None,
-            return_url: None,
-            tip_rates: None,
-            tip_timeout: None,
-        },
-    ).await?;
+    use sumup::resources::readers::checkouts::{CreateRequest, CreateRequestTotalAmount};
+
+    let body = CreateRequest::builder()
+        .total_amount(CreateRequestTotalAmount::builder().currency("EUR").value(1_500).build())
+        .build();
+    let checkout = client.readers().checkouts().create(&merchant_code, &reader_id, body).await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $checkout = $sumup->readers()->checkouts()->create($merchantCode, $readerId, [
+        'total_amount' => ['currency' => 'EUR', 'value' => 1500],
+    ]);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Ruby">
@@ -266,10 +256,12 @@ This is an asynchronous process; starting the transaction on the device may take
 
     client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
 
-    checkout = client.readers.create_checkout(
+    checkout = client.readers.checkouts.create(
       merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
       reader_id: "READER_ID",
-      total_amount: {currency: "EUR", minor_unit: 2, value: 1500}
+      body: {
+        total_amount: {currency: "EUR", value: 1500}
+      }
     )
     ```
 
@@ -280,7 +272,7 @@ Important notes:
 
 - The target device must be online, otherwise checkout won't be accepted
 - After the checkout is accepted, the system has 60 seconds to start the payment on the target device. During this time, any other checkout for the same device will be rejected.
-- You need to send the Affiliate Key in the request.
+- To attribute payments to your integration, include `app_id` and `key` in the optional `affiliate` object. See [Affiliate Keys](/tools/authorization/affiliate-keys/#example-usage).
 
 Read the [Create Checkout API endpoint documentation](/api/readers/create-checkout) for details on the API request, examples, and parameter descriptions.
 
@@ -294,11 +286,7 @@ curl -X POST \
   -H "Authorization: Bearer $SUMUP_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
-        "total_amount": {
-          "currency": "EUR",
-          "minor_unit": 2,
-          "value": 1500
-        },
+        "total_amount": {"currency": "EUR", "value": 1500},
         "return_url": "https://example.com/sumup/webhook"
       }'
 ```
@@ -352,32 +340,37 @@ This process is asynchronous, and the actual termination may take some time to b
   </CodeGroupItem>
   <CodeGroupItem label="JavaScript">
     ```ts
-    await client.readers.terminateCheckout(merchantCode, readerId)
+    await client.readers.checkouts.terminate(merchantCode, readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label=".NET">
     ```csharp
-    await client.Readers.TerminateCheckoutAsync(merchantCode, readerId);
+    await client.Readers.Checkouts.TerminateAsync(merchantCode, readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Java">
     ```java
-    client.readers().createReaderTerminate(merchantCode, readerId, java.util.Map.of());
+    client.readers().checkouts().terminate(merchantCode, readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Go">
     ```go
-    err := client.Readers.TerminateCheckout(ctx, merchantCode, readerID)
+    err := client.Readers.Checkouts.Terminate(ctx, merchantCode, readerID)
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Python">
     ```py
-    await client.readers.terminate_checkout(merchant_code, reader_id)
+    client.readers.checkouts.terminate(merchant_code, reader_id)
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Rust">
     ```rust
-    client.readers().terminate_checkout(&merchant_code, &reader_id).await?;
+    client.readers().checkouts().terminate(&merchant_code, &reader_id).await?;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $sumup->readers()->checkouts()->terminate($merchantCode, $readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Ruby">
@@ -386,7 +379,7 @@ This process is asynchronous, and the actual termination may take some time to b
 
     client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
 
-    client.readers.terminate_checkout(
+    client.readers.checkouts.terminate(
       merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
       reader_id: "READER_ID"
     )
@@ -433,7 +426,7 @@ The SDK examples use an authenticated client and the merchant code and reader ID
   </CodeGroupItem>
   <CodeGroupItem label="JavaScript">
     ```ts
-    const settings = await client.readers.updateReaderSettings(merchantCode, readerId, {
+    const settings = await client.readers.settings.update(merchantCode, readerId, {
       menu_lock: {
         enabled: true,
         passcode: "1234",
@@ -443,7 +436,7 @@ The SDK examples use an authenticated client and the merchant code and reader ID
   </CodeGroupItem>
   <CodeGroupItem label=".NET">
     ```csharp
-    var settings = await client.Readers.UpdateReaderSettingsAsync(
+    var settings = await client.Readers.Settings.UpdateAsync(
         merchantCode,
         readerId,
         new UpdateReaderSettingsRequest
@@ -458,7 +451,10 @@ The SDK examples use an authenticated client and the merchant code and reader ID
   </CodeGroupItem>
   <CodeGroupItem label="Java">
     ```java
-    var settings = client.readers().updateReaderSettings(
+    import com.sumup.sdk.models.readers.settings.UpdateReaderSettingsRequest;
+    import com.sumup.sdk.models.readers.settings.UpdateReaderSettingsRequestMenuLock;
+
+    var settings = client.readers().settings().update(
         merchantCode,
         readerId,
         UpdateReaderSettingsRequest.builder()
@@ -469,10 +465,11 @@ The SDK examples use an authenticated client and the merchant code and reader ID
             .build()
     );
     ```
+
   </CodeGroupItem>
   <CodeGroupItem label="Go">
     ```go
-    settings, err := client.Readers.UpdateReaderSettings(ctx, merchantCode, readerID, sumup.ReadersUpdateReaderSettingsParams{
+    settings, err := client.Readers.Settings.Update(ctx, merchantCode, readerID, sumup.ReaderSettingsUpdateParams{
         MenuLock: sumup.UpdateReaderSettingsRequestMenuLock{
             Enabled:  new(true),
             Passcode: new(secret.New("1234")),
@@ -482,7 +479,7 @@ The SDK examples use an authenticated client and the merchant code and reader ID
   </CodeGroupItem>
   <CodeGroupItem label="Python">
     ```py
-    settings = client.readers.update_reader_settings(
+    settings = client.readers.settings.update(
         merchant_code,
         reader_id,
         menu_lock={
@@ -494,12 +491,12 @@ The SDK examples use an authenticated client and the merchant code and reader ID
   </CodeGroupItem>
   <CodeGroupItem label="Rust">
     ```rust
-    let settings = client.readers().update_reader_settings(
+    let settings = client.readers().settings().update(
         &merchant_code,
         &reader_id,
-        sumup::resources::readers::UpdateReaderSettingsRequest::builder()
+        sumup::resources::readers::settings::UpdateRequest::builder()
             .menu_lock(
-                sumup::resources::readers::UpdateReaderSettingsRequestMenuLock::builder()
+                sumup::resources::readers::settings::UpdateRequestMenuLock::builder()
                     .enabled(true)
                     .passcode(sumup::secret::Secret::new("1234"))
                     .build(),
@@ -510,7 +507,7 @@ The SDK examples use an authenticated client and the merchant code and reader ID
   </CodeGroupItem>
   <CodeGroupItem label="PHP">
     ```php
-    $settings = $sumup->readers()->updateReaderSettings($merchantCode, $readerId, [
+    $settings = $sumup->readers()->settings()->update($merchantCode, $readerId, [
         'menu_lock' => [
             'enabled' => true,
             'passcode' => '1234',
@@ -524,10 +521,10 @@ The SDK examples use an authenticated client and the merchant code and reader ID
 
     client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
 
-    settings = client.readers.update_reader_settings(
+    settings = client.readers.settings.update(
       merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
       reader_id: "READER_ID",
-      menu_lock: {enabled: true, passcode: "1234"}
+      body: {menu_lock: {enabled: true, passcode: "1234"}}
     )
     ```
 
@@ -568,37 +565,37 @@ Retrieve the menu lock settings for a reader.
   </CodeGroupItem>
   <CodeGroupItem label="JavaScript">
     ```ts
-    const settings = await client.readers.getReaderSettings(merchantCode, readerId);
+    const settings = await client.readers.settings.get(merchantCode, readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label=".NET">
     ```csharp
-    var settings = await client.Readers.GetReaderSettingsAsync(merchantCode, readerId);
+    var settings = await client.Readers.Settings.GetAsync(merchantCode, readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Java">
     ```java
-    var settings = client.readers().getReaderSettings(merchantCode, readerId);
+    var settings = client.readers().settings().get(merchantCode, readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Go">
     ```go
-    settings, err := client.Readers.GetReaderSettings(ctx, merchantCode, readerID)
+    settings, err := client.Readers.Settings.Get(ctx, merchantCode, readerID)
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Python">
     ```py
-    settings = client.readers.get_reader_settings(merchant_code, reader_id)
+    settings = client.readers.settings.get(merchant_code, reader_id)
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Rust">
     ```rust
-    let settings = client.readers().get_reader_settings(&merchant_code, &reader_id).await?;
+    let settings = client.readers().settings().get(&merchant_code, &reader_id).await?;
     ```
   </CodeGroupItem>
   <CodeGroupItem label="PHP">
     ```php
-    $settings = $sumup->readers()->getReaderSettings($merchantCode, $readerId);
+    $settings = $sumup->readers()->settings()->get($merchantCode, $readerId);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Ruby">
@@ -607,7 +604,7 @@ Retrieve the menu lock settings for a reader.
 
     client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
 
-    settings = client.readers.get_reader_settings(
+    settings = client.readers.settings.get(
       merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
       reader_id: "READER_ID"
     )
@@ -658,7 +655,7 @@ List all readers connected to your merchant account.
   </CodeGroupItem>
   <CodeGroupItem label="Java">
     ```java
-    var readers = client.readers().listReaders(merchantCode);
+    var readers = client.readers().list(merchantCode);
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Go">
@@ -668,7 +665,7 @@ List all readers connected to your merchant account.
   </CodeGroupItem>
   <CodeGroupItem label="Python">
     ```py
-    readers = await client.readers.list(merchant_code)
+    readers = client.readers.list(merchant_code)
     ```
   </CodeGroupItem>
   <CodeGroupItem label="Rust">
