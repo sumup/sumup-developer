@@ -7,21 +7,21 @@ sidebar:
 
 import Callout from "@components/content/Callout";
 
-This guide shows how to save a customer's Apple Pay or Google Pay card and charge it later, for example every month for a subscription. The customer pays with their wallet once. After that, your server charges the saved card without the customer.
+Save a customer's Apple Pay or Google Pay card to charge it later, for example for a monthly subscription. The customer authorizes the setup in their wallet. Your server uses the saved token for future charges.
 
 This guide is for merchants who show their own Apple Pay or Google Pay button. To save cards that customers type into the Payment Widget, see [Save Customer Cards](/online-payments/guides/tokenization-with-payment-sdk/).
 
 ## How it works
 
-| Step | Where it runs      | What you do                                                                  | What you get                |
-| ---- | ------------------ | ---------------------------------------------------------------------------- | --------------------------- |
-| 1    | Your server        | [Create a customer](#create-a-customer)                                      | `customer_id`               |
-| 2    | Your server        | [Create a setup checkout](#create-a-setup-checkout)                          | Checkout `id`               |
-| 3    | Customer's browser | [Show the wallet payment sheet](#show-the-wallet-payment-sheet)              | Wallet payment data         |
-| 4    | Your server        | [Process the setup checkout](#process-the-setup-checkout)                    | Checkout with status `PAID` |
-| 5    | Your server        | [Get the token](#get-the-token)                                              | Saved card `token`          |
-| 6    | Your server        | [Charge the saved card](#charge-the-saved-card), every time a payment is due | Checkout with status `PAID` |
-| 7    | Your server        | [Remove the saved card](#remove-the-saved-card), when the customer cancels   | Token can't be charged      |
+| Step | Where it runs      | What you do                                                                   | What you get                |
+| ---- | ------------------ | ----------------------------------------------------------------------------- | --------------------------- |
+| 1    | Your server        | [Create a customer](#create-a-customer)                                       | `customer_id`               |
+| 2    | Your server        | [Create a setup checkout](#create-a-setup-checkout)                           | Checkout `id`               |
+| 3    | Customer's browser | [Show the wallet payment sheet](#show-the-wallet-payment-sheet)               | Wallet payment data         |
+| 4    | Your server        | [Process the setup checkout](#process-the-setup-checkout)                     | Checkout with status `PAID` |
+| 5    | Your server        | [Get the token](#get-the-token)                                               | Saved card `token`          |
+| 6    | Your server        | [Charge the saved card](#charge-the-saved-card), every time a payment is due  | Checkout with status `PAID` |
+| 7    | Your server        | [Remove the saved card](#remove-the-saved-card), when the customer removes it | Token can't be charged      |
 
 Steps 1 to 5 happen once, while the customer is on your website. Step 6 happens later, without the customer.
 
@@ -33,32 +33,94 @@ Make sure that:
 
 - Apple Pay or Google Pay already works on your website. If not, follow the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide first.
 - You make all SumUp API calls from your server with your secret API key. Never use the secret API key in the browser.
-- If you use OAuth instead of an API key, your access token has the [`payment_instruments` scope](/tools/authorization/oauth/).
+- If you use OAuth, your access token includes the [`payment_instruments` and `payments` scopes](/tools/authorization/oauth/).
 - You have a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) for testing.
+
+If you use an SDK, initialize the client as shown in its [setup guide](/tools/sdks/). Set `SUMUP_API_KEY` for the HTTP examples. The Go examples use `ctx` for the request context and `encoding/json` for wallet payloads. The Rust examples use `serde_json` for wallet payloads.
 
 ## Create a customer
 
 A customer groups the saved cards of one person. Choose your own unique `customer_id`, for example the user ID from your system.
 
-```bash
-curl -X POST https://api.sumup.com/v0.1/customers \
-  -H "Authorization: Bearer $SUMUP_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "customer_id": "CUSTOMER_ID"
-  }'
-```
+Use the following request to create the customer.
 
-Do this only once per customer. If the customer already exists, reuse their `customer_id`.
+<CodeGroup title="Create a customer">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl -X POST https://api.sumup.com/v0.1/customers \
+      -H "Authorization: Bearer $SUMUP_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "customer_id": "CUSTOMER_ID"
+      }'
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const customer = await client.customers.create({ customer_id: "CUSTOMER_ID" });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Customers.CreateAsync(new Customer
+    {
+        CustomerId = "CUSTOMER_ID",
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var customer = client.customers().create(
+        Customer.builder().customerId("CUSTOMER_ID").build()
+    );
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    customer, err := client.Customers.Create(ctx, sumup.CustomersCreateParams{
+        CustomerID: "CUSTOMER_ID",
+    })
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    customer = client.customers.create(customer_id="CUSTOMER_ID")
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    use sumup::resources::customers::CreateRequest;
 
-See [Create a customer](/api/customers/create) for all fields.
+    let customer = client.customers()
+        .create(CreateRequest::builder().customer_id("CUSTOMER_ID").build())
+        .await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $customer = $sumup->customers()->create(['customer_id' => 'CUSTOMER_ID']);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    customer = client.customers.create(body: { customer_id: "CUSTOMER_ID" })
+    ```
+  </CodeGroupItem>
+</CodeGroup>
+
+The API returns `201 Created` with the customer details. If the customer already exists, reuse their `customer_id`.
+
+See [Create a customer](/api/customers/create/) for all fields.
 
 ## Create a setup checkout
 
-A setup checkout is the checkout that saves the card. Create it with:
+A setup checkout collects the wallet payment data and consent needed to save the card. Create it with these fields.
 
 - `purpose` set to `SETUP_RECURRING_PAYMENT`
 - `customer_id` set to the customer from the previous step
+- A unique `checkout_reference` for this setup attempt
+- `redirect_url` set to a page on your site where the customer can return after a browser redirect
 - `amount` set as shown in the table below
 
 | Where your business is based | `amount`                                                          |
@@ -66,57 +128,186 @@ A setup checkout is the checkout that saves the card. Create it with:
 | Europe or the United States  | `0`                                                               |
 | Any other country            | `1`. SumUp releases it right away, so the customer isn't charged. |
 
-```bash
-curl -X POST https://api.sumup.com/v0.1/checkouts \
-  -H "Authorization: Bearer $SUMUP_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "checkout_reference": "wallet-setup-123",
-    "amount": 0,
-    "currency": "EUR",
-    "merchant_code": "MERCHANT_CODE",
-    "customer_id": "CUSTOMER_ID",
-    "purpose": "SETUP_RECURRING_PAYMENT",
-    "description": "Save card for future payments"
-  }'
-```
+The following example creates a zero-amount checkout. Replace the example merchant code and redirect URL with yours.
+
+<CodeGroup title="Create a setup checkout">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl -X POST https://api.sumup.com/v0.1/checkouts \
+      -H "Authorization: Bearer $SUMUP_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "checkout_reference": "wallet-setup-123",
+        "amount": 0,
+        "currency": "EUR",
+        "merchant_code": "MERCHANT_CODE",
+        "customer_id": "CUSTOMER_ID",
+        "purpose": "SETUP_RECURRING_PAYMENT",
+        "redirect_url": "https://example.com/wallet-return"
+      }'
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const checkout = await client.checkouts.create({
+      checkout_reference: "wallet-setup-123",
+      amount: 0,
+      currency: "EUR",
+      merchant_code: "MERCHANT_CODE",
+      customer_id: "CUSTOMER_ID",
+      purpose: "SETUP_RECURRING_PAYMENT",
+      redirect_url: "https://example.com/wallet-return",
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Checkouts.CreateAsync(new CheckoutCreateRequest
+    {
+        CheckoutReference = "wallet-setup-123",
+        Amount = 0f,
+        Currency = Currency.Eur,
+        MerchantCode = "MERCHANT_CODE",
+        CustomerId = "CUSTOMER_ID",
+        Purpose = CheckoutCreateRequestPurpose.SetupRecurringPayment,
+        RedirectUrl = "https://example.com/wallet-return",
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var checkout = client.checkouts().create(
+        CheckoutCreateRequest.builder()
+            .checkoutReference("wallet-setup-123")
+            .amount(0f)
+            .currency(Currency.EUR)
+            .merchantCode("MERCHANT_CODE")
+            .customerId("CUSTOMER_ID")
+            .purpose(CheckoutCreateRequestPurpose.SETUP_RECURRING_PAYMENT)
+            .redirectUrl("https://example.com/wallet-return")
+            .build()
+    );
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    customerID := "CUSTOMER_ID"
+    purpose := sumup.CheckoutCreateRequestPurposeSetupRecurringPayment
+    redirectURL := "https://example.com/wallet-return"
+
+    checkout, err := client.Checkouts.Create(ctx, sumup.CheckoutsCreateParams{
+        CheckoutReference: "wallet-setup-123",
+        Amount:            0,
+        Currency:          sumup.CurrencyEUR,
+        MerchantCode:      "MERCHANT_CODE",
+        CustomerID:        &customerID,
+        Purpose:           &purpose,
+        RedirectURL:       &redirectURL,
+    })
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    checkout = client.checkouts.create(
+        checkout_reference="wallet-setup-123",
+        amount=0,
+        currency="EUR",
+        merchant_code="MERCHANT_CODE",
+        customer_id="CUSTOMER_ID",
+        purpose="SETUP_RECURRING_PAYMENT",
+        redirect_url="https://example.com/wallet-return",
+    )
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    use sumup::resources::checkouts::{CreateRequest, CreateRequestPurpose};
+    use sumup::resources::Currency;
+
+    let checkout = client.checkouts()
+        .create(
+            CreateRequest::builder()
+                .checkout_reference("wallet-setup-123")
+                .amount(0.0)
+                .currency(Currency::EUR)
+                .merchant_code("MERCHANT_CODE")
+                .customer_id("CUSTOMER_ID")
+                .purpose(CreateRequestPurpose::SetupRecurringPayment)
+                .redirect_url("https://example.com/wallet-return")
+                .build(),
+        )
+        .await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $checkout = $sumup->checkouts()->create([
+        'checkout_reference' => 'wallet-setup-123',
+        'amount' => 0,
+        'currency' => 'EUR',
+        'merchant_code' => 'MERCHANT_CODE',
+        'customer_id' => 'CUSTOMER_ID',
+        'purpose' => 'SETUP_RECURRING_PAYMENT',
+        'redirect_url' => 'https://example.com/wallet-return',
+    ]);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    checkout = client.checkouts.create(
+      body: {
+        checkout_reference: "wallet-setup-123",
+        amount: 0,
+        currency: "EUR",
+        merchant_code: "MERCHANT_CODE",
+        customer_id: "CUSTOMER_ID",
+        purpose: "SETUP_RECURRING_PAYMENT",
+        redirect_url: "https://example.com/wallet-return",
+      }
+    )
+    ```
+  </CodeGroupItem>
+</CodeGroup>
 
 Save the `id` from the response. This is the `CHECKOUT_ID` for the next steps.
 
-See [Create a checkout](/api/checkouts/create) for all fields.
+See [Create a checkout](/api/checkouts/create/) for all fields.
 
 ## Show the wallet payment sheet
 
-Before the customer clicks the Apple Pay or Google Pay button, show a clear message next to it, for example: "Your card will be saved and charged EUR 9.99 every month until you cancel."
+Before the customer selects the Apple Pay or Google Pay button, state what they are agreeing to. For example, “Your card will be saved and charged EUR 9.99 every month until you cancel.”
 
-Then open the payment sheet exactly as in the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide, with one difference: the total must be the same `amount` and `currency` as the setup checkout.
+Open the payment sheet as described in the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide. Match the payment sheet's total and currency to the setup checkout.
 
-For a zero-amount setup with Apple Pay, the total in the payment request is:
+For a zero-amount setup with Apple Pay, set the `total` in the payment request as shown below.
 
 ```js
-total: {
+const total = {
   label: "Save card for future payments",
   amount: "0.00",
   type: "final",
-},
+};
 ```
 
-For a zero-amount setup with Google Pay, the total in `transactionInfo` is:
+For a zero-amount setup with Google Pay, use the following `transactionInfo` in the payment request.
 
 ```js
-transactionInfo: {
+const transactionInfo = {
   totalPriceStatus: "FINAL",
   totalPrice: "0.00",
+  totalPriceLabel: "Save card for future payments",
   currencyCode: "EUR",
   countryCode: "DE",
-},
+};
 ```
 
-When the customer approves, send the wallet payment data to your server, together with the customer's browser user agent and IP address. You need all three in the next step.
+When the customer approves, send the wallet payment data to your server. Record the browser's user agent and, if available, the customer's IP address from the request that submits the consent.
 
 ## Process the setup checkout
 
-[Process the checkout](/api/checkouts/process) with the wallet payment data and a `mandate` object. The `mandate` is the customer's consent to save the card.
+[Process the checkout](/api/checkouts/process/) with the wallet payment data and a `mandate` object. The `mandate` records the customer's consent to save the card.
 
 <Callout type="caution" title="The mandate is required">
 
@@ -130,118 +321,638 @@ Without `mandate`, the request fails with a `400` error and the card isn't saved
 | `mandate.user_agent` | The customer's browser user agent. Required. |
 | `mandate.user_ip`    | The customer's IP address. Recommended.      |
 
-For Apple Pay, put the `token` from the `onpaymentauthorized` event in `apple_pay.token`:
+Use the checkout ID from the setup step and the actual browser user agent and IP address for the mandate. In the cURL examples, set `CHECKOUT_ID`, `PAYER_USER_AGENT`, and `PAYER_IP` and install `jq`. If the IP address is unavailable, omit `user_ip`.
 
-```bash
-curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
-  -H "Authorization: Bearer $SUMUP_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "payment_type": "apple_pay",
-    "apple_pay": {
-      "token": {
-        "paymentData": { "...": "..." },
-        "paymentMethod": { "...": "..." },
-        "transactionIdentifier": "..."
+### Apple Pay
+
+Put `event.payment.token` from `onpaymentauthorized` in `apple_pay.token`. The cURL example reads that token object from `apple-pay-token.json`.
+
+<CodeGroup title="Process the setup checkout with Apple Pay">
+  <CodeGroupItem label="cURL">
+    ```bash
+    jq -n --slurpfile token apple-pay-token.json \
+      --arg user_agent "$PAYER_USER_AGENT" --arg user_ip "$PAYER_IP" \
+      '{
+        payment_type: "apple_pay",
+        apple_pay: {token: $token[0]},
+        mandate: {type: "recurrent", user_agent: $user_agent, user_ip: $user_ip}
+      }' | curl --fail-with-body --request PUT \
+      "https://api.sumup.com/v0.1/checkouts/$CHECKOUT_ID" \
+      --header "Authorization: Bearer $SUMUP_API_KEY" \
+      --header "Content-Type: application/json" \
+      --data-binary @-
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const response = await client.checkouts.process(checkoutId, {
+      payment_type: "apple_pay",
+      apple_pay: { token: applePayToken },
+      mandate: { type: "recurrent", user_agent: payerUserAgent, user_ip: payerIp },
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Checkouts.ProcessAsync(checkoutId, new ProcessCheckout
+    {
+        PaymentType = ProcessCheckoutPaymentType.ApplePay,
+        ApplePay = new SumUp.JsonObject { ["token"] = SumUp.JsonObject.Parse(applePayTokenJson) },
+        Mandate = new MandatePayload
+        {
+            Type = MandatePayloadType.Recurrent,
+            UserAgent = payerUserAgent,
+            UserIp = payerIp,
+        },
+    });
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    import java.util.Map;
+
+    var response = client.checkouts().process(checkoutId,
+        ProcessCheckout.builder()
+            .paymentType(ProcessCheckoutPaymentType.APPLE_PAY)
+            .applePay(Map.of("token", applePayToken))
+            .mandate(MandatePayload.builder()
+                .type(MandatePayloadType.RECURRENT)
+                .userAgent(payerUserAgent)
+                .userIp(payerIp)
+                .build())
+            .build()
+    );
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    payload, err := json.Marshal(map[string]json.RawMessage{"token": applePayTokenJSON})
+    if err != nil {
+        return err
+    }
+    applePay := json.RawMessage(payload)
+
+    response, err := client.Checkouts.Process(ctx, checkoutID, sumup.CheckoutsProcessParams{
+        PaymentType: sumup.ProcessCheckoutPaymentTypeApplePay,
+        ApplePay:    &applePay,
+        Mandate: &sumup.MandatePayload{
+            Type:      sumup.MandatePayloadTypeRecurrent,
+            UserAgent: payerUserAgent,
+            UserIP:    &payerIP,
+        },
+    })
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    response = client.checkouts.process(
+        checkout_id,
+        payment_type="apple_pay",
+        apple_pay={"token": apple_pay_token},
+        mandate={"type": "recurrent", "user_agent": payer_user_agent, "user_ip": payer_ip},
+    )
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    use serde_json::json;
+    use sumup::resources::checkouts::{MandatePayload, MandatePayloadType, ProcessRequest, ProcessRequestPaymentType};
+
+    let response = client.checkouts()
+        .process(
+            checkout_id,
+            ProcessRequest::builder()
+                .payment_type(ProcessRequestPaymentType::ApplePay)
+                .apple_pay(json!({ "token": apple_pay_token }))
+                .mandate(MandatePayload {
+                    r#type: MandatePayloadType::Recurrent,
+                    user_agent: payer_user_agent.to_owned(),
+                    user_ip: Some(payer_ip.to_owned()),
+                })
+                .build(),
+        )
+        .await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $response = $sumup->checkouts()->process($checkoutId, [
+        'payment_type' => 'apple_pay',
+        'apple_pay' => ['token' => $applePayToken],
+        'mandate' => ['type' => 'recurrent', 'user_agent' => $payerUserAgent, 'user_ip' => $payerIp],
+    ]);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    response = client.checkouts.process(
+      checkout_id: checkout_id,
+      body: {
+        payment_type: "apple_pay",
+        apple_pay: { token: apple_pay_token },
+        mandate: { type: "recurrent", user_agent: payer_user_agent, user_ip: payer_ip },
       }
-    },
-    "mandate": {
-      "type": "recurrent",
-      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
-      "user_ip": "203.0.113.10"
-    }
-  }'
-```
+    )
+    ```
+  </CodeGroupItem>
+</CodeGroup>
 
-For Google Pay, put the `PaymentData` object returned by `loadPaymentData` in `google_pay`:
+### Google Pay
 
-```bash
-curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
-  -H "Authorization: Bearer $SUMUP_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "payment_type": "google_pay",
-    "google_pay": {
-      "apiVersion": 2,
-      "apiVersionMinor": 0,
-      "paymentMethodData": { "...": "..." }
-    },
-    "mandate": {
-      "type": "recurrent",
-      "user_agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36",
-      "user_ip": "203.0.113.10"
-    }
-  }'
-```
+Put the full `PaymentData` object returned by `loadPaymentData` in `google_pay`. The cURL example reads it from `google-pay-data.json`.
 
-Check the response:
+<CodeGroup title="Process the setup checkout with Google Pay">
+  <CodeGroupItem label="cURL">
+    ```bash
+    jq -n --slurpfile payment_data google-pay-data.json \
+      --arg user_agent "$PAYER_USER_AGENT" --arg user_ip "$PAYER_IP" \
+      '{
+        payment_type: "google_pay",
+        google_pay: $payment_data[0],
+        mandate: {type: "recurrent", user_agent: $user_agent, user_ip: $user_ip}
+      }' | curl --fail-with-body --request PUT \
+      "https://api.sumup.com/v0.1/checkouts/$CHECKOUT_ID" \
+      --header "Authorization: Bearer $SUMUP_API_KEY" \
+      --header "Content-Type: application/json" \
+      --data-binary @-
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const response = await client.checkouts.process(checkoutId, {
+      payment_type: "google_pay",
+      google_pay: googlePayData,
+      mandate: { type: "recurrent", user_agent: payerUserAgent, user_ip: payerIp },
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Checkouts.ProcessAsync(checkoutId, new ProcessCheckout
+    {
+        PaymentType = ProcessCheckoutPaymentType.GooglePay,
+        GooglePay = SumUp.JsonObject.Parse(googlePayDataJson),
+        Mandate = new MandatePayload
+        {
+            Type = MandatePayloadType.Recurrent,
+            UserAgent = payerUserAgent,
+            UserIp = payerIp,
+        },
+    });
+    ```
 
-| Response             | What it means                        | What to do                                                                |
-| -------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
-| `status` is `PAID`   | The card is saved.                   | Go to the next step.                                                      |
-| Contains `next_step` | The bank asks for 3D Secure.         | Redirect the customer as described in [3D Secure](/online-payments/3ds/). |
-| `status` is `FAILED` | The bank declined. Nothing is saved. | Ask the customer to try again or use another card.                        |
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var response = client.checkouts().process(checkoutId,
+        ProcessCheckout.builder()
+            .paymentType(ProcessCheckoutPaymentType.GOOGLE_PAY)
+            .googlePay(googlePayData)
+            .mandate(MandatePayload.builder()
+                .type(MandatePayloadType.RECURRENT)
+                .userAgent(payerUserAgent)
+                .userIp(payerIp)
+                .build())
+            .build()
+    );
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    googlePay := json.RawMessage(googlePayDataJSON)
+    response, err := client.Checkouts.Process(ctx, checkoutID, sumup.CheckoutsProcessParams{
+        PaymentType: sumup.ProcessCheckoutPaymentTypeGooglePay,
+        GooglePay:   &googlePay,
+        Mandate: &sumup.MandatePayload{
+            Type:      sumup.MandatePayloadTypeRecurrent,
+            UserAgent: payerUserAgent,
+            UserIP:    &payerIP,
+        },
+    })
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    response = client.checkouts.process(
+        checkout_id,
+        payment_type="google_pay",
+        google_pay=google_pay_data,
+        mandate={"type": "recurrent", "user_agent": payer_user_agent, "user_ip": payer_ip},
+    )
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    use sumup::resources::checkouts::{MandatePayload, MandatePayloadType, ProcessRequest, ProcessRequestPaymentType};
+
+    let response = client.checkouts()
+        .process(
+            checkout_id,
+            ProcessRequest::builder()
+                .payment_type(ProcessRequestPaymentType::GooglePay)
+                .google_pay(google_pay_data)
+                .mandate(MandatePayload {
+                    r#type: MandatePayloadType::Recurrent,
+                    user_agent: payer_user_agent.to_owned(),
+                    user_ip: Some(payer_ip.to_owned()),
+                })
+                .build(),
+        )
+        .await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $response = $sumup->checkouts()->process($checkoutId, [
+        'payment_type' => 'google_pay',
+        'google_pay' => $googlePayData,
+        'mandate' => ['type' => 'recurrent', 'user_agent' => $payerUserAgent, 'user_ip' => $payerIp],
+    ]);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    response = client.checkouts.process(
+      checkout_id: checkout_id,
+      body: {
+        payment_type: "google_pay",
+        google_pay: google_pay_data,
+        mandate: { type: "recurrent", user_agent: payer_user_agent, user_ip: payer_ip },
+      }
+    )
+    ```
+  </CodeGroupItem>
+</CodeGroup>
+
+Check the processing response before retrieving the saved token. If your SDK omits `next_step` from the response model, use the cURL example to send the initial processing request directly and read the action from the JSON body.
+
+| Response              | What it means                        | What to do                                                                                                                                     |
+| --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status` is `PAID`    | The card is saved.                   | Go to the next step.                                                                                                                           |
+| Contains `next_step`  | The customer must take action.       | Use the returned URL, HTTP method, payload, and a supported mechanism. See [3D Secure troubleshooting](/online-payments/3ds/#troubleshooting). |
+| `status` is `FAILED`  | The bank declined. Nothing is saved. | Ask the customer to try again or use another card.                                                                                             |
+| `status` is `PENDING` | The outcome is still pending.        | Retrieve the same checkout again to confirm the final status.                                                                                  |
 
 ## Get the token
 
-[Retrieve the checkout](/api/checkouts/get). The saved card is the `payment_instrument.token`.
+[Retrieve the setup checkout](/api/checkouts/get/). After confirming `status` is `PAID`, read the saved card token from `payment_instrument.token`.
 
-```bash
-curl https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
-  -H "Authorization: Bearer $SUMUP_API_KEY"
-```
+<CodeGroup title="Retrieve the setup checkout">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
+      -H "Authorization: Bearer $SUMUP_API_KEY"
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const checkout = await client.checkouts.get(checkoutId);
+    const savedToken = checkout.payment_instrument?.token;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Checkouts.GetAsync(checkoutId);
+    var savedToken = response.Data?.PaymentInstrument?.Token;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var checkout = client.checkouts().get(checkoutId);
+    var instrument = checkout.paymentInstrument();
+    var savedToken = instrument == null ? null : instrument.token();
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    checkout, err := client.Checkouts.Get(ctx, checkoutID)
+    if err != nil {
+        return err
+    }
+    var savedToken string
+    if checkout.PaymentInstrument != nil && checkout.PaymentInstrument.Token != nil {
+        savedToken = *checkout.PaymentInstrument.Token
+    }
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    checkout = client.checkouts.get(checkout_id)
+    instrument = checkout.payment_instrument
+    saved_token = instrument.token if instrument else None
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    let checkout = client.checkouts().get(checkout_id).await?;
+    let saved_token = checkout.payment_instrument.and_then(|instrument| instrument.token);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $checkout = $sumup->checkouts()->get($checkoutId);
+    $savedToken = $checkout->paymentInstrument?->token;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    checkout = client.checkouts.get(checkout_id: checkout_id)
+    saved_token = checkout.payment_instrument&.token
+    ```
+  </CodeGroupItem>
+</CodeGroup>
+
+The checkout includes the saved token.
 
 ```json
 {
   "id": "CHECKOUT_ID",
   "status": "PAID",
   "payment_instrument": {
-    "token": "2fa27578-e765-4dbb-aa97-d45d3d6cdfbb"
+    "token": "PAYMENT_INSTRUMENT_TOKEN"
   }
 }
 ```
 
 Store the `token` together with the `customer_id`. You need both for every future charge.
 
-To see all saved cards of a customer, use [List payment instruments](/api/customers/list-payment-instruments).
+To see all saved cards of a customer, use [List payment instruments](/api/customers/list-payment-instruments/).
 
 ## Charge the saved card
 
-Do this every time a payment is due. The customer doesn't need to be present.
+Run these steps each time a payment is due. Your server initiates the charge using the saved token.
 
-1. [Create a checkout](/api/checkouts/create) with the amount to charge and the `customer_id`. Don't set `purpose`.
+### Create a checkout for the charge
 
-   ```bash
-   curl -X POST https://api.sumup.com/v0.1/checkouts \
-     -H "Authorization: Bearer $SUMUP_API_KEY" \
-     -H "Content-Type: application/json" \
-     -d '{
-       "checkout_reference": "subscription-2026-01",
-       "amount": 9.99,
-       "currency": "EUR",
-       "merchant_code": "MERCHANT_CODE",
-       "customer_id": "CUSTOMER_ID"
-     }'
-   ```
+[Create a checkout](/api/checkouts/create/) with the amount to charge, the `customer_id`, and a unique `checkout_reference` for this charge. Use the `id` from the response in the next step.
 
-2. [Process the checkout](/api/checkouts/process) with the saved `token`. Set `payment_type` to `card`, not `apple_pay` or `google_pay`.
+<CodeGroup title="Create a checkout for a scheduled charge">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl -X POST https://api.sumup.com/v0.1/checkouts \
+      -H "Authorization: Bearer $SUMUP_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "checkout_reference": "subscription-2026-01",
+        "amount": 9.99,
+        "currency": "EUR",
+        "merchant_code": "MERCHANT_CODE",
+        "customer_id": "CUSTOMER_ID"
+      }'
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const checkout = await client.checkouts.create({
+      checkout_reference: "subscription-2026-01",
+      amount: 9.99,
+      currency: "EUR",
+      merchant_code: "MERCHANT_CODE",
+      customer_id: "CUSTOMER_ID",
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Checkouts.CreateAsync(new CheckoutCreateRequest
+    {
+        CheckoutReference = "subscription-2026-01",
+        Amount = 9.99f,
+        Currency = Currency.Eur,
+        MerchantCode = "MERCHANT_CODE",
+        CustomerId = "CUSTOMER_ID",
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var checkout = client.checkouts().create(
+        CheckoutCreateRequest.builder()
+            .checkoutReference("subscription-2026-01")
+            .amount(9.99f)
+            .currency(Currency.EUR)
+            .merchantCode("MERCHANT_CODE")
+            .customerId("CUSTOMER_ID")
+            .build()
+    );
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    customerID := "CUSTOMER_ID"
 
-   ```bash
-   curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
-     -H "Authorization: Bearer $SUMUP_API_KEY" \
-     -H "Content-Type: application/json" \
-     -d '{
-       "payment_type": "card",
-       "token": "2fa27578-e765-4dbb-aa97-d45d3d6cdfbb",
-       "customer_id": "CUSTOMER_ID",
-       "credentials_on_file": {
-         "initiator": "merchant",
-         "usage": "recurring"
-       }
-     }'
-   ```
+    checkout, err := client.Checkouts.Create(ctx, sumup.CheckoutsCreateParams{
+        CheckoutReference: "subscription-2026-01",
+        Amount:            9.99,
+        Currency:          sumup.CurrencyEUR,
+        MerchantCode:      "MERCHANT_CODE",
+        CustomerID:        &customerID,
+    })
+    ```
 
-3. Check that `status` is `PAID`. If the charge fails, try again later. If it keeps failing, ask the customer to save their wallet again.
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    checkout = client.checkouts.create(
+        checkout_reference="subscription-2026-01",
+        amount=9.99,
+        currency="EUR",
+        merchant_code="MERCHANT_CODE",
+        customer_id="CUSTOMER_ID",
+    )
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    use sumup::resources::checkouts::CreateRequest;
+    use sumup::resources::Currency;
+
+    let checkout = client.checkouts()
+        .create(
+            CreateRequest::builder()
+                .checkout_reference("subscription-2026-01")
+                .amount(9.99)
+                .currency(Currency::EUR)
+                .merchant_code("MERCHANT_CODE")
+                .customer_id("CUSTOMER_ID")
+                .build(),
+        )
+        .await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $checkout = $sumup->checkouts()->create([
+        'checkout_reference' => 'subscription-2026-01',
+        'amount' => 9.99,
+        'currency' => 'EUR',
+        'merchant_code' => 'MERCHANT_CODE',
+        'customer_id' => 'CUSTOMER_ID',
+    ]);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    checkout = client.checkouts.create(
+      body: {
+        checkout_reference: "subscription-2026-01",
+        amount: 9.99,
+        currency: "EUR",
+        merchant_code: "MERCHANT_CODE",
+        customer_id: "CUSTOMER_ID",
+      }
+    )
+    ```
+  </CodeGroupItem>
+</CodeGroup>
+
+### Process the charge
+
+[Process the checkout](/api/checkouts/process/) with the saved `token` and `payment_type` set to `card`. The following request sets `credentials_on_file` for a scheduled charge.
+
+<CodeGroup title="Charge the saved card">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
+      -H "Authorization: Bearer $SUMUP_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "payment_type": "card",
+        "token": "PAYMENT_INSTRUMENT_TOKEN",
+        "customer_id": "CUSTOMER_ID",
+        "credentials_on_file": {
+          "initiator": "merchant",
+          "usage": "recurring"
+        }
+      }'
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    const response = await client.checkouts.process(checkoutId, {
+      payment_type: "card",
+      token: savedToken,
+      customer_id: "CUSTOMER_ID",
+      credentials_on_file: { initiator: "merchant", usage: "recurring" },
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    var response = await client.Checkouts.ProcessAsync(checkoutId, new ProcessCheckout
+    {
+        PaymentType = ProcessCheckoutPaymentType.Card,
+        Token = savedToken,
+        CustomerId = "CUSTOMER_ID",
+        CredentialsOnFile = new CredentialsOnFile
+        {
+            Initiator = CredentialsOnFileInitiator.Merchant,
+            Usage = CredentialsOnFileUsage.Recurring,
+        },
+    });
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    var response = client.checkouts().process(checkoutId,
+        ProcessCheckout.builder()
+            .paymentType(ProcessCheckoutPaymentType.CARD)
+            .token(savedToken)
+            .customerId("CUSTOMER_ID")
+            .credentialsOnFile(CredentialsOnFile.builder()
+                .initiator(CredentialsOnFileInitiator.MERCHANT)
+                .usage(CredentialsOnFileUsage.RECURRING)
+                .build())
+            .build()
+    );
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    customerID := "CUSTOMER_ID"
+    usage := sumup.CredentialsOnFileUsageRecurring
+
+    response, err := client.Checkouts.Process(ctx, checkoutID, sumup.CheckoutsProcessParams{
+        PaymentType: sumup.ProcessCheckoutPaymentTypeCard,
+        Token:       &savedToken,
+        CustomerID:  &customerID,
+        CredentialsOnFile: &sumup.CredentialsOnFile{
+            Initiator: sumup.CredentialsOnFileInitiatorMerchant,
+            Usage:     &usage,
+        },
+    })
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    response = client.checkouts.process(
+        checkout_id,
+        payment_type="card",
+        token=saved_token,
+        customer_id="CUSTOMER_ID",
+        credentials_on_file={"initiator": "merchant", "usage": "recurring"},
+    )
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    use sumup::resources::checkouts::{
+        CredentialsOnFile, CredentialsOnFileInitiator, CredentialsOnFileUsage,
+        ProcessRequest, ProcessRequestPaymentType,
+    };
+
+    let response = client.checkouts()
+        .process(
+            checkout_id,
+            ProcessRequest::builder()
+                .payment_type(ProcessRequestPaymentType::Card)
+                .token(saved_token)
+                .customer_id("CUSTOMER_ID")
+                .credentials_on_file(CredentialsOnFile::builder()
+                    .initiator(CredentialsOnFileInitiator::Merchant)
+                    .usage(CredentialsOnFileUsage::Recurring)
+                    .build())
+                .build(),
+        )
+        .await?;
+    ```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $response = $sumup->checkouts()->process($checkoutId, [
+        'payment_type' => 'card',
+        'token' => $savedToken,
+        'customer_id' => 'CUSTOMER_ID',
+        'credentials_on_file' => ['initiator' => 'merchant', 'usage' => 'recurring'],
+    ]);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    response = client.checkouts.process(
+      checkout_id: checkout_id,
+      body: {
+        payment_type: "card",
+        token: saved_token,
+        customer_id: "CUSTOMER_ID",
+        credentials_on_file: { initiator: "merchant", usage: "recurring" },
+      }
+    )
+    ```
+  </CodeGroupItem>
+</CodeGroup>
+
+### Confirm the result
+
+[Retrieve the charge checkout](/api/checkouts/get/) to confirm its status is `PAID`. If the result is uncertain, reconcile that checkout before attempting another charge. See [Check an uncertain payment](/online-payments/guides/response-handling/#check-an-uncertain-payment).
 
 Keep `credentials_on_file.initiator` set to `merchant` because the customer isn't present. For details, see [Customer-initiated and merchant-initiated payments](/online-payments/guides/tokenization-with-payment-sdk/#customer-initiated-and-merchant-initiated-payments).
 
@@ -254,12 +965,58 @@ Set `credentials_on_file.usage` as follows:
 
 ## Remove the saved card
 
-When the customer cancels, [deactivate the payment instrument](/api/customers/deactivate-payment-instrument). After that, the token can't be charged.
+Stop billing when the customer cancels a subscription. If the customer removes the saved card from their account, [deactivate the payment instrument](/api/customers/deactivate-payment-instrument/). The API returns `204 No Content` and the token can no longer be charged.
 
-```bash
-curl -X DELETE https://api.sumup.com/v0.1/customers/CUSTOMER_ID/payment-instruments/TOKEN \
-  -H "Authorization: Bearer $SUMUP_API_KEY"
-```
+<CodeGroup title="Deactivate the saved card">
+  <CodeGroupItem label="cURL">
+    ```bash
+    curl -X DELETE https://api.sumup.com/v0.1/customers/CUSTOMER_ID/payment-instruments/PAYMENT_INSTRUMENT_TOKEN \
+      -H "Authorization: Bearer $SUMUP_API_KEY"
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+    ```ts
+    await client.customers.deactivatePaymentInstrument("CUSTOMER_ID", savedToken);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+    ```csharp
+    await client.Customers.DeactivatePaymentInstrumentAsync("CUSTOMER_ID", savedToken);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+    ```java
+    client.customers().deactivatePaymentInstrument("CUSTOMER_ID", savedToken);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+    ```go
+    err := client.Customers.DeactivatePaymentInstrument(ctx, "CUSTOMER_ID", savedToken)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+    ```py
+    client.customers.deactivate_payment_instrument("CUSTOMER_ID", saved_token)
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+    ```rust
+    client.customers()
+        .deactivate_payment_instrument("CUSTOMER_ID", saved_token)
+        .await?;
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+    ```php
+    $sumup->customers()->deactivatePaymentInstrument('CUSTOMER_ID', $savedToken);
+    ```
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+    ```ruby
+    client.customers.deactivate_payment_instrument(customer_id: "CUSTOMER_ID", token: saved_token)
+    ```
+  </CodeGroupItem>
+</CodeGroup>
 
 ## Common mistakes
 
