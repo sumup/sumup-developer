@@ -1,0 +1,27 @@
+---
+title: "Ruby SDK"
+tags: ["SDK", "Ruby"]
+publishedDate: 2026-11-16
+---
+
+The Ruby SDK is available on RubyGems as [`sumup`](https://rubygems.org/gems/sumup). Use it with Ruby 3.3 or later to create online checkouts, start payments on paired SumUp readers, and look up transactions.
+
+Set `SUMUP_API_KEY` and `SUMUP_MERCHANT_CODE` for your sandbox account to create a €10 Hosted Checkout and print its payment link.
+
+```ruby
+require "securerandom"
+require "sumup"
+
+client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
+checkout = client.checkouts.create(body: {
+  merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
+  checkout_reference: SecureRandom.uuid,
+  amount: 10.00,
+  currency: "EUR",
+  hosted_checkout: { enabled: true }
+})
+
+puts checkout.hosted_checkout_url
+```
+
+See the [Ruby SDK guide](/tools/sdks/ruby/) for installation and the [GitHub repository](https://github.com/sumup/sumup-ruby) for more examples.
