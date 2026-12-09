@@ -10,13 +10,13 @@ Use your AI assistant to build SumUp payment integrations, troubleshoot checkout
 
 ## Get started
 
-[Set up your AI assistant](/tools/llms/setup/) to install the SumUp plugin or connect the Model Context Protocol (MCP) server directly.
+[Set up your AI assistant](/tools/ai/setup/) to install the SumUp plugin or connect the Model Context Protocol (MCP) server directly.
 
-| If you want to                                                  | Use                                                                             |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Implement, test, upgrade, or debug a payment integration        | [Agent Skills](/tools/llms/agent-skills/). Skills work without a SumUp sign-in. |
-| Search guides and call SumUp APIs with your account permissions | [SumUp MCP server](/tools/llms/mcp-server/). Sign in through your MCP client.   |
-| Browse or read public docs without signing in                   | [Public documentation MCP and Markdown](#plain-text-docs).                      |
+| If you want to                                                  | Use                                                                           |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Implement, test, upgrade, or debug a payment integration        | [Agent Skills](/tools/ai/agent-skills/). Skills work without a SumUp sign-in. |
+| Search guides and call SumUp APIs with your account permissions | [SumUp MCP server](/tools/ai/mcp-server/). Sign in through your MCP client.   |
+| Browse or read public docs without signing in                   | [Public documentation MCP and Markdown](#plain-text-docs).                    |
 
 After setup, try these prompts:
 
@@ -29,14 +29,14 @@ After setup, try these prompts:
 For public documentation access over MCP, connect your client to
 `https://developer.sumup.com/mcp`. No SumUp sign-in is required. The server
 provides `list_pages` to discover guides and `get_page` to read a guide as
-Markdown. Account tools use the separate [SumUp MCP server](/tools/llms/mcp-server/)
+Markdown. Account tools use the separate [SumUp MCP server](/tools/ai/mcp-server/)
 and its OAuth sign-in.
 
 {/* Nimbus's route map omits generated text endpoints. */}
 {/* nimbus-rule-disable-next-line nimbus/internal-link */}
-AI tools can discover the SumUp documentation through [/llms.txt](/llms.txt). To read a page as Markdown, append `index.md` to its URL, for example [this overview as Markdown](/tools/llms/index.md).
+AI tools can discover the SumUp documentation through [/llms.txt](/llms.txt). To read a page as Markdown, append `index.md` to its URL, for example [this overview as Markdown](/tools/ai/index.md).
 
-Markdown versions include content from every tab and preserve heading structure, so assistants can read the complete page. For hosted skill discovery, see [Discover Skills](/tools/llms/agent-skills/#discover-skills).
+Markdown versions include content from every tab and preserve heading structure, so assistants can read the complete page. For hosted skill discovery, see [Discover Skills](/tools/ai/agent-skills/#discover-skills).
 
 {/* Nimbus’s link map omits generated text and JSON endpoints; check:agent-docs verifies these. */}
 {/* nimbus-rule-disable-next-line nimbus/internal-link */}

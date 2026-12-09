@@ -19,9 +19,9 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     assert.match(response.headers.get("x-robots-tag"), /noindex/);
     const markdown = await response.text();
     assert(
-      (
-        await readFile("dist/client/tools/llms/start/index.md", "utf8")
-      ).includes(markdown.trim()),
+      (await readFile("dist/client/tools/ai/start/index.md", "utf8")).includes(
+        markdown.trim(),
+      ),
     );
     assert.match(markdown, /^Use these instructions/);
     assert.match(markdown, /https:\/\/mcp\.sumup\.com\/mcp/);

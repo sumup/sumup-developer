@@ -13,13 +13,13 @@ For the documentation links below, append `index.md` to the page's trailing-slas
 ## Install the SumUp skills
 
 1. Identify the assistant and its existing configuration. Ask which assistant the user wants to configure only if you cannot determine it from the current environment.
-2. Read the matching client instructions in [Set up your AI assistant](/tools/llms/setup/). Use the SumUp plugin, extension, or power when the client supports it. For other clients, follow [standalone skills installation](/tools/llms/agent-skills/#install-standalone-skills).
+2. Read the matching client instructions in [Set up your AI assistant](/tools/ai/setup/). Use the SumUp plugin, extension, or power when the client supports it. For other clients, follow [standalone skills installation](/tools/ai/agent-skills/#install-standalone-skills).
 3. Perform the applicable installation steps with the tools available to you. Preserve existing configuration. Explain any steps that require the user's UI, browser sign-in, or a new assistant session.
 4. Verify that the skills are available by using the relevant SumUp skill to explain an integration approach for the user's task.
 
 ## Connect account tools when needed
 
-Skills can guide payment development without access to a SumUp account. When the user needs merchant account tools, connect `https://mcp.sumup.com/mcp` using the client's Streamable HTTP and OAuth support. Follow the [client-specific connection instructions](/tools/llms/setup/).
+Skills can guide payment development without access to a SumUp account. When the user needs merchant account tools, connect `https://mcp.sumup.com/mcp` using the client's Streamable HTTP and OAuth support. Follow the [client-specific connection instructions](/tools/ai/setup/).
 
 If the installed SumUp plugin, extension, or power already configures MCP, use that connection. Let the user complete OAuth sign-in in their browser. Verify the connection with the `whoami` tool. To check API access, use a read-only request for a merchant code the user can access.
 

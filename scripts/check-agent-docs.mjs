@@ -58,9 +58,9 @@ export async function checkAgentDocs(site) {
   const rootMarkdown = await readFile(join(output, "index.md"), "utf8");
   const startMarkdown = await readFile(join(output, "start.md"), "utf8");
   assert(
-    (
-      await readFile(join(output, "tools/llms/start/index.md"), "utf8")
-    ).includes(startMarkdown.trim()),
+    (await readFile(join(output, "tools/ai/start/index.md"), "utf8")).includes(
+      startMarkdown.trim(),
+    ),
     "Agent start document must use Nimbus's published Markdown",
   );
   assert(index.includes("https://developer.sumup.com/start.md"));
@@ -156,7 +156,7 @@ export async function checkAgentDocs(site) {
       .replace(/\.mdx$/, "")
       .replace(/(^|\/)index$/, "");
     const markdown = await readFile(join(output, path, "index.md"), "utf8");
-    if (path === "tools/llms/setup") {
+    if (path === "tools/ai/setup") {
       assert(
         markdown.includes(agentSetupPrompt),
         "Setup Markdown lost the copyable agent prompt",

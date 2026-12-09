@@ -15,7 +15,7 @@ The SumUp Model Context Protocol (MCP) server lets your assistant look up integr
 | Transport      | Streamable HTTP               |
 | Authentication | OAuth with your SumUp account |
 
-Use the [SumUp plugin](https://github.com/sumup/sumup-ai) where available to install skills and configure the connection together. For plugin and direct connection instructions, choose your client in [Set up your AI assistant](/tools/llms/setup/#choose-your-assistant).
+Use the [SumUp plugin](https://github.com/sumup/sumup-ai) where available to install skills and configure the connection together. For plugin and direct connection instructions, choose your client in [Set up your AI assistant](/tools/ai/setup/#choose-your-assistant).
 
 Your client discovers the SumUp authorization server and opens a browser for sign-in. The MCP server requires an OAuth access token issued for this server. Each API operation runs with the permissions of your signed-in account and may require additional OAuth scopes.
 
@@ -52,9 +52,9 @@ Some operations change account data or move money. Review the intended action be
 
 Use the `docs` tool in your existing SumUp MCP connection to search guides and read pages. If your client supports MCP resources, it can also read the documentation index at `https://developer.sumup.com/llms.txt`.
 
-For documentation without a SumUp sign-in, connect to the [public documentation MCP server](/tools/llms/#plain-text-docs) at `https://developer.sumup.com/mcp`. The [OpenAPI specification](/openapi.json) is also available as a direct download.
+For documentation without a SumUp sign-in, connect to the [public documentation MCP server](/tools/ai/#plain-text-docs) at `https://developer.sumup.com/mcp`. The [OpenAPI specification](/openapi.json) is also available as a direct download.
 
-Clients that support the MCP Skills extension can also discover and read the bundled [SumUp Agent Skills](/tools/llms/agent-skills/) through the signed-in connection.
+Clients that support the MCP Skills extension can also discover and read the bundled [SumUp Agent Skills](/tools/ai/agent-skills/) through the signed-in connection.
 
 ## Troubleshooting
 
