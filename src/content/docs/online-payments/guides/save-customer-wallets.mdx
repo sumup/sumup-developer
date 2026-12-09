@@ -1,0 +1,288 @@
+---
+title: Save Customer Wallets
+description: Save a customer's Apple Pay or Google Pay card and charge it later for recurring payments.
+sidebar:
+  order: 210
+---
+
+import Callout from "@components/content/Callout";
+
+This guide shows how to save a customer's Apple Pay or Google Pay card and charge it later, for example every month for a subscription. The customer pays with their wallet once. After that, your server charges the saved card without the customer.
+
+This guide is for merchants who show their own Apple Pay or Google Pay button. To save cards that customers type into the Payment Widget, see [Save Customer Cards](/online-payments/guides/tokenization-with-payment-sdk/).
+
+## How it works
+
+| Step | Where it runs      | What you do                                                                  | What you get                |
+| ---- | ------------------ | ---------------------------------------------------------------------------- | --------------------------- |
+| 1    | Your server        | [Create a customer](#create-a-customer)                                      | `customer_id`               |
+| 2    | Your server        | [Create a setup checkout](#create-a-setup-checkout)                          | Checkout `id`               |
+| 3    | Customer's browser | [Show the wallet payment sheet](#show-the-wallet-payment-sheet)              | Wallet payment data         |
+| 4    | Your server        | [Process the setup checkout](#process-the-setup-checkout)                    | Checkout with status `PAID` |
+| 5    | Your server        | [Get the token](#get-the-token)                                              | Saved card `token`          |
+| 6    | Your server        | [Charge the saved card](#charge-the-saved-card), every time a payment is due | Checkout with status `PAID` |
+| 7    | Your server        | [Remove the saved card](#remove-the-saved-card), when the customer cancels   | Token can't be charged      |
+
+Steps 1 to 5 happen once, while the customer is on your website. Step 6 happens later, without the customer.
+
+Only step 3 runs in the customer's browser. All other steps call the SumUp API with your secret API key or OAuth access token, so they must run on your server.
+
+## Before you begin
+
+Make sure that:
+
+- Apple Pay or Google Pay already works on your website. If not, follow the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide first.
+- You make all SumUp API calls from your server with your secret API key. Never use the secret API key in the browser.
+- If you use OAuth instead of an API key, your access token has the [`payment_instruments` scope](/tools/authorization/oauth/).
+- You have a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) for testing.
+
+## Create a customer
+
+A customer groups the saved cards of one person. Choose your own unique `customer_id`, for example the user ID from your system.
+
+```bash
+curl -X POST https://api.sumup.com/v0.1/customers \
+  -H "Authorization: Bearer $SUMUP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_id": "CUSTOMER_ID"
+  }'
+```
+
+Do this only once per customer. If the customer already exists, reuse their `customer_id`.
+
+See [Create a customer](/api/customers/create) for all fields.
+
+## Create a setup checkout
+
+A setup checkout is the checkout that saves the card. Create it with:
+
+- `purpose` set to `SETUP_RECURRING_PAYMENT`
+- `customer_id` set to the customer from the previous step
+- `amount` set as shown in the table below
+
+| Where your business is based | `amount`                                                          |
+| ---------------------------- | ----------------------------------------------------------------- |
+| Europe or the United States  | `0`                                                               |
+| Any other country            | `1`. SumUp releases it right away, so the customer isn't charged. |
+
+```bash
+curl -X POST https://api.sumup.com/v0.1/checkouts \
+  -H "Authorization: Bearer $SUMUP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "checkout_reference": "wallet-setup-123",
+    "amount": 0,
+    "currency": "EUR",
+    "merchant_code": "MERCHANT_CODE",
+    "customer_id": "CUSTOMER_ID",
+    "purpose": "SETUP_RECURRING_PAYMENT",
+    "description": "Save card for future payments"
+  }'
+```
+
+Save the `id` from the response. This is the `CHECKOUT_ID` for the next steps.
+
+See [Create a checkout](/api/checkouts/create) for all fields.
+
+## Show the wallet payment sheet
+
+Before the customer clicks the Apple Pay or Google Pay button, show a clear message next to it, for example: "Your card will be saved and charged EUR 9.99 every month until you cancel."
+
+Then open the payment sheet exactly as in the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide, with one difference: the total must be the same `amount` and `currency` as the setup checkout.
+
+For a zero-amount setup with Apple Pay, the total in the payment request is:
+
+```js
+total: {
+  label: "Save card for future payments",
+  amount: "0.00",
+  type: "final",
+},
+```
+
+For a zero-amount setup with Google Pay, the total in `transactionInfo` is:
+
+```js
+transactionInfo: {
+  totalPriceStatus: "FINAL",
+  totalPrice: "0.00",
+  currencyCode: "EUR",
+  countryCode: "DE",
+},
+```
+
+When the customer approves, send the wallet payment data to your server, together with the customer's browser user agent and IP address. You need all three in the next step.
+
+## Process the setup checkout
+
+[Process the checkout](/api/checkouts/process) with the wallet payment data and a `mandate` object. The `mandate` is the customer's consent to save the card.
+
+<Callout type="caution" title="The mandate is required">
+
+Without `mandate`, the request fails with a `400` error and the card isn't saved.
+
+</Callout>
+
+| Field                | Value                                        |
+| -------------------- | -------------------------------------------- |
+| `mandate.type`       | Always `recurrent`.                          |
+| `mandate.user_agent` | The customer's browser user agent. Required. |
+| `mandate.user_ip`    | The customer's IP address. Recommended.      |
+
+For Apple Pay, put the `token` from the `onpaymentauthorized` event in `apple_pay.token`:
+
+```bash
+curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
+  -H "Authorization: Bearer $SUMUP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "payment_type": "apple_pay",
+    "apple_pay": {
+      "token": {
+        "paymentData": { "...": "..." },
+        "paymentMethod": { "...": "..." },
+        "transactionIdentifier": "..."
+      }
+    },
+    "mandate": {
+      "type": "recurrent",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+      "user_ip": "203.0.113.10"
+    }
+  }'
+```
+
+For Google Pay, put the `PaymentData` object returned by `loadPaymentData` in `google_pay`:
+
+```bash
+curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
+  -H "Authorization: Bearer $SUMUP_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "payment_type": "google_pay",
+    "google_pay": {
+      "apiVersion": 2,
+      "apiVersionMinor": 0,
+      "paymentMethodData": { "...": "..." }
+    },
+    "mandate": {
+      "type": "recurrent",
+      "user_agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36",
+      "user_ip": "203.0.113.10"
+    }
+  }'
+```
+
+Check the response:
+
+| Response             | What it means                        | What to do                                                                |
+| -------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
+| `status` is `PAID`   | The card is saved.                   | Go to the next step.                                                      |
+| Contains `next_step` | The bank asks for 3D Secure.         | Redirect the customer as described in [3D Secure](/online-payments/3ds/). |
+| `status` is `FAILED` | The bank declined. Nothing is saved. | Ask the customer to try again or use another card.                        |
+
+## Get the token
+
+[Retrieve the checkout](/api/checkouts/get). The saved card is the `payment_instrument.token`.
+
+```bash
+curl https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
+  -H "Authorization: Bearer $SUMUP_API_KEY"
+```
+
+```json
+{
+  "id": "CHECKOUT_ID",
+  "status": "PAID",
+  "payment_instrument": {
+    "token": "2fa27578-e765-4dbb-aa97-d45d3d6cdfbb"
+  }
+}
+```
+
+Store the `token` together with the `customer_id`. You need both for every future charge.
+
+To see all saved cards of a customer, use [List payment instruments](/api/customers/list-payment-instruments).
+
+## Charge the saved card
+
+Do this every time a payment is due. The customer doesn't need to be present.
+
+1. [Create a checkout](/api/checkouts/create) with the amount to charge and the `customer_id`. Don't set `purpose`.
+
+   ```bash
+   curl -X POST https://api.sumup.com/v0.1/checkouts \
+     -H "Authorization: Bearer $SUMUP_API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "checkout_reference": "subscription-2026-01",
+       "amount": 9.99,
+       "currency": "EUR",
+       "merchant_code": "MERCHANT_CODE",
+       "customer_id": "CUSTOMER_ID"
+     }'
+   ```
+
+2. [Process the checkout](/api/checkouts/process) with the saved `token`. Set `payment_type` to `card`, not `apple_pay` or `google_pay`.
+
+   ```bash
+   curl -X PUT https://api.sumup.com/v0.1/checkouts/CHECKOUT_ID \
+     -H "Authorization: Bearer $SUMUP_API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "payment_type": "card",
+       "token": "2fa27578-e765-4dbb-aa97-d45d3d6cdfbb",
+       "customer_id": "CUSTOMER_ID",
+       "credentials_on_file": {
+         "initiator": "merchant",
+         "usage": "recurring"
+       }
+     }'
+   ```
+
+3. Check that `status` is `PAID`. If the charge fails, try again later. If it keeps failing, ask the customer to save their wallet again.
+
+Keep `credentials_on_file.initiator` set to `merchant` because the customer isn't present. For details, see [Customer-initiated and merchant-initiated payments](/online-payments/guides/tokenization-with-payment-sdk/#customer-initiated-and-merchant-initiated-payments).
+
+Set `credentials_on_file.usage` as follows:
+
+| The payment happens                                         | `usage`       |
+| ----------------------------------------------------------- | ------------- |
+| On a fixed schedule, for example every month                | `recurring`   |
+| At irregular times, for example an automatic balance top-up | `unscheduled` |
+
+## Remove the saved card
+
+When the customer cancels, [deactivate the payment instrument](/api/customers/deactivate-payment-instrument). After that, the token can't be charged.
+
+```bash
+curl -X DELETE https://api.sumup.com/v0.1/customers/CUSTOMER_ID/payment-instruments/TOKEN \
+  -H "Authorization: Bearer $SUMUP_API_KEY"
+```
+
+## Common mistakes
+
+| Mistake                                                       | Result                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------- |
+| No `mandate` when you process the setup checkout              | `400` error. The card isn't saved.                         |
+| Wallet total differs from the checkout `amount`               | The customer sees a different amount than you charge.      |
+| `payment_type` `apple_pay` or `google_pay` for a later charge | The saved card isn't charged. Use `card` with the `token`. |
+| No `customer_id` for a later charge                           | `400` error.                                               |
+| Secret API key used in the browser                            | Anyone can use your key. Keep it on your server.           |
+
+## Test your integration
+
+With a sandbox merchant account:
+
+1. Save a wallet. Check that the setup checkout is `PAID` and has a `payment_instrument.token`.
+2. Charge the token. Check that the new checkout is `PAID`.
+3. Deactivate the token. Check that a new charge with it fails.
+
+See [Testing](/online-payments/testing/) for test cards and failure scenarios.
+
+## Next steps
+
+- [Save Customer Cards](/online-payments/guides/tokenization-with-payment-sdk/)
+- [Response Handling](/online-payments/guides/response-handling/)
+- [Refunds](/online-payments/guides/refund/)
