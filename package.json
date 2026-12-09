@@ -32,9 +32,9 @@
   },
   "scripts": {
     "info": "astro info",
-    "dev": "astro dev",
+    "dev": "cf dev",
     "preview": "astro preview",
-    "build": "astro build",
+    "build": "cf build",
     "check": "astro check",
     "check:nimbus": "nimbus-docs check",
     "lint": "eslint .",
@@ -50,18 +50,21 @@
     "validate": "npm run format:check && npm run check:nimbus && npm run check && npm run lint && npm run test && npm run linkcheck && npm run test:worker",
     "check:agent-docs": "node scripts/check-agent-docs.mjs",
     "sync:agent-skills": "node scripts/sync-agent-skills.mjs",
-    "postbuild": "node scripts/publish-agent-discovery.mjs && npm run check:site",
+    "postbuild": "npm run check:site",
     "check:site": "node scripts/check-site.mjs",
     "test:worker": "node --test tests/worker.test.mjs",
-    "lint:spelling": "typos src/content --config _typos.toml"
+    "lint:spelling": "typos src/content --config _typos.toml",
+    "generate-types": "cf workers types",
+    "deploy": "cf deploy"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/cloudflare": "15.0.0-beta.6",
     "@astrojs/react": "7.1.9",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/ts-plugin": "1.11.0",
     "@cloudflare/nimbus-docs": "0.20.2",
+    "@cloudflare/vite-plugin": "2.0.1",
     "@eslint/js": "10.0.1",
     "@modelcontextprotocol/server": "2.4.0",
     "@readme/httpsnippet": "11.4.1",
@@ -76,6 +79,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "astro": "7.4.14",
+    "cf": "1.0.0",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
@@ -94,7 +98,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.1",
-    "wrangler": "4.169.0",
     "yaml": "2.9.1"
   }
 }

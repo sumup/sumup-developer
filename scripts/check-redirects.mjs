@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
 import { renderedSite, siteOrigin } from "./lib/rendered-site.mjs";
 
 export async function checkRedirects(site) {
@@ -56,7 +55,5 @@ export async function checkRedirects(site) {
 }
 
 if (import.meta.main) {
-  await checkRedirects(
-    await renderedSite(resolve(process.argv[2] ?? "dist/client")),
-  );
+  await checkRedirects(await renderedSite(process.argv[2]));
 }

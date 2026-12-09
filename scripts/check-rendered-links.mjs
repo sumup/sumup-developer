@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import { renderedSite, siteOrigin } from "./lib/rendered-site.mjs";
 
 export async function checkRenderedLinks(site) {
@@ -66,7 +65,5 @@ export async function checkRenderedLinks(site) {
 }
 
 if (import.meta.main) {
-  await checkRenderedLinks(
-    await renderedSite(resolve(process.argv[2] ?? "dist/client")),
-  );
+  await checkRenderedLinks(await renderedSite(process.argv[2]));
 }

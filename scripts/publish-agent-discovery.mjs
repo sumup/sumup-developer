@@ -23,33 +23,32 @@ const entries = [
     url: contract.href,
   },
 ];
-for (const name of ["ard.json", "ai-catalog.json"]) {
-  const path = new URL(`../dist/client/.well-known/${name}`, import.meta.url);
-  const catalog = JSON.parse(await readFile(path, "utf8"));
-  assert.equal(catalog.specVersion, "1.0");
-  const owned = new Set(entries.map((entry) => entry.identifier));
-  catalog.entries = [
-    ...catalog.entries.filter((entry) => !owned.has(entry.identifier)),
-    ...entries,
-  ];
-  await writeFile(path, `${JSON.stringify(catalog, null, 2)}\n`);
-}
+/** @param {URL} dir */
+export async function publishAgentDiscovery(dir) {
+  for (const name of ["ard.json", "ai-catalog.json"]) {
+    const path = new URL(`.well-known/${name}`, dir);
+    const catalog = JSON.parse(await readFile(path, "utf8"));
+    assert.equal(catalog.specVersion, "1.0");
+    const owned = new Set(entries.map((entry) => entry.identifier));
+    catalog.entries = [
+      ...catalog.entries.filter((entry) => !owned.has(entry.identifier)),
+      ...entries,
+    ];
+    await writeFile(path, `${JSON.stringify(catalog, null, 2)}\n`);
+  }
 
-// Nimbus's input is enriched for documentation. Advertise the original public
-// contract alongside its generated documentation links instead of that input.
-const apiCatalogPath = new URL(
-  "../dist/client/.well-known/api-catalog",
-  import.meta.url,
-);
-const apiCatalog = JSON.parse(await readFile(apiCatalogPath, "utf8"));
-const reference = apiCatalog.linkset.find(
-  (entry) => entry.anchor === "https://developer.sumup.com/api/",
-);
-assert(reference, "Missing SumUp API reference in the generated API catalog");
-reference["service-desc"] = [
-  ...(reference["service-desc"] ?? []).filter(
-    (link) => link.href !== contract.href,
-  ),
-  contract,
-];
-await writeFile(apiCatalogPath, `${JSON.stringify(apiCatalog, null, 2)}\n`);
+  // Advertise the original public contract alongside Nimbus's documentation links.
+  const apiCatalogPath = new URL(".well-known/api-catalog", dir);
+  const apiCatalog = JSON.parse(await readFile(apiCatalogPath, "utf8"));
+  const reference = apiCatalog.linkset.find(
+    (entry) => entry.anchor === "https://developer.sumup.com/api/",
+  );
+  assert(reference, "Missing SumUp API reference in the generated API catalog");
+  reference["service-desc"] = [
+    ...(reference["service-desc"] ?? []).filter(
+      (link) => link.href !== contract.href,
+    ),
+    contract,
+  ];
+  await writeFile(apiCatalogPath, `${JSON.stringify(apiCatalog, null, 2)}\n`);
+}

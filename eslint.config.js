@@ -28,7 +28,14 @@ export default [
     files: ["**/*.{js,mjs,cjs,jsx,mjsx,ts,tsx}"],
   },
   {
-    ignores: [".astro/", "dist/", ".wrangler/", ".github/", "skills/"],
+    ignores: [
+      ".astro/",
+      "dist/",
+      ".cloudflare/",
+      ".wrangler/",
+      ".github/",
+      "skills/",
+    ],
   },
   {
     rules: {
