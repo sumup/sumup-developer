@@ -1,6 +1,7 @@
 import { codeThemes } from "./src/lib/codeThemes";
 import { markdownComponents } from "./src/lib/markdownComponents";
 import { apiReference } from "./src/lib/api/reference";
+import { publishAgentDiscovery } from "./scripts/publish-agent-discovery.mjs";
 
 import cloudflare from "@astrojs/cloudflare";
 import externalLinks from "./src/plugins/satteri/external-links";
@@ -234,6 +235,12 @@ export default defineConfig({
         "nimbus/code-block-prompt-prefix": "error",
       },
     }),
+    {
+      name: "sumup-agent-discovery",
+      hooks: {
+        "astro:build:done": ({ dir }) => publishAgentDiscovery(dir),
+      },
+    },
   ],
   server: {
     port: 3000,

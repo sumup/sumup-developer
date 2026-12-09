@@ -1,5 +1,6 @@
 # build output
 dist/
+.cloudflare/
 .wrangler/
 
 # generated types
@@ -25,3 +26,7 @@ pnpm-debug.log*
 
 .idea
 .env*.local
+
+.dev.vars*
+!.dev.vars.example
+!.env.example

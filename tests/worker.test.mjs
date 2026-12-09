@@ -1,27 +1,40 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { readFile } from "node:fs/promises";
-import { createTestHarness } from "wrangler";
+import { join } from "node:path";
+import { preview } from "astro";
+import { builtAssetsDirectory } from "../scripts/lib/rendered-site.mjs";
 
-// Exercise the built adapter and asset routing in workerd without deploying.
-const server = createTestHarness({
-  workers: [{ configPath: "dist/server/wrangler.json" }],
-});
-before(() => server.listen(), { timeout: 30_000 });
-after(() => server.close(), { timeout: 10_000 });
+let server;
+let origin;
+before(
+  async () => {
+    server = await preview({ server: { host: "127.0.0.1", port: 0 } });
+    origin = `http://127.0.0.1:${server.server.address().port}`;
+  },
+  { timeout: 30_000 },
+);
+after(() => server?.stop(), { timeout: 10_000 });
+
+function fetchWorker(path, options) {
+  return fetch(new URL(path, origin), options);
+}
 
 describe("built documentation Worker", { timeout: 60_000 }, () => {
   it("serves the agent start document as cross-origin Markdown", async () => {
-    const response = await server.fetch("/start.md");
+    const response = await fetchWorker("/start.md");
     assert.equal(response.status, 200);
     assert.match(response.headers.get("content-type"), /^text\/markdown/);
     assert.equal(response.headers.get("access-control-allow-origin"), "*");
     assert.match(response.headers.get("x-robots-tag"), /noindex/);
     const markdown = await response.text();
     assert(
-      (await readFile("dist/client/tools/ai/start/index.md", "utf8")).includes(
-        markdown.trim(),
-      ),
+      (
+        await readFile(
+          join(builtAssetsDirectory, "tools/ai/start/index.md"),
+          "utf8",
+        )
+      ).includes(markdown.trim()),
     );
     assert.match(markdown, /^Use these instructions/);
     assert.match(markdown, /https:\/\/mcp\.sumup\.com\/mcp/);
@@ -29,10 +42,10 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   });
 
   it("serves API pages and Markdown containing every SDK sample", async () => {
-    const page = await server.fetch("/api/checkouts/process/");
+    const page = await fetchWorker("/api/checkouts/process/");
     assert.equal(page.status, 200);
     assert.match(await page.text(), /Process a checkout/);
-    const markdown = await server.fetch("/api/checkouts/process/index.md");
+    const markdown = await fetchWorker("/api/checkouts/process/index.md");
     assert.equal(markdown.status, 200);
     const text = await markdown.text();
     for (const [sdk, language] of [
@@ -54,7 +67,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   });
 
   it("redirects the API specification to the original public contract", async () => {
-    const response = await server.fetch("/api/openapi.json", {
+    const response = await fetchWorker("/api/openapi.json", {
       redirect: "manual",
     });
     assert.equal(response.status, 301);
@@ -63,7 +76,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
         .pathname,
       "/openapi.json",
     );
-    const contract = await server.fetch("/openapi.json");
+    const contract = await fetchWorker("/openapi.json");
     assert.equal(contract.status, 200);
     assert.deepEqual(
       await contract.json(),
@@ -72,13 +85,13 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   });
 
   it("returns 404 for a missing API operation", async () => {
-    const response = await server.fetch("/api/not-a-real-operation/");
+    const response = await fetchWorker("/api/not-a-real-operation/");
     assert.equal(response.status, 404);
   });
 
   it("redirects the retired contact page to SumUp", async () => {
     for (const path of ["/contact", "/contact/"]) {
-      const response = await server.fetch(path, { redirect: "manual" });
+      const response = await fetchWorker(path, { redirect: "manual" });
       assert.equal(response.status, 301);
       assert.equal(
         response.headers.get("location"),
@@ -88,11 +101,11 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   });
 
   it("serves documentation MCP metadata and operation Markdown", async () => {
-    const card = await server.fetch("/mcp/server-card");
+    const card = await fetchWorker("/mcp/server-card");
     assert.equal(card.status, 200);
     assert.match(card.headers.get("content-type"), /json/);
     const rpc = async (id, method, params) => {
-      const response = await server.fetch("/mcp", {
+      const response = await fetchWorker("/mcp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

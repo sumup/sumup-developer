@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { glob, readFile, readdir } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { join, relative } from "node:path";
 import { mdxToMdast, markdownToMdast } from "satteri";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -513,7 +513,5 @@ export async function checkAgentDocs(site) {
 }
 
 if (import.meta.main) {
-  await checkAgentDocs(
-    await renderedSite(resolve(process.argv[2] ?? "dist/client")),
-  );
+  await checkAgentDocs(await renderedSite(process.argv[2]));
 }

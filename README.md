@@ -64,12 +64,14 @@ Run the checks that match your change before opening a pull request:
 | `npm run lint`          | Lint application source                                 |
 | `npm run lint:nimbus`   | Check MDX structure and links after building            |
 | `npm run test`          | Run the Vitest test suite                               |
-| `npm run build`         | Build and validate generated pages and agent outputs    |
+| `npm run build`         | Build with `cf` and validate pages and agent outputs    |
 | `npm run linkcheck`     | Build the site and validate internal links              |
 | `npm run check:site`    | Validate an existing build with a shared HTML cache     |
 | `npm run test:worker`   | Smoke-test the built Cloudflare Worker locally          |
 | `npm run lint:spelling` | Check authored content with the typos CLI               |
 | `npm run validate`      | Run checks, tests, a build, and Worker smoke tests      |
+
+Run `npm run deploy -- --dry-run` to build and validate the Worker for deployment.
 
 All authored website content under `src/content/` uses MDX, including changelog
 entries. Repository documents such as this README and imported skills
@@ -82,16 +84,15 @@ prefixes, frontmatter, images, and internal links. `npm run linkcheck` also chec
 rendered link targets and fragments, rejects empty links, and requires image alt
 attributes; explicitly decorative images can use `alt=""`.
 
-Every build runs the redirect, rendered-link, and agent-output checks through
+`npm run build` runs the redirect, rendered-link, and agent-output checks through
 `check:site`, sharing one parsed HTML cache. The individual check commands remain
 available for focused diagnosis. Website source files must use `.mdx`; the build
 rejects stray `.md` files under `src/content/`.
 
-`test:worker` uses Wrangler's local workerd test harness against
-`dist/server/wrangler.json`. It checks API HTML/Markdown, the public OpenAPI
-redirect, missing API routes, and documentation MCP without deploying or calling
-the payment API. Run `npm run build` first, or use `npm run validate` to build and
-test together.
+`test:worker` uses Astro preview to serve the Cloudflare build output in local
+workerd. It checks API HTML/Markdown, the public OpenAPI redirect, missing API
+routes, and documentation MCP without deploying or calling the payment API. Run
+`npm run build` first, or use `npm run validate` to build and test together.
 
 CI also runs the pinned `typos` spelling check. To run it locally, install the
 [typos CLI](https://github.com/crate-ci/typos#install) and use
@@ -171,8 +172,8 @@ should include their source data in the revision to invalidate cached output.
 `npm run check:agent-docs` checks the built output against every authored code
 example and verifies the full bundle, canonical URLs, and API contract. It runs
 as part of `npm run validate`. Nimbus owns Markdown conversion, sitemap dates,
-and skill archive generation. The postbuild
-discovery step adds our OpenAPI and MCP routes to Nimbus's generated catalogs.
+and skill archive generation. An Astro build hook adds our OpenAPI and MCP
+routes to Nimbus's generated catalogs.
 Nimbus owns discovery-file CORS and content types. Keep owner header rules
 disjoint from those generated rules: Cloudflare combines overlapping values.
 Agent validation rejects duplicated CORS/content types in the built output.

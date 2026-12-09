@@ -1,8 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join, relative, resolve as resolvePath, sep } from "node:path";
 import { JSDOM } from "jsdom";
 import { listFiles } from "./files.mjs";
 
+export const builtAssetsDirectory =
+  ".cloudflare/output/v1/workers/default/assets";
 export const siteOrigin = "https://developer.sumup.com";
 
 function proseSignature(element) {
@@ -21,7 +23,8 @@ function proseSignature(element) {
   };
 }
 
-export async function renderedSite(outputRoot) {
+export async function renderedSite(directory = builtAssetsDirectory) {
+  const outputRoot = resolvePath(directory);
   const files = await listFiles(outputRoot);
   const outputPath = (file) => relative(outputRoot, file).split(sep).join("/");
   const generated = new Set(files.map(outputPath));
