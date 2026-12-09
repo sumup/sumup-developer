@@ -3,7 +3,7 @@
   "language": "ruby",
   "sdk": {
     "module": "sumup",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openAPIVersion": "1.0.0",
   "samples": [
@@ -101,14 +101,14 @@
       "operationId": "CreateReaderCheckout",
       "httpMethod": "POST",
       "path": "/v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout",
-      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.create_checkout(merchant_code: \"example\", reader_id: \"example\", body: {\"aade\" => {\"provider_id\" => \"123\", \"signature\" => \"QjcxRDdBNTU1MDcyRTNFRTREMkZEM0Y0NTdBMjkxMTU4MzBFNkNCQTs7MjAyNTExMTIyMTQ3MTM7Nzk2OzEwNDs5MDA7OTAwOzU0ODg5MDM5\", \"signature_data\" => \"B71D7A555072E3EE4D2FD3F457A29115830E6CBA;;20251112214713;796;104;900;900;54889039\"}, \"affiliate\" => {\"app_id\" => \"com.example.app\", \"foreign_transaction_id\" => \"123456\", \"key\" => \"ef7b684a-d6f4-4e93-9b1b-6acdd6564a8e\", \"tags\" => {\"custom_key_1\" => \"custom_value_1\", \"custom_key_2\" => \"custom_value_2\"}}, \"card_type\" => \"debit\", \"description\" => \"This is a description...\", \"installments\" => 1, \"return_url\" => \"https://webhook.site/e21ddbb0-42c4-4358-a981-f5a95cd86fb5\", \"tip_rates\" => [0.05, 0.1, 0.15], \"tip_timeout\" => 60, \"total_amount\" => {\"currency\" => \"EUR\", \"minor_unit\" => 2, \"value\" => 5033}})\n"
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.checkouts.create(merchant_code: \"example\", reader_id: \"example\", body: {\"aade\" => {\"provider_id\" => \"123\", \"signature\" => \"QjcxRDdBNTU1MDcyRTNFRTREMkZEM0Y0NTdBMjkxMTU4MzBFNkNCQTs7MjAyNTExMTIyMTQ3MTM7Nzk2OzEwNDs5MDA7OTAwOzU0ODg5MDM5\", \"signature_data\" => \"B71D7A555072E3EE4D2FD3F457A29115830E6CBA;;20251112214713;796;104;900;900;54889039\"}, \"affiliate\" => {\"app_id\" => \"com.example.app\", \"foreign_transaction_id\" => \"123456\", \"key\" => \"ef7b684a-d6f4-4e93-9b1b-6acdd6564a8e\", \"tags\" => {\"custom_key_1\" => \"custom_value_1\", \"custom_key_2\" => \"custom_value_2\"}}, \"card_type\" => \"debit\", \"description\" => \"This is a description...\", \"installments\" => 1, \"return_url\" => \"https://webhook.site/e21ddbb0-42c4-4358-a981-f5a95cd86fb5\", \"tip_rates\" => [0.05, 0.1, 0.15], \"tip_timeout\" => 60, \"total_amount\" => {\"currency\" => \"EUR\", \"value\" => 5033}})\n"
     },
     {
       "id": "CreateReaderTerminate",
       "operationId": "CreateReaderTerminate",
       "httpMethod": "POST",
       "path": "/v0.1/merchants/{merchant_code}/readers/{reader_id}/terminate",
-      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.terminate_checkout(merchant_code: \"example\", reader_id: \"example\", body: \"example\")\n"
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.checkouts.terminate(merchant_code: \"example\", reader_id: \"example\")\n"
     },
     {
       "id": "DeactivateCheckout",
@@ -206,14 +206,14 @@
       "operationId": "GetReaderCheckout",
       "httpMethod": "GET",
       "path": "/v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout/{checkout_id}",
-      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.get_checkout(merchant_code: \"example\", reader_id: \"example\", checkout_id: \"example\")\n"
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.checkouts.get(merchant_code: \"example\", reader_id: \"example\", checkout_id: \"example\")\n"
     },
     {
       "id": "GetReaderSettings",
       "operationId": "GetReaderSettings",
       "httpMethod": "GET",
       "path": "/v0.1/merchants/{merchant_code}/readers/{reader_id}/settings",
-      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.get_reader_settings(merchant_code: \"example\", reader_id: \"example\")\n"
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.settings.get(merchant_code: \"example\", reader_id: \"example\")\n"
     },
     {
       "id": "GetReaderStatus",
@@ -417,7 +417,7 @@
       "operationId": "UpdateReaderSettings",
       "httpMethod": "PATCH",
       "path": "/v0.1/merchants/{merchant_code}/readers/{reader_id}/settings",
-      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.update_reader_settings(merchant_code: \"example\", reader_id: \"example\", body: {\"menu_lock\" => {\"enabled\" => true, \"passcode\" => \"1234\"}})\n"
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.readers.settings.update(merchant_code: \"example\", reader_id: \"example\", body: {\"menu_lock\" => {\"enabled\" => true, \"passcode\" => \"1234\"}})\n"
     }
   ]
 }
