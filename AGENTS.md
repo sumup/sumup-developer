@@ -23,7 +23,8 @@ Use Node.js 24.x and the npm version pinned in `package.json`. Install locked de
 - `npm run linkcheck` — builds, runs Nimbus's internal-link checks, and validates rendered API links.
 - `npm run test:worker` — runs local workerd smoke tests against an existing build.
 - `npm run lint:spelling` — checks content with the typos CLI; CI installs the pinned checker.
-- `npm run validate` — runs source checks, tests, the production build, and Worker smoke tests.
+- `npm run test:browser` — checks the MDX component preview in Chromium against an existing build. Install Chromium with `npm exec -- playwright install chromium`.
+- `npm run validate` — runs source checks, tests, the production build, Worker smoke tests, and browser tests.
 
 ## Coding Style & Naming Conventions
 

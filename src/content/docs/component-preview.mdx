@@ -1,0 +1,61 @@
+---
+title: MDX component preview
+description: Preview the portal’s tabs, code groups, steps, and callouts.
+noindex: true
+searchable: false
+---
+
+Use this page to check how the portal renders common MDX components.
+
+## Tabs
+
+<Tabs>
+  <TabItem label="Desktop">
+    This content appears in the desktop tab.
+  </TabItem>
+  <TabItem label="Mobile">
+    This content appears in the mobile tab.
+  </TabItem>
+</Tabs>
+
+## Code group
+
+Select a language to see how it prints a status message.
+
+<CodeGroup title="Print a status message">
+  <CodeGroupItem label="Shell">
+
+```bash
+printf '%s\n' 'Ready'
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="JavaScript">
+
+```js
+console.log("Ready");
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+## Steps
+
+<Steps>
+  <Step title="Select a language">
+    Choose a language in the code group.
+  </Step>
+  <Step title="Copy the example">
+    Use the copy button in the code group.
+  </Step>
+</Steps>
+
+## Callout
+
+<Aside type="note" title="Preview note">
+  This note also appears in the generated Markdown.
+</Aside>
+
+## A long heading with a section link that wraps on a narrow screen
+
+Use this heading to check the section link on a phone.

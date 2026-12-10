@@ -172,15 +172,23 @@ export async function checkAgentDocs(site) {
     const sourceBody = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
     const sourceTree = mdxToMdast(sourceBody);
     const markdownTree = markdownToMdast(markdown);
+    const html = await site.page(join(output, path, "index.html"));
+    const bundled = fullSections.get(`https://developer.sumup.com/${path}/`);
+    const isComponentPreview = path === "component-preview";
+    if (isComponentPreview) {
+      assert(html.noindex, "The component preview must be marked noindex");
+      assert(!bundled, "The component preview appears in the full bundle");
+    } else {
+      assert(bundled, `${path}: missing from full documentation`);
+    }
+    const bundledTree = bundled ? markdownToMdast(bundled) : undefined;
     const normalizeUrl = (href) => new URL(href, `${siteOrigin}/${path}/`).href;
     const publishedLinks = new Set(
       markdownLinks(markdownTree).map(normalizeUrl),
     );
-    const bundledLinks = new Set(
-      markdownLinks(
-        markdownToMdast(fullSections.get(`${siteOrigin}/${path}/`) ?? ""),
-      ).map(normalizeUrl),
-    );
+    const bundledLinks = bundledTree
+      ? new Set(markdownLinks(bundledTree).map(normalizeUrl))
+      : undefined;
     const checkComponents = (node) => {
       if (node.type.startsWith("mdxJsx") && /^[A-Z]/.test(node.name ?? "")) {
         assert(
@@ -206,7 +214,7 @@ export async function checkAgentDocs(site) {
               `${path}: Markdown lost ${node.name}.${attribute.name}: ${attribute.value}`,
             );
             assert(
-              bundledLinks.has(url),
+              !bundledLinks || bundledLinks.has(url),
               `${path}: full bundle lost ${node.name}.${attribute.name}: ${attribute.value}`,
             );
           }
@@ -219,10 +227,7 @@ export async function checkAgentDocs(site) {
     const rawCode = codeBlocks(
       mdxToMdast(raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")),
     );
-    const bundled = fullSections.get(`https://developer.sumup.com/${path}/`);
-    assert(bundled, `${path}: missing from full documentation`);
-    const bundledCode = codeBlocks(markdownToMdast(bundled));
-    const html = await site.page(join(output, path, "index.html"));
+    const bundledCode = bundledTree ? codeBlocks(bundledTree) : undefined;
     for (const code of html.codeBlocks) {
       // HTML renderers may add a terminal line ending to the code element.
       const sameCode = (candidate) =>
@@ -232,7 +237,7 @@ export async function checkAgentDocs(site) {
         `${path}: rendered code missing from Markdown`,
       );
       assert(
-        bundledCode.some(sameCode),
+        !bundledCode || bundledCode.some(sameCode),
         `${path}: rendered code missing from the full bundle`,
       );
       renderedExamples++;
@@ -243,7 +248,7 @@ export async function checkAgentDocs(site) {
         `${path}: published code differs from source: ${code.slice(0, 100)}`,
       );
       assert(
-        bundledCode.includes(code),
+        !bundledCode || bundledCode.includes(code),
         `${path}: code missing from its llms-full.txt section`,
       );
       examples++;
@@ -267,10 +272,12 @@ export async function checkAgentDocs(site) {
       markdown.includes(`Source: https://developer.sumup.com/${path}/`),
       `${path}: missing canonical URL`,
     );
-    assert(
-      full.includes(`Source: https://developer.sumup.com/${path}/`),
-      `${path}: missing from full documentation`,
-    );
+    if (!isComponentPreview) {
+      assert(
+        full.includes(`Source: https://developer.sumup.com/${path}/`),
+        `${path}: missing from full documentation`,
+      );
+    }
     pages++;
   }
   let apiPages = 0;
