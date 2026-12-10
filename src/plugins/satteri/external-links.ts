@@ -1,7 +1,6 @@
 import { defineHastPlugin } from "satteri";
 import type { Element, ElementContent } from "hast";
 
-const EXTERNAL_LINK_ANNOUNCEMENT = "(Opens in a new tab)";
 const FOOTNOTE_BACK_CONTENT = "\u21A9\uFE0E";
 const HOST = "developer.sumup.com";
 
@@ -76,15 +75,6 @@ const isFootnoteBackref = (node: Element): boolean => {
   return "data-footnote-backref" in node.properties;
 };
 
-const createVisuallyHiddenAnnouncement = (): ElementContent => ({
-  type: "element",
-  tagName: "span",
-  properties: {
-    className: ["visually-hidden"],
-  },
-  children: [{ type: "text", value: EXTERNAL_LINK_ANNOUNCEMENT }],
-});
-
 const createFootnoteBackContent = (): ElementContent => ({
   type: "text",
   value: FOOTNOTE_BACK_CONTENT,
@@ -123,7 +113,11 @@ export default defineHastPlugin({
           "className",
           addClassName(node.properties.className, "external-link"),
         );
-        ctx.appendChild(node, createVisuallyHiddenAnnouncement());
+        ctx.setProperty(
+          node,
+          "aria-describedby",
+          "external-link-new-tab-description",
+        );
       }
     },
   },
