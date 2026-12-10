@@ -2,6 +2,8 @@
 
 Use this reference when a content task needs components. The implementations and [global registration](../../src/components.ts) are the source of truth; inspect their current props before adding new usage. Nimbus recipe component names are suggestions to adapt to this portal.
 
+Open `/component-preview/` in the local portal to try Tabs, CodeGroup, Steps, Aside, and heading links. Check the same content at `/component-preview/index.md`. The preview stays outside the sidebar, search, and documentation indexes.
+
 ## Globally available components
 
 These components are registered in `src/components.ts` and need no import in an MDX page:

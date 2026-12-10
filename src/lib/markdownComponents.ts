@@ -18,6 +18,7 @@ type ComponentMap = NonNullable<
 // Nimbus preserves these components' content without a custom renderer.
 // SearchableTable contributes only UI around its authored Markdown table.
 export const preservedMarkdownComponents = new Set([
+  "Aside",
   "Steps",
   "Step",
   "Tabs",
