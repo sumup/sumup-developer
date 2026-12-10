@@ -45,5 +45,11 @@ jobs:
           files: src/content
           config: ./_typos.toml
 
-      - name: Validate
-        run: npm run validate
+      - name: Check source and run unit tests
+        run: npm run validate:source
+
+      - name: Build and verify the rendered site
+        run: npm run linkcheck
+
+      - name: Smoke-test the built Worker
+        run: npm run test:worker
