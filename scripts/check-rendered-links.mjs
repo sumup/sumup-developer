@@ -9,6 +9,9 @@ export async function checkRenderedLinks(site) {
   for (const file of site.htmlFiles) {
     const source = site.outputPath(file);
     const document = await site.page(file);
+    for (const id of document.duplicateIds) {
+      failures.add(`${source}: duplicate ID ${JSON.stringify(id)}`);
+    }
     for (const image of document.images) {
       checkedImages++;
       if (image.alt === null)
@@ -52,7 +55,7 @@ export async function checkRenderedLinks(site) {
   }
   if (failures.size) {
     throw new Error(
-      `Invalid links or images found in rendered pages:\n${[...failures]
+      `Invalid links, IDs or images found in rendered pages:\n${[...failures]
         .sort()
         .map((failure) => `- ${failure}`)
         .join("\n")}`,
