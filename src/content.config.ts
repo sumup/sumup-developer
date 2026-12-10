@@ -1,4 +1,8 @@
-import { apiCollection, docsCollection } from "@cloudflare/nimbus-docs/content";
+import {
+  apiCollection,
+  docsCollection,
+  partialsCollection,
+} from "@cloudflare/nimbus-docs/content";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -17,6 +21,7 @@ const changelog = defineCollection({
 
 export const collections = {
   api: defineCollection(apiCollection()),
+  partials: defineCollection(partialsCollection()),
   docs: defineCollection(
     docsCollection({
       schemaFields: {
