@@ -1,4 +1,5 @@
 import Button from "./components/Button";
+import Render from "./components/Render.astro";
 import Aside from "./components/nimbus/Aside.astro";
 import { Badge, TabItem, Tabs } from "./components/nimbus";
 import { Step, Steps } from "./components/ui/steps";
@@ -11,6 +12,7 @@ export const components = {
   Button,
   CodeGroup,
   CodeGroupItem,
+  Render,
   Step,
   Steps,
   TabItem,

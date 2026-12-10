@@ -30,6 +30,8 @@ For example, a procedure can use:
 
 Use plain fenced blocks for code and output, and Markdown tables for comparable fields or values. Use tabs when the reader's language or platform determines the variant. Keep essential prerequisites, warnings, and expected results visible.
 
+Use `<Render file="online-payments/sandbox-merchant" />` to include a shared MDX partial. The file ID is relative to `src/content/partials/` and omits the extension. Keep page-level headings in the including guide when the partial is shared across sections.
+
 ## Page-specific components
 
 Import components that are not globally registered after the page's frontmatter. Use aliases from [tsconfig.json](../../tsconfig.json), such as `@components/` and `@lib/`; inspect sibling pages for existing usage.
