@@ -38,6 +38,14 @@ it("checks local fragments, relative URLs, and redirect chains outside the API r
   );
 });
 
+it("rejects duplicate IDs within a page", () => {
+  writeFileSync(
+    join(output, "index.html"),
+    '<h2 id="fixes">Fixes</h2><h2 id="fixes">Fixes</h2>',
+  );
+  expect(check).toThrow(/duplicate ID "fixes"/);
+});
+
 it.each(["/missing/", "/guide/#missing", "/loop"])(
   "rejects a broken homepage link: %s",
   (href) => {

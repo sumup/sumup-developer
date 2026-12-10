@@ -77,7 +77,19 @@ export async function renderedSite(directory = builtAssetsDirectory) {
     if (cache.has(file)) return cache.get(file);
     const dom = new JSDOM(await readFile(file, "utf8"));
     const document = dom.window.document;
+    const ids = new Set();
+    const duplicateIds = new Set();
+    for (const { id } of document.querySelectorAll("[id]")) {
+      if (!id) continue;
+      if (ids.has(id)) duplicateIds.add(id);
+      ids.add(id);
+    }
+    for (const anchor of document.querySelectorAll("a[name]:not([id])")) {
+      ids.add(anchor.getAttribute("name"));
+    }
     const result = {
+      ids,
+      duplicateIds,
       apiDescription: proseSignature(
         document.querySelector(".api-docs > .docs-content"),
       ),
@@ -108,12 +120,6 @@ export async function renderedSite(directory = builtAssetsDirectory) {
             text,
           ),
         ),
-      ids: new Set(
-        Array.from(
-          document.querySelectorAll("[id], a[name]"),
-          (node) => node.id || node.getAttribute("name"),
-        ),
-      ),
       markdownUrl: document
         .querySelector('link[rel="alternate"][type="text/markdown"]')
         ?.getAttribute("href"),
