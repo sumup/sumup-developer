@@ -119,6 +119,9 @@ const llmsUrl = Astro.site ? new URL(llmsPath, Astro.site).href : llmsPath;
       <AgentDirective markdownUrl={markdownUrl} llmsUrl={llmsUrl} />
     )}
     <slot />
+    <span id="external-link-new-tab-description" hidden data-pagefind-ignore>
+      Opens in a new tab
+    </span>
     {config.search !== false && <SearchDialog />}
 
     <div id="heading-anchor-status" class="visually-hidden" role="status"></div>
