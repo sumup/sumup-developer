@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import slugify from "@sindresorhus/slugify";
 import { Anchor, Body } from "@sumup-oss/circuit-ui";
+import { headingComponents } from "@components/nimbus/HeadingPermalink";
 import StandaloneLayout from "../../layouts/StandaloneLayout.astro";
 
 export const prerender = true;
@@ -23,7 +24,7 @@ const { Content } = await render(entry);
   <div data-pagefind-body>
     <article class="post">
       <div class="docs-content">
-        <Content />
+        <Content components={headingComponents} />
       </div>
     </article>
     <Body size="s" color="subtle" className="meta">

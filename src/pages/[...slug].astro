@@ -12,6 +12,7 @@ import {
 } from "@cloudflare/nimbus-docs/runtime";
 
 import { components } from "../components";
+import { headingComponents } from "@components/nimbus/HeadingPermalink";
 import DocsLayout from "../layouts/DocsLayout.astro";
 import { addDocsHome } from "../utils/docsSidebar";
 
@@ -62,5 +63,5 @@ const toc =
   entryId={entry.id}
   links={entry.data.links}
 >
-  <Content components={components} />
+  <Content components={{ ...components, ...headingComponents }} />
 </DocsLayout>

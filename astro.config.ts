@@ -211,7 +211,7 @@ export default defineConfig({
   integrations: [
     react(),
     nimbus(head, {
-      mdx: { optimize: true },
+      mdx: { optimize: { ignoreElementNames: ["h2", "h3", "h4"] } },
       markdown: {
         componentMap: await markdownComponents(),
         hastPlugins: [externalLinks, tableScroll],

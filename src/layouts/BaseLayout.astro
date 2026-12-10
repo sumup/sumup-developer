@@ -121,10 +121,12 @@ const llmsUrl = Astro.site ? new URL(llmsPath, Astro.site).href : llmsPath;
     <slot />
     {config.search !== false && <SearchDialog />}
 
+    <div id="heading-anchor-status" class="visually-hidden" role="status"></div>
     <script>
-      import { codeCopy, headingAnchors } from "@cloudflare/nimbus-docs/client";
+      import { codeCopy } from "@cloudflare/nimbus-docs/client";
+      import { initHeadingAnchors } from "@components/nimbus/heading-anchors.client";
 
-      headingAnchors();
+      initHeadingAnchors();
       codeCopy();
     </script>
     <script

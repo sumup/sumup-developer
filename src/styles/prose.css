@@ -139,16 +139,41 @@
   &:where(table > :last-child > tr:nth-last-child(1 of :not([hidden])) > td) {
     border-block-end: 0;
   }
+}
 
-  &:where(.heading-anchor) {
-    margin-inline-start: 0.35em;
-    color: var(--cui-fg-subtle);
-    opacity: 0;
-    text-decoration: none;
+.heading-with-permalink {
+  position: relative;
+}
+
+.heading-anchor {
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-end: 100%;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--cui-fg-subtle);
+  opacity: 0;
+}
+
+.heading-with-permalink:hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 54rem) {
+  .heading-with-permalink {
+    padding-inline-end: 1.5rem;
   }
 
-  &:where(h2, h3, h4, h5, h6):hover .heading-anchor,
-  &:where(.heading-anchor):focus {
+  .heading-anchor {
+    inset-inline-end: 0;
+  }
+}
+
+@media (hover: none) {
+  .heading-anchor {
     opacity: 1;
   }
 }
