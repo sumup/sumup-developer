@@ -1,7 +1,7 @@
 ---
 import Button from "@components/Button";
 import ChangelogPagination from "@components/ChangelogPagination";
-import { headingComponents } from "@components/nimbus/HeadingPermalink";
+import NestedContent from "@cloudflare/nimbus-docs/components/NestedContent.astro";
 import RssIcon from "@components/RssIcon";
 import { archiveTitle, type ChangelogArchive } from "@lib/changelog";
 import { render } from "astro:content";
@@ -27,8 +27,12 @@ const nextHref = pageHrefs[page.currentPage];
 
 const posts = await Promise.all(
   page.data.map(async (entry) => {
-    const { Content } = await render(entry);
-    return { Content, ...entry };
+    const { Content, headings } = await render(entry);
+    // Nest h2 headings below the release title. Entries starting at h3 already fit.
+    const headingLevel: 2 | 3 = headings.some(({ depth }) => depth <= 2)
+      ? 3
+      : 2;
+    return { Content, headingLevel, id: entry.id, ...entry.data };
   }),
 );
 ---
@@ -77,7 +81,7 @@ const posts = await Promise.all(
     />
   </div>
   <div class="content">
-    {posts.map(({ Content, id, data: { title, tags, publishedDate } }) => (
+    {posts.map(({ Content, headingLevel, id, title, tags, publishedDate }) => (
       <div class="post" id={`entry-${id}`}>
         <Headline as="h2" size="s" className="title">
           <a class="titleLink" href={getEntryHref(id)}>
@@ -108,7 +112,12 @@ const posts = await Promise.all(
           </span>
         </Body>
         <article class="docs-content">
-          <Content components={headingComponents} />
+          <NestedContent
+            headingLevel={headingLevel}
+            sourceUrl={getEntryHref(id)}
+          >
+            <Content />
+          </NestedContent>
         </article>
       </div>
     ))}
