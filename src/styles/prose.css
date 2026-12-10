@@ -139,18 +139,24 @@
   &:where(table > :last-child > tr:nth-last-child(1 of :not([hidden])) > td) {
     border-block-end: 0;
   }
+}
 
-  &:where(.heading-anchor) {
-    margin-inline-start: 0.35em;
-    color: var(--cui-fg-subtle);
-    opacity: 0;
-    text-decoration: none;
-  }
+.heading-anchor {
+  display: inline-block;
+  margin-inline-start: 0.35em;
+  color: var(--cui-fg-subtle);
+  opacity: 0;
+  text-decoration: none;
+  user-select: none;
+}
 
-  &:where(h2, h3, h4, h5, h6):hover .heading-anchor,
-  &:where(.heading-anchor):focus {
-    opacity: 1;
-  }
+.heading-anchor::after {
+  content: "#" / "";
+}
+
+:is(h2, h3, h4):hover > .heading-anchor,
+.heading-anchor:focus {
+  opacity: 1;
 }
 
 .nb-table-scroll {
