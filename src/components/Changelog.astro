@@ -1,38 +1,35 @@
 ---
 import Button from "@components/Button";
+import ChangelogPagination from "@components/ChangelogPagination";
 import { headingComponents } from "@components/nimbus/HeadingPermalink";
 import RssIcon from "@components/RssIcon";
-import { getCollection, render } from "astro:content";
+import type { Page } from "astro";
+import { type CollectionEntry, render } from "astro:content";
 import slugify from "@sindresorhus/slugify";
 import { Status, Body, Anchor, Headline } from "@sumup-oss/circuit-ui";
 import StandaloneLayout from "../layouts/StandaloneLayout.astro";
 
 interface Props {
+  page: Page<CollectionEntry<"_changelog">>;
+  tags: string[];
   tag?: string;
 }
-const { tag: currentTag } = Astro.props;
-const changelogDocs = await getCollection("_changelog");
-
-const allTags = [
-  ...new Set(changelogDocs.flatMap(({ data: { tags } }) => tags)),
-];
+const { page, tags: allTags, tag: currentTag } = Astro.props;
 
 const getEntryHref = (slug: string) => `/changelog/${slug}/`;
 const getTagHref = (tag: string) => `/changelog/tags/${slugify(tag)}/`;
 
 const tagName = allTags.find((tag) => slugify(tag) === currentTag);
-const collectionDocs = changelogDocs
-  .filter(
-    ({ data }) =>
-      currentTag === undefined ||
-      data.tags.some((tag) => slugify(tag) === currentTag),
-  )
-  .sort(
-    (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf(),
-  );
+const heading = tagName ? `${tagName} Changelog` : "Changelog";
+const archiveHref = tagName ? getTagHref(tagName) : "/changelog/";
+const pageHrefs = Array.from({ length: page.lastPage }, (_, index) =>
+  index === 0 ? archiveHref : `${archiveHref}${index + 1}/`,
+);
+const previousHref = pageHrefs[page.currentPage - 2];
+const nextHref = pageHrefs[page.currentPage];
 
 const posts = await Promise.all(
-  collectionDocs.map(async (entry) => {
+  page.data.map(async (entry) => {
     const { Content } = await render(entry);
     return { Content, ...entry };
   }),
@@ -40,7 +37,10 @@ const posts = await Promise.all(
 ---
 
 <StandaloneLayout
-  title={tagName ? `${tagName} Changelog` : "Changelog"}
+  title={
+    page.currentPage === 1 ? heading : `${heading} – Page ${page.currentPage}`
+  }
+  heading={heading}
   socialImage="/og/changelog.png"
   description={
     currentTag === undefined
@@ -53,7 +53,7 @@ const posts = await Promise.all(
   <div>
     <ul class="tags">
       <li>
-        <a href="/changelog">
+        <a href="/changelog/">
           <Status as="span">All</Status>
         </a>
       </li>
@@ -116,6 +116,26 @@ const posts = await Promise.all(
       </div>
     ))}
   </div>
+  {page.lastPage > 1 && (
+    <div class="pagination">
+      <ChangelogPagination
+        client:only="react"
+        currentPage={page.currentPage}
+        pageHrefs={pageHrefs}
+      >
+        <nav
+          slot="fallback"
+          class="paginationLinks"
+          aria-label="Changelog pages"
+        >
+          {previousHref && (
+            <Button href={previousHref} size="s" label="Previous page" />
+          )}
+          {nextHref && <Button href={nextHref} size="s" label="Next page" />}
+        </nav>
+      </ChangelogPagination>
+    </div>
+  )}
 </StandaloneLayout>
 
 <style>
@@ -189,6 +209,17 @@ const posts = await Promise.all(
     margin-top: var(--cui-spacings-giga);
     display: flex;
     justify-content: center;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--cui-spacings-giga);
+  }
+
+  .paginationLinks {
+    display: flex;
+    gap: var(--cui-spacings-byte);
   }
 
   .tags a[aria-current="true"] > :global(span) {

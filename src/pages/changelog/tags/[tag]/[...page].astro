@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from "astro";
+import slugify from "@sindresorhus/slugify";
+import Changelog from "@components/Changelog.astro";
+import { changelogPageSize, getChangelog } from "@lib/changelog";
+
+export const prerender = true;
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const { entries, tags } = await getChangelog();
+  const tagSlugs = new Set(tags.map((tag) => slugify(tag)));
+
+  return [...tagSlugs].flatMap((tag) =>
+    paginate(
+      entries.filter(({ data }) =>
+        data.tags.some((entryTag) => slugify(entryTag) === tag),
+      ),
+      { pageSize: changelogPageSize, params: { tag }, props: { tags, tag } },
+    ),
+  );
+}) satisfies GetStaticPaths;
+---
+
+<Changelog {...Astro.props} />

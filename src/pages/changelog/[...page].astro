@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from "astro";
+import Changelog from "@components/Changelog.astro";
+import { changelogPageSize, getChangelog } from "@lib/changelog";
+
+export const prerender = true;
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const { entries, tags } = await getChangelog();
+  return paginate(entries, { pageSize: changelogPageSize, props: { tags } });
+}) satisfies GetStaticPaths;
+---
+
+<Changelog {...Astro.props} />
