@@ -1,0 +1,87 @@
+---
+title: "Connect your AI assistant to SumUp with MCP"
+tags: ["MCP", "API"]
+publishedDate: 2026-12-12
+---
+
+import { TabItem, Tabs } from "@components/nimbus";
+
+You can now connect your AI assistant to SumUp through our hosted Model Context Protocol (MCP) server. Search the developer docs and make authenticated API calls from the same conversation. If a test checkout gets stuck, you can ask your assistant to retrieve its current status and find the integration guidance that helps you decide what to check next.
+
+## What you can do
+
+- **Build a payment integration.** Ask your assistant to find the Hosted Checkout guide and look up the request fields for creating a checkout.
+- **Debug a sandbox payment.** Give your assistant a checkout ID and ask it to retrieve the latest status from the API.
+- **Check merchant access.** Ask your assistant which SumUp account and OAuth scopes are connected, then have it look up a merchant profile you can access.
+
+## How it works
+
+For integration questions, the assistant can search SumUp developer documentation and read the matching pages. For API requests, it can find an operation by keyword, inspect that operation's OpenAPI schema, and call it with the required parameters.
+
+Your client opens SumUp sign-in through OAuth. API calls run with the permissions of your signed-in account and the scopes you grant. Some operations can change account data or move money, so use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) when testing payment flows.
+
+## Connect your assistant
+
+Choose your assistant to connect to `https://mcp.sumup.com/mcp` over Streamable HTTP. Sign in with your SumUp account when prompted.
+
+<Tabs>
+<TabItem label="Codex">
+
+Run these commands in your terminal and complete sign-in in your browser.
+
+```bash
+codex mcp add sumup --url https://mcp.sumup.com/mcp
+codex mcp login sumup
+```
+
+</TabItem>
+<TabItem label="Claude Code">
+
+Run this command in your terminal. Then open Claude Code, run `/mcp`, and select SumUp to sign in.
+
+```bash
+claude mcp add --transport http --scope user sumup https://mcp.sumup.com/mcp
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Add this configuration to `~/.cursor/mcp.json` or merge it with your existing servers. Connect to SumUp from Cursor's MCP settings.
+
+```json
+{
+  "mcpServers": {
+    "sumup": {
+      "url": "https://mcp.sumup.com/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+For GitHub Copilot, add this configuration to `.vscode/mcp.json` in your workspace or merge it with your existing servers. Run **MCP: List Servers** from the Command Palette, then start SumUp.
+
+```json
+{
+  "servers": {
+    "sumup": {
+      "type": "http",
+      "url": "https://mcp.sumup.com/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+Once connected, replace `CHECKOUT_ID` with the ID of a sandbox checkout you can access and try this read-only prompt.
+
+```text
+Use SumUp MCP to retrieve sandbox checkout CHECKOUT_ID, report its current
+status, and find the SumUp documentation that explains that status.
+```
+
+For plugin installation and other clients, see the [AI assistant setup guide](/tools/ai/setup/#choose-your-assistant). See the [SumUp MCP server guide](/tools/ai/mcp-server/) for the full tool list and troubleshooting.
