@@ -76,11 +76,9 @@ tags:
     description: Retrieve structured receipt data for a transaction, including payment, merchant, and acquirer details. Use this data to display a receipt in your application. The response is JSON, rather than a rendered receipt document.
     x-core-objects:
       - $ref: '#/components/schemas/Receipt'
-  - name: Readers
-    description: >-
-      A reader represents a device that accepts payments. You can use the SumUp Solo to accept in-person payments.
-    x-core-objects:
-      - $ref: "#/components/schemas/Reader"
+  - description: Create, retrieve, and terminate payments on a card reader.
+    name: ReaderCheckouts
+    x-displayName: Checkouts
   - name: Members
     description: >-
       Endpoints to manage account members. Members are users that have membership within merchant accounts.
@@ -104,6 +102,11 @@ tags:
       A Merchant represents a single business which can use SumUp products like payment processing.
     x-core-objects:
       - $ref: "#/components/schemas/Merchant"
+  - name: Readers
+    description: >-
+      A reader represents a device that accepts payments. You can use the SumUp Solo to accept in-person payments.
+    x-core-objects:
+      - $ref: "#/components/schemas/Reader"
   - name: Sales
     description: 'Read a merchant''s fully-paid, closed sales, including item lines, taxes, discounts, and payments.
 
@@ -129,9 +132,6 @@ tags:
     x-core-objects:
       - $ref: '#/components/schemas/Sale'
     x-displayName: Sales
-  - description: Create, retrieve, and terminate payments on a card reader.
-    name: ReaderCheckouts
-    x-displayName: Checkouts
   - description: Retrieve and update card reader settings.
     name: ReaderSettings
     x-displayName: Settings
@@ -2477,15 +2477,14 @@ paths:
                 detail: Validation failed.
       summary: Create a Go Reader Payment
       tags:
-        - Readers
+        - ReaderCheckouts
       x-scopes:
         - payments
         - readers.write
       x-permissions:
         - readers_checkout_create
       x-codegen:
-        method_name: create_go_checkout
-        ignore: true
+        method_name: create_on_go
       parameters:
         - name: merchant_code
           description: Short unique identifier for the merchant.
@@ -7716,7 +7715,7 @@ components:
               example: "+420123456789"
               maxLength: 16
         address:
-          $ref: '#/components/schemas/MerchantsAddress'
+          $ref: '#/components/schemas/Address'
         branding:
           $ref: '#/components/schemas/Branding'
     Location:
@@ -7786,7 +7785,7 @@ components:
           allOf:
             - description: >-
                 Physical address of the Location.
-            - $ref: '#/components/schemas/MerchantsAddress'
+            - $ref: '#/components/schemas/Address'
         created_at:
           type: string
           format: date-time
@@ -7820,7 +7819,7 @@ components:
     Person:
       allOf:
         - $ref: '#/components/schemas/BasePerson'
-    MerchantsAddress:
+    Address:
       externalDocs:
         description: Address documentation
         url: https://developer.sumup.com/tools/glossary/merchant#addresses
@@ -8089,33 +8088,13 @@ components:
           minimum: 25000
           maximum: 100000
           example: 50000
-    MerchantsPersonalIdentifiers:
+    PersonalIdentifiers:
       type: array
       description: >
         A list of country-specific personal identifiers.
       maxItems: 5
       items:
-        type: object
-        required:
-          - ref
-          - value
-        properties:
-          ref:
-            type: string
-            pattern: '^[a-z]{2}\.[a-z_]+$'
-            description: >
-              The unique reference for the personal identifier type as defined in the country SDK.
-            example: "br.cpf"
-          value:
-            type: string
-            minLength: 1
-            maxLength: 30
-            description: >
-              The value of the personal identifier.
-            example: "847.060.136-90"
-        example:
-          ref: "br.cpf"
-          value: "847.060.136-90"
+        $ref: '#/components/schemas/PersonalIdentifier'
     BasePerson:
       externalDocs:
         description: Person documentation
@@ -8181,9 +8160,9 @@ components:
         ownership:
           $ref: '#/components/schemas/Ownership'
         address:
-          $ref: '#/components/schemas/MerchantsAddress'
+          $ref: '#/components/schemas/Address'
         identifiers:
-          $ref: '#/components/schemas/MerchantsPersonalIdentifiers'
+          $ref: '#/components/schemas/PersonalIdentifiers'
         citizenship:
           description: >
             The Alpha-2 ISO code of the country where the Person is a citizen.
@@ -8219,6 +8198,28 @@ components:
             Reflects the status of changes submitted through the `PATCH` endpoints for the Merchant or Persons. If some changes have not been applied yet, the status will be `pending`. If all changes have been applied, the status `done`.
 
             The status is only returned after write operations or on read endpoints when the `version` query parameter is provided.
+    PersonalIdentifier:
+      type: object
+      required:
+        - ref
+        - value
+      properties:
+        ref:
+          type: string
+          pattern: '^[a-z]{2}\.[a-z_]+$'
+          description: >
+            The unique reference for the personal identifier type as defined in the country SDK.
+          example: "br.cpf"
+        value:
+          type: string
+          minLength: 1
+          maxLength: 30
+          description: >
+            The value of the personal identifier.
+          example: "847.060.136-90"
+      example:
+        ref: "br.cpf"
+        value: "847.060.136-90"
     Company:
       externalDocs:
         description: Company documentation
@@ -8256,12 +8257,12 @@ components:
         address:
           allOf:
             - description: The company's primary address.
-            - $ref: '#/components/schemas/MerchantsAddress'
+            - $ref: '#/components/schemas/Address'
         trading_address:
           allOf:
             - description: >
                 A trading address is where your suppliers, banks or customers send you correspondence to. Trading address can be different to the company's registered address (`address`).
-            - $ref: '#/components/schemas/MerchantsAddress'
+            - $ref: '#/components/schemas/Address'
         identifiers:
           $ref: '#/components/schemas/CompanyIdentifiers'
         phone_number:
