@@ -21,6 +21,65 @@ function fetchWorker(path, options) {
 }
 
 describe("built documentation Worker", { timeout: 60_000 }, () => {
+  it("negotiates the published Markdown at page URLs", async () => {
+    for (const [path, title] of [
+      ["/", "SumUp Developer"],
+      ["/get-started/", "Get started"],
+      ["/api/checkouts/process/", "Process a checkout"],
+      ["/changelog/", "Changelog"],
+      ["/changelog/sumup-mcp/", "Connect your AI assistant"],
+    ]) {
+      const html = await fetchWorker(path);
+      assert.equal(html.status, 200);
+      assert.match(html.headers.get("content-type"), /^text\/html/);
+      assert.match(html.headers.get("vary"), /\baccept\b/i);
+      await html.body.cancel();
+
+      const markdown = await fetchWorker(path, {
+        headers: { Accept: "text/markdown, */*;q=0.8" },
+        redirect: "manual",
+      });
+      assert.equal(markdown.status, 200);
+      assert.match(markdown.headers.get("content-type"), /^text\/markdown/);
+      assert.match(markdown.headers.get("vary"), /\baccept\b/i);
+      const body = await markdown.text();
+      assert(body.includes(title));
+      assert.doesNotMatch(body, /<!doctype html>|<astro-island/i);
+      assert.equal(body, await (await fetchWorker(`${path}index.md`)).text());
+    }
+  });
+
+  it("honors Accept weights and keeps conditional requests representation-specific", async () => {
+    const path = "/get-started/";
+    for (const accept of [
+      "text/markdown;q=0",
+      "text/markdown;q=0.5,text/html",
+    ]) {
+      const html = await fetchWorker(path, { headers: { Accept: accept } });
+      assert.match(html.headers.get("content-type"), /^text\/html/);
+      await html.body.cancel();
+    }
+
+    const headers = { Accept: "text/markdown" };
+    const markdown = await fetchWorker(path, { method: "HEAD", headers });
+    assert.equal(markdown.status, 200);
+    assert.match(markdown.headers.get("content-type"), /^text\/markdown/);
+    assert.equal(await markdown.text(), "");
+    const etag = markdown.headers.get("etag");
+    assert(etag);
+    const unchanged = await fetchWorker(path, {
+      headers: { ...headers, "If-None-Match": etag },
+    });
+    assert.equal(unchanged.status, 304);
+    assert.match(unchanged.headers.get("vary"), /\baccept\b/i);
+    const html = await fetchWorker(path, {
+      headers: { Accept: "text/html", "If-None-Match": etag },
+    });
+    assert.equal(html.status, 200);
+    assert.notEqual(html.headers.get("etag"), etag);
+    await html.body.cancel();
+  });
+
   it("serves the agent start document as cross-origin Markdown", async () => {
     const response = await fetchWorker("/start.md");
     assert.equal(response.status, 200);
@@ -68,6 +127,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
 
   it("redirects the API specification to the original public contract", async () => {
     const response = await fetchWorker("/api/openapi.json", {
+      headers: { Accept: "text/markdown" },
       redirect: "manual",
     });
     assert.equal(response.status, 301);
@@ -76,7 +136,9 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
         .pathname,
       "/openapi.json",
     );
-    const contract = await fetchWorker("/openapi.json");
+    const contract = await fetchWorker("/openapi.json", {
+      headers: { Accept: "text/markdown" },
+    });
     assert.equal(contract.status, 200);
     assert.deepEqual(
       await contract.json(),
@@ -85,7 +147,9 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   });
 
   it("returns 404 for a missing API operation", async () => {
-    const response = await fetchWorker("/api/not-a-real-operation/");
+    const response = await fetchWorker("/api/not-a-real-operation/", {
+      headers: { Accept: "text/markdown" },
+    });
     assert.equal(response.status, 404);
   });
 
