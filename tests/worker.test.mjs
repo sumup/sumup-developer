@@ -100,6 +100,57 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     }
   });
 
+  it("serves the A2A Agent Card and accepts messages at its advertised interface", async () => {
+    const response = await fetchWorker("/.well-known/agent-card.json", {
+      redirect: "manual",
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^application\/json/);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    const card = await response.json();
+    assert(card.name && card.version && card.description);
+    assert.equal(card.capabilities.streaming, false);
+    assert(card.skills.length > 0);
+    for (const skill of card.skills) {
+      assert(skill.id && skill.name && skill.description && skill.tags.length);
+    }
+
+    const [service] = card.supportedInterfaces;
+    assert.equal(service.protocolBinding, "JSONRPC");
+    const endpoint = new URL(service.url);
+    assert.equal(endpoint.origin, "https://developer.sumup.com");
+    const reply = await fetchWorker(endpoint.pathname, {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        "Content-Type": "application/json",
+        "A2A-Version": service.protocolVersion,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: "agent-card-test",
+        method: "SendMessage",
+        params: {
+          message: {
+            messageId: "test-message",
+            role: "ROLE_USER",
+            parts: [{ text: "Where can I find the SumUp API docs?" }],
+          },
+        },
+      }),
+    });
+    assert.equal(reply.status, 200);
+    const { jsonrpc, id, result } = await reply.json();
+    assert.equal(jsonrpc, "2.0");
+    assert.equal(id, "agent-card-test");
+    assert.equal(result.message.role, "ROLE_AGENT");
+    assert(result.message.contextId);
+    assert.match(
+      result.message.parts[0].text,
+      /https:\/\/developer\.sumup\.com\/openapi\.json/,
+    );
+  });
+
   it("serves documentation MCP metadata and operation Markdown", async () => {
     const card = await fetchWorker("/mcp/server-card");
     assert.equal(card.status, 200);

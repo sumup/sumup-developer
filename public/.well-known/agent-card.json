@@ -1,0 +1,29 @@
+{
+  "name": "SumUp Developer",
+  "version": "1.0.0",
+  "description": "Find SumUp integration guides, agent setup instructions, and the public API reference.",
+  "documentationUrl": "https://developer.sumup.com/",
+  "supportedInterfaces": [
+    {
+      "url": "https://developer.sumup.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "find-integration-docs",
+      "name": "Find SumUp integration documentation",
+      "description": "Get links to agent setup, integration guides, and the SumUp API contract.",
+      "tags": ["documentation", "integrations", "api"],
+      "examples": ["Where can I find the SumUp integration documentation?"]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ export default defineConfig({
     assets: {
       htmlHandling: "force-trailing-slash",
       notFoundHandling: "404-page",
-      runWorkerFirst: ["/robots.txt", "/mcp", "/mcp/*"],
+      runWorkerFirst: ["/robots.txt", "/mcp", "/mcp/*", "/a2a"],
     },
     domains: ["developer.sumup.com"],
   },
