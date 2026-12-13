@@ -25,7 +25,8 @@ describe("preview indexing", () => {
       expect(withPreviewIndexingHeaders(hostname, response)).toBe(response);
       expect(response.headers.has("X-Robots-Tag")).toBe(false);
       expect(robotsTxt(hostname)).toBe(
-        "User-agent: *\nAllow: /\n\nSitemap: https://developer.sumup.com/sitemap-index.xml\n",
+        "User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=no\n" +
+          "Allow: /\n\nSitemap: https://developer.sumup.com/sitemap-index.xml\n",
       );
     },
   );

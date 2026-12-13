@@ -7,7 +7,14 @@ export function isPreviewHost(hostname: string): boolean {
 export function robotsTxt(hostname: string): string {
   return isPreviewHost(hostname)
     ? "User-agent: *\nDisallow: /\n"
-    : "User-agent: *\nAllow: /\n\nSitemap: https://developer.sumup.com/sitemap-index.xml\n";
+    : [
+        "User-agent: *",
+        "Content-Signal: ai-train=no, search=yes, ai-input=no",
+        "Allow: /",
+        "",
+        "Sitemap: https://developer.sumup.com/sitemap-index.xml",
+        "",
+      ].join("\n");
 }
 
 export function withPreviewIndexingHeaders(
