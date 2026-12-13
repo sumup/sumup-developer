@@ -28,6 +28,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
       ["/api/checkouts/process/", "Process a checkout"],
       ["/changelog/", "Changelog"],
       ["/changelog/sumup-mcp/", "Connect your AI assistant"],
+      ["/changelog/tags/android/2/", "Android Changelog"],
     ]) {
       const html = await fetchWorker(path);
       assert.equal(html.status, 200);
@@ -45,6 +46,19 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
       const body = await markdown.text();
       assert(body.includes(title));
       assert.doesNotMatch(body, /<!doctype html>|<astro-island/i);
+      if (path === "/changelog/") {
+        assert.match(
+          body,
+          /^- \d{4}-\d{2}-\d{2} \[.+\]\(\/changelog\/[^/]+\/index\.md\)$/m,
+        );
+        assert.match(body, /\[Next page\]\(\/changelog\/2\/index\.md\)/);
+        assert.doesNotMatch(body, /^(## |```)/m);
+      }
+      if (path === "/changelog/sumup-mcp/") {
+        assert.match(body, /```bash\ncodex mcp add/);
+        assert.match(body, /Claude Code/);
+        assert.doesNotMatch(body, /import .*@components|<TabItem/);
+      }
       assert.equal(body, await (await fetchWorker(`${path}index.md`)).text());
     }
   });
@@ -53,6 +67,10 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     const path = "/get-started/";
     for (const accept of [
       "text/markdown;q=0",
+      "text/markdown,text/html",
+      "text/markdown,*/*",
+      "text/markdown;q=0.8,text/html;q=0.1,text/*",
+      "text/markdown,text/html;q=invalid",
       "text/markdown;q=0.5,text/html",
     ]) {
       const html = await fetchWorker(path, { headers: { Accept: accept } });
@@ -146,11 +164,32 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     );
   });
 
-  it("returns 404 for a missing API operation", async () => {
-    const response = await fetchWorker("/api/not-a-real-operation/", {
-      headers: { Accept: "text/markdown" },
+  it("returns Markdown recovery links for missing documentation", async () => {
+    const path = "/api/not-a-real-operation/";
+    for (const response of [
+      await fetchWorker(path, { headers: { Accept: "text/markdown" } }),
+      await fetchWorker(`${path}index.md`),
+    ]) {
+      assert.equal(response.status, 404);
+      assert.match(response.headers.get("content-type"), /^text\/markdown/);
+      assert.match(await response.text(), /\(\/llms\.txt\)/);
+    }
+    const html = await fetchWorker(path);
+    assert.equal(html.status, 404);
+    assert.match(html.headers.get("content-type"), /^text\/html/);
+    assert.match(html.headers.get("vary"), /\baccept\b/i);
+    await html.body.cancel();
+  });
+
+  it("preserves Markdown through a documentation redirect", async () => {
+    const response = await fetchWorker("/tools/llms/plugins/index.md", {
+      redirect: "manual",
     });
-    assert.equal(response.status, 404);
+    assert.equal(response.status, 301);
+    assert.equal(
+      new URL(response.headers.get("location"), origin).pathname,
+      "/tools/ai/setup/index.md",
+    );
   });
 
   it("redirects the retired contact page to SumUp", async () => {

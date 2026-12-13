@@ -18,8 +18,15 @@ export default defineConfig({
     assets: {
       htmlHandling: "force-trailing-slash",
       notFoundHandling: "404-page",
-      // Canonical page URLs end in a slash. Other assets still go straight to asset serving.
-      runWorkerFirst: ["/", "/*/", "/robots.txt", "/mcp", "/mcp/*"],
+      // Handle page negotiation and Markdown 404s. Other assets bypass the Worker.
+      runWorkerFirst: [
+        "/",
+        "/*/",
+        "/*/index.md",
+        "/robots.txt",
+        "/mcp",
+        "/mcp/*",
+      ],
     },
     domains: ["developer.sumup.com"],
   },

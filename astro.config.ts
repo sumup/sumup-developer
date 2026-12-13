@@ -2,7 +2,6 @@ import { codeThemes } from "./src/lib/codeThemes";
 import { markdownComponents } from "./src/lib/markdownComponents";
 import { apiReference } from "./src/lib/api/reference";
 import { publishAgentDiscovery } from "./scripts/publish-agent-discovery.mjs";
-import { publishChangelogMarkdown } from "./scripts/publish-changelog-markdown.mjs";
 
 import cloudflare from "@astrojs/cloudflare";
 import externalLinks from "./src/plugins/satteri/external-links";
@@ -237,14 +236,9 @@ export default defineConfig({
       },
     }),
     {
-      name: "sumup-agent-publication",
+      name: "sumup-agent-discovery",
       hooks: {
-        "astro:build:done": async ({ dir }) => {
-          await Promise.all([
-            publishAgentDiscovery(dir),
-            publishChangelogMarkdown(dir),
-          ]);
-        },
+        "astro:build:done": ({ dir }) => publishAgentDiscovery(dir),
       },
     },
   ],

@@ -3,10 +3,12 @@ import { withPreviewIndexingHeaders } from "./utils/previewIndexing";
 
 const markdownType = "text/markdown";
 
+// Match Nimbus’s server middleware for pages served from static assets.
 function prefersMarkdown(accept: string | null): boolean {
   if (!accept) return false;
 
-  const weights = new Map<string, number>();
+  let markdown = 0;
+  let html = 0;
   for (const range of accept.toLowerCase().split(",")) {
     const [type, ...parameters] = range.split(";").map((part) => part.trim());
     const quality = parameters.find((parameter) => /^q\s*=/.test(parameter));
@@ -15,18 +17,24 @@ function prefersMarkdown(accept: string | null): boolean {
       value !== undefined &&
       !/^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(value)
     ) {
-      continue;
+      return false;
     }
     const weight = value === undefined ? 1 : Number(value);
-    weights.set(type, Math.max(weights.get(type) ?? 0, weight));
+    if (type === markdownType) markdown = Math.max(markdown, weight);
+    else if (["text/html", "text/*", "*/*"].includes(type)) {
+      html = Math.max(html, weight);
+    }
   }
+  return markdown > html;
+}
 
-  const markdown = weights.get(markdownType) ?? 0;
-  const html = weights.get("text/html");
-  return html === undefined
-    ? markdown > 0 &&
-        markdown >= (weights.get("text/*") ?? weights.get("*/*") ?? 0)
-    : markdown > html;
+function markdownNotFound(request: Request) {
+  const body =
+    "# Page not found\n\nBrowse the [documentation index](/llms.txt).\n";
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 404,
+    headers: { "Content-Type": `${markdownType}; charset=utf-8` },
+  });
 }
 
 function varyOnAccept(
@@ -52,17 +60,34 @@ export default {
   async fetch(...args: Parameters<typeof handle>): Promise<Response> {
     const [request, env] = args;
     const url = new URL(request.url);
+    const direct = url.pathname.endsWith("/index.md");
     if (
-      !url.pathname.endsWith("/") ||
+      (!direct && !url.pathname.endsWith("/")) ||
       !["GET", "HEAD"].includes(request.method)
     ) {
       return handle(...args);
     }
 
     const page = await env.ASSETS.fetch(request);
+    if (direct) {
+      if (page.status !== 404) return page;
+      void page.body?.cancel();
+      return withPreviewIndexingHeaders(
+        url.hostname,
+        markdownNotFound(request),
+      );
+    }
+    const wantsMarkdown = prefersMarkdown(request.headers.get("Accept"));
     if (page.status === 404) {
       void page.body?.cancel();
-      return handle(...args);
+      const fallback = await handle(...args);
+      if (fallback.status !== 404) return fallback;
+      if (!wantsMarkdown) return varyOnAccept(fallback);
+      void fallback.body?.cancel();
+      return withPreviewIndexingHeaders(
+        url.hostname,
+        varyOnAccept(markdownNotFound(request)),
+      );
     }
     if (
       page.status !== 304 &&
@@ -72,7 +97,7 @@ export default {
       return page;
     }
 
-    if (prefersMarkdown(request.headers.get("Accept"))) {
+    if (wantsMarkdown) {
       url.pathname += "index.md";
       const markdown = await env.ASSETS.fetch(new Request(url, request));
       if (markdown.status === 200 || markdown.status === 304) {
