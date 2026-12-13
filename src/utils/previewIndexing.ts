@@ -9,7 +9,7 @@ export function robotsTxt(hostname: string): string {
     ? "User-agent: *\nDisallow: /\n"
     : [
         "User-agent: *",
-        "Content-Signal: ai-train=no, search=yes, ai-input=no",
+        "Content-Signal: ai-train=no, search=yes, ai-input=yes",
         "Allow: /",
         "",
         "Sitemap: https://developer.sumup.com/sitemap-index.xml",
