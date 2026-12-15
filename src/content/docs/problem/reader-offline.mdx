@@ -1,0 +1,25 @@
+---
+title: Reader Offline
+id: reader-offline
+description: Understand the SumUp API Reader Offline response when a card reader is not connected and the request cannot be completed.
+---
+
+Indicates that the target reader is not online. The edge cannot reach the device over the reader connection (for example, checkout, terminate, or settings flows that require a live device).
+
+**Important:** Retry after the reader reconnects. Do not treat this as a permanent failure of the request payload.
+
+## Common Causes
+
+- The reader is powered off or has no network connectivity.
+- The device WebSocket session is not active on Solo Edge.
+- The reader was recently disconnected and has not re-registered.
+
+```json
+{
+  "type": "https://developer.sumup.com/problem/reader-offline",
+  "title": "Reader Offline",
+  "status": 503,
+  "detail": "The device is offline.",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+}
+```
