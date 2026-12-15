@@ -10,18 +10,18 @@ Use your AI assistant to build SumUp payment integrations, troubleshoot checkout
 
 ## Get started
 
-[Set up your AI assistant](/tools/ai/setup/) to install the SumUp plugin or connect the Model Context Protocol (MCP) server directly.
+[Set up your AI assistant](/tools/ai/setup/) to install the SumUp plugin or connect over Model Context Protocol (MCP).
 
-| If you want to                                                  | Use                                                                           |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Implement, test, upgrade, or debug a payment integration        | [Agent Skills](/tools/ai/agent-skills/). Skills work without a SumUp sign-in. |
-| Search guides and call SumUp APIs with your account permissions | [SumUp MCP server](/tools/ai/mcp-server/). Sign in through your MCP client.   |
-| Browse or read public docs without signing in                   | [Public documentation MCP and Markdown](#plain-text-docs).                    |
+| If you want to                                                  | Use                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Implement, test, upgrade, or debug a payment integration        | [Agent Skills](/tools/ai/agent-skills/). Skills work without a SumUp sign-in.   |
+| Search guides and call SumUp APIs with your account permissions | [SumUp MCP server](/tools/ai/mcp-server/). Sign in through your MCP client.     |
+| Browse or read public docs without signing in                   | [Public documentation setup](/tools/ai/setup/#connect-to-public-documentation). |
 
 After setup, try these prompts:
 
 - “Use the SumUp skills to help me choose between Hosted Checkout and the Payment Widget.”
-- “Search the SumUp docs for how to test a checkout in the sandbox.”
+- “Use `sumup-docs` to open the SumUp checkout testing guide and link to it.”
 - “Use SumUp MCP to show the profile for merchant MERCHANT_CODE.”
 
 ## Plain text docs
@@ -30,7 +30,7 @@ For public documentation access over MCP, connect your client to
 `https://developer.sumup.com/mcp`. No SumUp sign-in is required. The server
 provides `list_pages` to discover guides and `get_page` to read a guide as
 Markdown. Account tools use the separate [SumUp MCP server](/tools/ai/mcp-server/)
-and its OAuth sign-in.
+and its OAuth sign-in. Follow the [docs-only quickstart](/tools/ai/setup/#connect-to-public-documentation) for client examples and a verification prompt.
 
 {/* Nimbus's route map omits generated text endpoints. */}
 {/* nimbus-rule-disable-next-line nimbus/internal-link */}

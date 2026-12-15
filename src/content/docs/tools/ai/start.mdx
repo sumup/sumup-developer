@@ -17,6 +17,10 @@ For the documentation links below, append `index.md` to the page's trailing-slas
 3. Perform the applicable installation steps with the tools available to you. Preserve existing configuration. Explain any steps that require the user's UI, browser sign-in, or a new assistant session.
 4. Verify that the skills are available by using the relevant SumUp skill to explain an integration approach for the user's task.
 
+## Connect public documentation
+
+If the user needs public documentation lookup, reuse `sumup-docs` from the plugin or add `https://developer.sumup.com/mcp` over Streamable HTTP. Use the [docs-only setup instructions](/tools/ai/setup/#connect-to-public-documentation) for the client. Verify the connection by reading a known guide with `get_page`. No OAuth sign-in is required.
+
 ## Connect account tools when needed
 
 Skills can guide payment development without access to a SumUp account. When the user needs merchant account tools, connect `https://mcp.sumup.com/mcp` using the client's Streamable HTTP and OAuth support. Follow the [client-specific connection instructions](/tools/ai/setup/).
@@ -33,4 +37,4 @@ Use the relevant installed SumUp skills and current documentation for the user's
 
 Start payment development with a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) and follow [SumUp testing guidance](/online-payments/testing/).
 
-Tell the user what is installed, whether account tools are connected, and any remaining setup steps.
+Tell the user which skills and MCP connections are available and which setup steps still need their input.
