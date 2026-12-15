@@ -1,6 +1,6 @@
 ---
 title: Set up your AI assistant
-description: Install the SumUp plugin or connect directly to the MCP server in your AI assistant.
+description: Install the SumUp plugin or connect your AI assistant to public developer docs and SumUp account tools.
 sidebar:
   label: Set up your assistant
   order: 51
@@ -11,14 +11,72 @@ tableOfContents:
 import { Tabs, TabItem } from '@components/nimbus';
 import CopyPrompt from '@components/nimbus/CopyPrompt.astro';
 
-Set up your assistant to build SumUp integrations and work with your merchant account. Choose your assistant below, install the available package, and sign in with SumUp to use account tools.
+Connect your assistant to public SumUp developer docs, or install the [SumUp plugin](https://github.com/sumup/sumup-ai) for integration skills and merchant account tools.
 
-The [SumUp plugin](https://github.com/sumup/sumup-ai) bundles skills and MCP tools.
+- [Read public developer docs](#connect-to-public-documentation) without signing in.
+- [Choose your assistant](#choose-your-assistant) to install the plugin or connect account tools. Sign in with SumUp when you need account access.
 
-- **Agent Skills** provide guidance for implementing, testing, upgrading, and debugging payment integrations. Skills work without connecting a SumUp account.
-- **MCP tools** let your assistant search developer documentation and call SumUp APIs. Sign in with SumUp through your client when prompted by the server at `https://mcp.sumup.com/mcp`.
+## Connect to public documentation
 
-If you install a plugin, extension, or power that configures MCP, use its bundled connection. The direct MCP instructions are an alternative for clients without plugins or when you only need account tools.
+If you installed the SumUp plugin, use its bundled `sumup-docs` connection. For manual setup, add a server named `sumup-docs` at `https://developer.sumup.com/mcp` using Streamable HTTP. No SumUp sign-in is required.
+
+<Tabs>
+<TabItem label="Codex">
+
+```bash
+codex mcp add sumup-docs --url https://developer.sumup.com/mcp
+codex mcp list
+```
+
+</TabItem>
+<TabItem label="Claude Code">
+
+```bash
+claude mcp add --transport http --scope user sumup-docs https://developer.sumup.com/mcp
+claude mcp list
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Merge this entry into `~/.cursor/mcp.json` or your project's `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "sumup-docs": {
+      "url": "https://developer.sumup.com/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+Merge this entry into `.vscode/mcp.json`, then use **MCP: List Servers** to start the server:
+
+```json
+{
+  "servers": {
+    "sumup-docs": {
+      "type": "http",
+      "url": "https://developer.sumup.com/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+To verify the connection, ask your assistant:
+
+```text
+Use sumup-docs to open the SumUp checkout testing guide and link to it.
+```
+
+The assistant can read the guide with `get_page` and should link to [Testing](/online-payments/testing/). Use `list_pages` to browse the documentation by section.
 
 ## Ask Your Assistant to Help
 
@@ -27,6 +85,8 @@ Copy the setup prompt and paste it into your assistant, or follow the client-spe
 <CopyPrompt compact />
 
 ## Choose Your Assistant
+
+Install the plugin to add integration skills and both MCP connections. The direct account instructions below configure `sumup` at `https://mcp.sumup.com/mcp`. If your plugin already added that connection, use it for OAuth sign-in.
 
 <Tabs>
 <TabItem label="Codex">
@@ -280,7 +340,7 @@ If you installed skills, start with a guidance prompt:
 Use the SumUp skills to explain how to build a Hosted Checkout integration.
 ```
 
-After authorizing MCP, ask your assistant to check the connection:
+After authorizing the account connection, ask your assistant to check it:
 
 ```text
 Use the SumUp MCP whoami tool to check my connected identity and OAuth scopes.

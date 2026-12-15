@@ -5,7 +5,14 @@ sidebar:
   order: 53
 ---
 
-The SumUp Model Context Protocol (MCP) server lets your assistant look up integration guidance and call SumUp APIs. You can use it to inspect a merchant profile, look up transactions, or check the status of a checkout.
+Connect over Model Context Protocol (MCP) to give your assistant access to SumUp documentation or merchant account tools. Both servers use Streamable HTTP.
+
+| Server                                            | Use it to                                                                       | Authentication                |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------- |
+| `sumup-docs` at `https://developer.sumup.com/mcp` | Browse public documentation and read a page as Markdown                         | None                          |
+| `sumup` at `https://mcp.sumup.com/mcp`            | Call SumUp APIs with your account permissions and search or read developer docs | OAuth with your SumUp account |
+
+For docs-only access, follow the [public documentation quickstart](/tools/ai/setup/#connect-to-public-documentation). For account access, follow the steps below.
 
 ## Connect to SumUp
 
@@ -52,7 +59,9 @@ Some operations change account data or move money. Review the intended action be
 
 Use the `docs` tool in your existing SumUp MCP connection to search guides and read pages. If your client supports MCP resources, it can also read the documentation index at `https://developer.sumup.com/llms.txt`.
 
-For documentation without a SumUp sign-in, connect to the [public documentation MCP server](/tools/ai/#plain-text-docs) at `https://developer.sumup.com/mcp`. The [OpenAPI specification](/openapi.json) is also available as a direct download.
+For public docs, connect to `https://developer.sumup.com/mcp` over Streamable HTTP. This server needs no SumUp sign-in. Use `list_pages` to browse published pages and `get_page` to read a selected page as Markdown. The SumUp plugin configures it as `sumup-docs`. Follow the [public documentation setup instructions](/tools/ai/setup/#connect-to-public-documentation) to add it manually.
+
+The [OpenAPI specification](/openapi.json) is also available as a direct download.
 
 Clients that support the MCP Skills extension can also discover and read the bundled [SumUp Agent Skills](/tools/ai/agent-skills/) through the signed-in connection.
 
@@ -60,5 +69,5 @@ Clients that support the MCP Skills extension can also discover and read the bun
 
 - **Sign-in fails.** Start your client's OAuth flow again and sign in with SumUp. If you configured an API key in the MCP client, remove it before reconnecting.
 - **An API operation returns `403 Forbidden`.** Check that your signed-in account can access the merchant and perform the operation. If your client prompts for additional scopes, review the request and authorize it.
-- **Tools are missing or duplicated.** Refresh the connection or start a new session. If the plugin already added SumUp MCP, use that entry and remove the duplicate.
-- **The server does not connect.** Check the full endpoint URL, outbound HTTPS access, and your client's support for Streamable HTTP and OAuth.
+- **Tools are missing or duplicated.** Check which server is enabled in your client. For duplicate entries with the same URL, keep the plugin entry if you installed the plugin, then refresh the connection or start a new session.
+- **The server does not connect.** Check the full endpoint URL, outbound HTTPS access, and Streamable HTTP support. For account tools, also check that your client supports OAuth.
