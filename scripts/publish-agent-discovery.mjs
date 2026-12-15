@@ -6,7 +6,7 @@ const contract = {
   type: "application/vnd.oai.openapi+json",
 };
 
-// Extend Nimbus's generated discovery with the portal-owned API and MCP routes.
+// Extend Nimbus's generated discovery with SumUp's API contract and MCP servers.
 const entries = [
   {
     identifier: "urn:air:developer.sumup.com:mcp:sumup",
@@ -14,6 +14,14 @@ const entries = [
     description: "Connect to SumUp tools using OAuth sign-in.",
     type: "application/mcp-server-card+json",
     url: "https://developer.sumup.com/.well-known/mcp/server-card.json",
+  },
+  {
+    identifier: "urn:air:developer.sumup.com:mcp:sumup-docs",
+    displayName: "SumUp Docs MCP",
+    description:
+      "Search guides, read pages, and look up API operations without signing in.",
+    type: "application/mcp-server-card+json",
+    url: "https://developer.sumup.com/.well-known/mcp/docs-server-card.json",
   },
   {
     identifier: "urn:air:developer.sumup.com:api:sumup",
