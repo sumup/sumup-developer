@@ -450,8 +450,9 @@ export async function checkAgentDocs(site) {
       .sort(),
     "Published discovery must include every imported skill",
   );
+  const accountCardPath = ".well-known/mcp/server-card.json";
   const card = JSON.parse(
-    await readFile(join(output, ".well-known/mcp/server-card.json"), "utf8"),
+    await readFile(join(output, accountCardPath), "utf8"),
   );
   // Server Cards are experimental; the hosted schema URI is not published yet.
   // These constraints follow modelcontextprotocol/ext-server-card/schema.ts.
@@ -494,20 +495,16 @@ export async function checkAgentDocs(site) {
     "Agent discovery catalogs differ",
   );
   assert.equal(catalog.specVersion, "1.0");
-  assert(
-    catalog.entries.some(
-      (entry) => entry.type === "application/mcp-server-card+json",
-    ),
-    "AI catalog must advertise the MCP server card",
-  );
-  assert(
-    catalog.entries.some(
-      (entry) =>
-        entry.type === "application/mcp-server-card+json" &&
-        entry.url === `https://developer.sumup.com/${docsCardPath}`,
-    ),
-    "AI catalog must advertise the public docs MCP server card",
-  );
+  for (const cardPath of [accountCardPath, docsCardPath]) {
+    assert(
+      catalog.entries.some(
+        (entry) =>
+          entry.type === "application/mcp-server-card+json" &&
+          entry.url === `https://developer.sumup.com/${cardPath}`,
+      ),
+      `AI catalog must advertise ${cardPath}`,
+    );
+  }
   const identifiers = new Set();
   for (const entry of catalog.entries) {
     assert(

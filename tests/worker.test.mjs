@@ -124,8 +124,10 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
       clientInfo: { name: "docs-smoke-test", version: "1.0.0" },
     });
     const tools = await rpc(2, "tools/list", {});
-    for (const name of ["get_page", "list_pages"])
-      assert(tools.tools.some((tool) => tool.name === name));
+    assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), [
+      "get_page",
+      "list_pages",
+    ]);
     const listing = await rpc(3, "tools/call", {
       name: "list_pages",
       arguments: { section: "api" },
