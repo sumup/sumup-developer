@@ -192,6 +192,23 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     );
   });
 
+  it("redirects the portal server cards to their canonical URLs", async () => {
+    for (const [path, url] of [
+      [
+        "/.well-known/mcp/server-card.json",
+        "https://mcp.sumup.com/mcp/server-card",
+      ],
+      [
+        "/.well-known/mcp/docs-server-card.json",
+        "https://mcp.sumup.com/docs/mcp/server-card",
+      ],
+    ]) {
+      const response = await fetchWorker(path, { redirect: "manual" });
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get("location"), url);
+    }
+  });
+
   it("redirects the retired contact page to SumUp", async () => {
     for (const path of ["/contact", "/contact/"]) {
       const response = await fetchWorker(path, { redirect: "manual" });
@@ -201,20 +218,6 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
         "https://www.sumup.com/contact/",
       );
     }
-  });
-
-  it("advertises the hosted Docs MCP server", async () => {
-    const card = await fetchWorker("/.well-known/mcp/docs-server-card.json");
-    assert.equal(card.status, 200);
-    assert.match(
-      card.headers.get("content-type"),
-      /^application\/mcp-server-card\+json/,
-    );
-    assert.equal(card.headers.get("access-control-allow-origin"), "*");
-    assert.equal(
-      (await card.json()).remotes[0].url,
-      "https://mcp.sumup.com/docs/mcp",
-    );
   });
 
   it("does not serve Nimbus MCP routes", async () => {

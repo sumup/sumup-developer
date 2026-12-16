@@ -13,7 +13,7 @@ const entries = [
     displayName: "SumUp MCP server",
     description: "Connect to SumUp tools using OAuth sign-in.",
     type: "application/mcp-server-card+json",
-    url: "https://developer.sumup.com/.well-known/mcp/server-card.json",
+    url: "https://mcp.sumup.com/mcp/server-card",
   },
   {
     identifier: "urn:air:developer.sumup.com:mcp:sumup-docs",
@@ -21,7 +21,7 @@ const entries = [
     description:
       "Search guides, read pages, and look up API operations without signing in.",
     type: "application/mcp-server-card+json",
-    url: "https://developer.sumup.com/.well-known/mcp/docs-server-card.json",
+    url: "https://mcp.sumup.com/docs/mcp/server-card",
   },
   {
     identifier: "urn:air:developer.sumup.com:api:sumup",
