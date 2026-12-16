@@ -4,7 +4,7 @@ id: reader-busy
 description: Understand the SumUp API Reader Busy response when a card reader already has a pending checkout.
 ---
 
-Indicates that the reader cannot start a new operation because there is already a pending checkout on the device.
+Returns HTTP **409 Conflict**. The reader cannot start a new operation because there is already a pending checkout on the device.
 
 **Important:** Wait for the in-flight checkout to complete or be cancelled on the reader before retrying.
 
@@ -18,7 +18,7 @@ Indicates that the reader cannot start a new operation because there is already 
 {
   "type": "https://developer.sumup.com/problem/reader-busy",
   "title": "Reader Busy",
-  "status": 503,
+  "status": 409,
   "detail": "There is a pending checkout for the device.",
   "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
 }
