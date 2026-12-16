@@ -17,7 +17,7 @@ const entries = [
   },
   {
     identifier: "urn:air:developer.sumup.com:mcp:sumup-docs",
-    displayName: "SumUp Docs MCP",
+    displayName: "SumUp Developer Docs",
     description:
       "Search guides, read pages, and look up API operations without signing in.",
     type: "application/mcp-server-card+json",

@@ -203,47 +203,23 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     }
   });
 
-  it("serves documentation MCP metadata and operation Markdown", async () => {
-    const card = await fetchWorker("/mcp/server-card");
+  it("advertises the hosted Docs MCP server", async () => {
+    const card = await fetchWorker("/.well-known/mcp/docs-server-card.json");
     assert.equal(card.status, 200);
-    assert.match(card.headers.get("content-type"), /json/);
-    const rpc = async (id, method, params) => {
-      const response = await fetchWorker("/mcp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json, text/event-stream",
-        },
-        body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
-      });
-      assert.equal(response.status, 200);
-      const message = await response.json();
-      assert.equal(message.error, undefined);
-      return message.result;
-    };
-    await rpc(1, "initialize", {
-      protocolVersion: "2025-06-18",
-      capabilities: {},
-      clientInfo: { name: "docs-smoke-test", version: "1.0.0" },
-    });
-    const tools = await rpc(2, "tools/list", {});
-    assert.deepEqual(tools.tools.map((tool) => tool.name).sort(), [
-      "get_page",
-      "list_pages",
-    ]);
-    const listing = await rpc(3, "tools/call", {
-      name: "list_pages",
-      arguments: { section: "api" },
-    });
-    assert(!listing.isError);
-    assert(JSON.parse(listing.content[0].text).pages.length > 0);
-    const result = await rpc(4, "tools/call", {
-      name: "get_page",
-      arguments: { url: "/api/checkouts/process/" },
-    });
-    assert(!result.isError);
-    const page = JSON.parse(result.content[0].text);
-    assert.match(page.content, /Process a checkout/);
-    assert.match(page.content, /```php\n/);
+    assert.match(
+      card.headers.get("content-type"),
+      /^application\/mcp-server-card\+json/,
+    );
+    assert.equal(card.headers.get("access-control-allow-origin"), "*");
+    assert.equal(
+      (await card.json()).remotes[0].url,
+      "https://mcp.sumup.com/docs/mcp",
+    );
+  });
+
+  it("does not serve Nimbus MCP routes", async () => {
+    assert.equal((await fetchWorker("/mcp/server-card")).status, 404);
+    const response = await fetchWorker("/mcp", { method: "POST" });
+    assert([404, 405].includes(response.status));
   });
 });

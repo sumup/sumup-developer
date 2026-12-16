@@ -30,7 +30,6 @@ const head = defineNimbusConfig({
   editPattern: "https://github.com/sumup/sumup-developer/edit/main/{path}",
   socialImage: "/og/index.png",
   socialImageAlt: "SumUp Developer documentation preview",
-  agents: { mcp: true },
   api: [
     {
       collection: "api",
