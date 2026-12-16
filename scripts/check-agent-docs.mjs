@@ -104,6 +104,10 @@ export async function checkAgentDocs(site) {
       markdown.trim().startsWith("# "),
       `${file}: invalid documentation index`,
     );
+    assert(
+      markdown.includes("Accept: text/markdown"),
+      `${file}: missing Markdown instructions`,
+    );
     const base = new URL(`/${site.outputPath(file)}`, siteOrigin);
     for (const href of markdownLinks(markdownToMdast(markdown)))
       reachable(href, base);

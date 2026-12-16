@@ -3,6 +3,7 @@ import { defineConfig } from "cf/config";
 export default defineConfig({
   worker: {
     name: "developer-sumup-com",
+    entrypoint: "./src/worker.ts",
     compatibilityDate: "2026-08-04",
     compatibilityFlags: ["nodejs_compat"],
     workersDev: true,
@@ -17,7 +18,15 @@ export default defineConfig({
     assets: {
       htmlHandling: "force-trailing-slash",
       notFoundHandling: "404-page",
-      runWorkerFirst: ["/robots.txt", "/mcp", "/mcp/*"],
+      // Handle page negotiation and Markdown 404s. Other assets bypass the Worker.
+      runWorkerFirst: [
+        "/",
+        "/*/",
+        "/*/index.md",
+        "/robots.txt",
+        "/mcp",
+        "/mcp/*",
+      ],
     },
     domains: ["developer.sumup.com"],
   },

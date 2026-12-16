@@ -3,25 +3,22 @@ import Button from "@components/Button";
 import ChangelogPagination from "@components/ChangelogPagination";
 import { headingComponents } from "@components/nimbus/HeadingPermalink";
 import RssIcon from "@components/RssIcon";
-import type { Page } from "astro";
-import { type CollectionEntry, render } from "astro:content";
+import { archiveTitle, type ChangelogArchive } from "@lib/changelog";
+import { render } from "astro:content";
 import slugify from "@sindresorhus/slugify";
 import { Status, Body, Anchor, Headline } from "@sumup-oss/circuit-ui";
 import StandaloneLayout from "../layouts/StandaloneLayout.astro";
 
-interface Props {
-  page: Page<CollectionEntry<"_changelog">>;
-  tags: string[];
-  tag?: string;
-}
+type Props = ChangelogArchive;
 const { page, tags: allTags, tag: currentTag } = Astro.props;
 
 const getEntryHref = (slug: string) => `/changelog/${slug}/`;
 const getTagHref = (tag: string) => `/changelog/tags/${slugify(tag)}/`;
 
-const tagName = allTags.find((tag) => slugify(tag) === currentTag);
-const heading = tagName ? `${tagName} Changelog` : "Changelog";
-const archiveHref = tagName ? getTagHref(tagName) : "/changelog/";
+const heading = archiveTitle(Astro.props);
+const archiveHref = currentTag
+  ? `/changelog/tags/${currentTag}/`
+  : "/changelog/";
 const pageHrefs = Array.from({ length: page.lastPage }, (_, index) =>
   index === 0 ? archiveHref : `${archiveHref}${index + 1}/`,
 );
