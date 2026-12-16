@@ -28,8 +28,6 @@ export async function renderedSite(directory = builtAssetsDirectory) {
   const files = await listFiles(outputRoot);
   const outputPath = (file) => relative(outputRoot, file).split(sep).join("/");
   const generated = new Set(files.map(outputPath));
-  // Nimbus's documentation MCP card is served by the Worker, not an asset.
-  const dynamicRoutes = new Set(["/mcp", "/mcp/server-card"]);
   const redirectLines = (await readFile(join(outputRoot, "_redirects"), "utf8"))
     .split(/\r?\n/)
     .filter((line) => line.trim() && !line.trim().startsWith("#"));
@@ -67,7 +65,6 @@ export async function renderedSite(directory = builtAssetsDirectory) {
         ? [path, `${path.replace(/\/$/, "")}/index.html`, `${path}.html`]
         : ["index.html"];
       const file = candidates.find((candidate) => generated.has(candidate));
-      if (!file && dynamicRoutes.has(url.pathname)) return { url };
       return file ? { file: join(outputRoot, file), url } : undefined;
     }
     return { url }; // An explicitly configured external redirect is a valid local link.

@@ -483,7 +483,7 @@ export async function checkAgentDocs(site) {
     await readFile(join(output, docsCardPath), "utf8"),
   );
   assert.equal(docsCard.$schema, card.$schema);
-  assert.equal(docsCard.name, "com.sumup/docs");
+  assert.equal(docsCard.name, "io.github.sumup/docs-mcp");
   assert(
     docsCard.description.length >= 1 && docsCard.description.length <= 100,
   );
@@ -499,16 +499,15 @@ export async function checkAgentDocs(site) {
     "Agent discovery catalogs differ",
   );
   assert.equal(catalog.specVersion, "1.0");
-  for (const cardPath of [accountCardPath, docsCardPath]) {
-    assert(
-      catalog.entries.some(
-        (entry) =>
-          entry.type === "application/mcp-server-card+json" &&
-          entry.url === `https://developer.sumup.com/${cardPath}`,
-      ),
-      `AI catalog must advertise ${cardPath}`,
-    );
-  }
+  assert.deepEqual(
+    catalog.entries
+      .filter((entry) => entry.type === "application/mcp-server-card+json")
+      .map((entry) => entry.url)
+      .sort(),
+    [accountCardPath, docsCardPath]
+      .map((path) => `https://developer.sumup.com/${path}`)
+      .sort(),
+  );
   const identifiers = new Set();
   for (const entry of catalog.entries) {
     assert(

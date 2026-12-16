@@ -19,14 +19,7 @@ export default defineConfig({
       htmlHandling: "force-trailing-slash",
       notFoundHandling: "404-page",
       // Handle page negotiation and Markdown 404s. Other assets bypass the Worker.
-      runWorkerFirst: [
-        "/",
-        "/*/",
-        "/*/index.md",
-        "/robots.txt",
-        "/mcp",
-        "/mcp/*",
-      ],
+      runWorkerFirst: ["/", "/*/", "/*/index.md", "/robots.txt"],
     },
     domains: ["developer.sumup.com"],
   },
