@@ -2,7 +2,7 @@
 
 ## Project Structure & Organization
 
-The portal uses Astro with Nimbus. Application source sits in `src/`, with `pages/` for route entry points, `content/` for MDX docs, `layouts/` and `components/` for repository-owned UI (React, Astro, and Circuit UI), and `utils/`/`lib/` for shared logic. Assets live in `src/assets` and `public/`. Cloudflare build output goes to `.cloudflare/output/v1/`. Configuration resides in `astro.config.ts`, `nimbus.json`, and `cloudflare.config.ts`; adjust them when adding new content types or deployment targets. API documentation is based on `openapi.yaml`, this file is synchronized from outside this repository, do not edit it.
+The portal uses Astro with Nimbus. Application source sits in `src/`, with `pages/` for route entry points, `content/` for MDX docs, `layouts/` and `components/` for repository-owned UI (React, Astro, and Circuit UI), and `utils/`/`lib/` for shared logic. Assets live in `src/assets` and `public/`. Cloudflare build output goes to `.cloudflare/output/v1/`. Configuration resides in `astro.config.ts`, `nimbus.json`, and `cloudflare.config.ts`; adjust them when adding new content types or deployment targets. The API reference reads `openapi.json`. The OpenAPI files in the repository root are synchronized from upstream. Do not edit them directly.
 
 Use Node.js 24.x and the npm version pinned in `package.json`. Install locked dependencies with `npm ci`. The primary branch is `main`.
 
@@ -14,21 +14,23 @@ Use Node.js 24.x and the npm version pinned in `package.json`. Install locked de
 
 ## Build, Test, and Development Commands
 
-- `npm run dev` — watch mode with Hot Module Reloading; use when authoring docs or components.
-- `npm run build` — production Astro build targeting Cloudflare, followed by the shared built-site checks; ensure it succeeds before merging.
-- `npm run check` — runs `astro check` for Astro, TypeScript, and content schema validation.
-- `npm run lint` — runs ESLint for application source; required before pushing structural changes.
-- `npm run format` — formats source, styles, data, and Markdown/MDX with Prettier.
-- `npm run lint:nimbus` — checks MDX structure, frontmatter, images, and links; run after building.
-- `npm run linkcheck` — builds, runs Nimbus's internal-link checks, and validates rendered API links.
-- `npm run test:worker` — runs local workerd smoke tests against an existing build.
-- `npm run lint:spelling` — checks content with the typos CLI; CI installs the pinned checker.
-- `npm run test:browser` — checks the MDX component preview in Chromium against an existing build. Install Chromium with `npm exec -- playwright install chromium`.
-- `npm run validate` — runs source checks, tests, the production build, Worker smoke tests, and browser tests.
+- `npm run dev` — start the local development server with `cf dev`.
+- `npm run format:check` — check formatting with Prettier. Use `npm exec -- prettier --write <files>` to format only the files you changed.
+- `npm run check:nimbus` — validate Nimbus configuration, adapters, and migrations before accepting dependency upgrades.
+- `npm run check` — run Astro diagnostics for Astro files, TypeScript, and content schemas.
+- `npm run lint` — run ESLint.
+- `npm run test` — run the Vitest unit tests.
+- `npm run validate:source` — check formatting, Nimbus configuration, and Astro diagnostics, then run ESLint and unit tests.
+- `npm run build` — build with `cf build`. The `postbuild` hook runs `npm run check:site` to verify redirects, rendered links, and published agent documentation.
+- `npm run lint:nimbus` — run Nimbus lint against an existing build.
+- `npm run linkcheck` — run `npm run build` followed by `npm run lint:nimbus`.
+- `npm run test:worker` — smoke-test the existing Cloudflare build locally through Astro preview.
+- `npm run validate` — run `npm run validate:source`, `npm run linkcheck`, and `npm run test:worker` in order.
+- `npm run lint:spelling` — check `src/content` with the `typos` CLI. CI runs the pinned spelling action separately.
 
 ## Coding Style & Naming Conventions
 
-Prettier (project defaults) handles whitespace, so commit formatted files rather than manual styling. Stick to TypeScript where possible; Astro islands may embed React components. Name components and directories in PascalCase (`src/components/LogoSlider`), utility modules in camelCase (`src/utils/formats.ts`), and content files in kebab-case (`src/content/docs/payments-overview.mdx`). Favor SumUp design tokens and Circuit UI primitives; extend `src/styles/portal.css` and `src/styles/prose.css` sparingly. The API reference uses repository-owned Circuit components under `src/components/ApiDocs/`, consuming Nimbus’s prepared API model. Keep API parsing and example generation in Nimbus; use shared portal styles and headless client helpers for rendering.
+Prettier (project defaults) handles whitespace, so commit formatted files rather than manual styling. Stick to TypeScript where possible; Astro islands may embed React components. Name components and directories in PascalCase (`src/components/ApiDocs`), utility modules in camelCase (`src/utils/docsSidebar.ts`), and content files in kebab-case (`src/content/docs/online-payments/payment-methods.mdx`). Favor SumUp design tokens and Circuit UI primitives; extend `src/styles/global.css` and `src/styles/prose.css` sparingly. The API reference uses repository-owned Circuit components under `src/components/ApiDocs/`, consuming Nimbus’s prepared API model. Keep API parsing and example generation in Nimbus; use shared portal styles and headless client helpers for rendering.
 
 ## Nimbus Ownership
 
@@ -53,7 +55,7 @@ The root `skills/` directory contains imported SumUp integration skills publishe
 
 ## Docs Frontmatter Requirements
 
-Use `.mdx` for all authored website content, including changelog and help entries. Keep repository documentation and imported skills in Markdown.
+Use `.mdx` for guides and changelog entries. Changelog entries in `src/content/changelog/` require `title`, `tags` (an array of strings), and `publishedDate` (a date). Keep repository documentation and imported skills in Markdown.
 
 For files in `src/content/docs/`, include frontmatter at the top of every page.
 
@@ -86,7 +88,9 @@ These URL rules apply to website content. Repository and agent reference documen
 
 ## Testing Guidelines
 
-CI runs `npm run validate`. When editing MDX content, preview via `npm run dev` to verify navigation, sidebar ordering, and snippet rendering. The repository has a focused Vitest suite for runtime helpers and built-Worker smoke tests using Astro preview; document any additional manual verification steps in the pull request when UI behavior changes.
+When editing MDX, preview via `npm run dev` to verify navigation, sidebar ordering, and snippet rendering. For UI changes, check the affected interactions on desktop and mobile in both themes. Document manual checks in the pull request.
+
+The Worker tests exercise the portal's compatibility endpoint at `/mcp`, including `list_pages` and `get_page`. For changes to those tools, check the returned Markdown. The public SumUp Docs MCP server at `https://mcp.sumup.com/docs/mcp` runs separately.
 
 ## Content Validation
 
@@ -102,12 +106,12 @@ Run the checks that match the change:
 
 | Change                                                          | Checks                                                                                                         |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Website content, links, routing, or navigation                  | `npm run format:check`, `npm run check`, and `npm run linkcheck`                                               |
-| Source code (`.ts`, `.tsx`, `.astro`, config, or runtime logic) | `npm run check`, `npm run lint`, and `npm run test`; add `npm run linkcheck` when rendered output changes      |
+| Website content, links, routing, or navigation                  | `npm run format:check`, `npm run check`, and `npm run linkcheck`. For content, add `npm run lint:spelling`     |
+| Source code (`.ts`, `.tsx`, `.astro`, config, or runtime logic) | `npm run check`, `npm run lint`, and `npm run test`. Add `npm run linkcheck` when rendered output changes      |
 | Repository or agent instructions and references only            | Check formatting and local file links; validate changed skills with the skill-creator validator when available |
 | Nimbus/framework upgrades or changes to the publishing contract | `npm run validate`; separately check affected browser interactions and documentation MCP calls                 |
 
-`npm run linkcheck` runs the production build, its built-site checks, and Nimbus lint. Do not run a separate build first for the same changes. `npm run test:worker` needs an existing build. This repository's CI runs the full build as part of `npm run validate`; use the same checks in CI rather than Cloudflare Docs' reduced CI instructions.
+CI runs the three stages of `npm run validate` as separate steps in [the CI workflow](.github/workflows/ci.yaml). Skip a separate build when running `npm run linkcheck` or `npm run validate`. For Worker changes, run `npm run test:worker` after building.
 
 ## Common Failure Checklist
 
