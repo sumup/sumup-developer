@@ -18,13 +18,13 @@ Connect your assistant to public SumUp developer docs, or install the [SumUp plu
 
 ## Connect to public documentation
 
-If you installed the SumUp plugin, use its bundled `sumup-docs` connection. For manual setup, add a server named `sumup-docs` at `https://developer.sumup.com/mcp` using Streamable HTTP. No SumUp sign-in is required.
+If you installed the SumUp plugin, use its bundled `sumup-docs` connection. For manual setup, add a server named `sumup-docs` at `https://mcp.sumup.com/docs/mcp` using Streamable HTTP. No SumUp sign-in is required.
 
 <Tabs>
 <TabItem label="Codex">
 
 ```bash
-codex mcp add sumup-docs --url https://developer.sumup.com/mcp
+codex mcp add sumup-docs --url https://mcp.sumup.com/docs/mcp
 codex mcp list
 ```
 
@@ -32,7 +32,7 @@ codex mcp list
 <TabItem label="Claude Code">
 
 ```bash
-claude mcp add --transport http --scope user sumup-docs https://developer.sumup.com/mcp
+claude mcp add --transport http --scope user sumup-docs https://mcp.sumup.com/docs/mcp
 claude mcp list
 ```
 
@@ -45,7 +45,7 @@ Merge this entry into `~/.cursor/mcp.json` or your project's `.cursor/mcp.json`:
 {
   "mcpServers": {
     "sumup-docs": {
-      "url": "https://developer.sumup.com/mcp"
+      "url": "https://mcp.sumup.com/docs/mcp"
     }
   }
 }
@@ -61,7 +61,7 @@ Merge this entry into `.vscode/mcp.json`, then use **MCP: List Servers** to star
   "servers": {
     "sumup-docs": {
       "type": "http",
-      "url": "https://developer.sumup.com/mcp"
+      "url": "https://mcp.sumup.com/docs/mcp"
     }
   }
 }

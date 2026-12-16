@@ -184,12 +184,14 @@ loops, and static rules after dynamic rules. It runs in `npm run linkcheck`.
 Remove redirects for retired endpoints without a documented replacement instead
 of pointing them at an unrelated API operation.
 
-The documentation MCP server at `https://developer.sumup.com/mcp` exposes
-`list_pages` and `get_page` without authentication. Nimbus serves it and its
-`/mcp/server-card` route through the Worker while guide pages remain prerendered.
-The SumUp account-tools server at `https://mcp.sumup.com/mcp` remains separate
-and uses OAuth. Validate documentation MCP changes against the built Worker:
-check `tools/list`, then call both tools and verify the returned Markdown.
+The public SumUp Docs MCP server at `https://mcp.sumup.com/docs/mcp` supports guide
+search, page browsing, and OpenAPI operation lookup without sign-in. Account
+tools use `https://mcp.sumup.com/mcp` and OAuth.
+
+The portal's compatibility endpoint at `https://developer.sumup.com/mcp` serves
+`list_pages` and `get_page`. Nimbus serves it and `/mcp/server-card` through the
+Worker while guide pages remain prerendered. Validate portal MCP changes against
+the built Worker by calling both tools and checking the returned Markdown.
 
 The Cloud API checkout walkthrough uses Nimbus's headless React `Diagram` and
 `usePhase` helpers with SumUp styles. Its shared step data also produces the

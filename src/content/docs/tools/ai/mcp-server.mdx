@@ -7,10 +7,10 @@ sidebar:
 
 Connect over Model Context Protocol (MCP) to give your assistant access to SumUp documentation or merchant account tools. Both servers use Streamable HTTP.
 
-| Server                                            | Use it to                                                                       | Authentication                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------- |
-| `sumup-docs` at `https://developer.sumup.com/mcp` | Browse public documentation and read a page as Markdown                         | None                          |
-| `sumup` at `https://mcp.sumup.com/mcp`            | Call SumUp APIs with your account permissions and search or read developer docs | OAuth with your SumUp account |
+| Server                                           | Use it to                                                                       | Authentication                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------- | ----------------------------- |
+| `sumup-docs` at `https://mcp.sumup.com/docs/mcp` | Search public guides, read pages, and look up OpenAPI operations                | None                          |
+| `sumup` at `https://mcp.sumup.com/mcp`           | Call SumUp APIs with your account permissions and search or read developer docs | OAuth with your SumUp account |
 
 For docs-only access, follow the [public documentation quickstart](/tools/ai/setup/#connect-to-public-documentation). For account access, follow the steps below.
 
@@ -59,7 +59,19 @@ Some operations change account data or move money. Review the intended action be
 
 Use the `docs` tool in your existing SumUp MCP connection to search guides and read pages. If your client supports MCP resources, it can also read the documentation index at `https://developer.sumup.com/llms.txt`.
 
-For public docs, connect to `https://developer.sumup.com/mcp` over Streamable HTTP. This server needs no SumUp sign-in. Use `list_pages` to browse published pages and `get_page` to read a selected page as Markdown. The SumUp plugin configures it as `sumup-docs`. Follow the [public documentation setup instructions](/tools/ai/setup/#connect-to-public-documentation) to add it manually.
+### Public documentation tools
+
+Connect to `https://mcp.sumup.com/docs/mcp` over Streamable HTTP. No SumUp sign-in is required. The SumUp plugin configures this connection as `sumup-docs`. For manual configuration, follow the [public documentation setup instructions](/tools/ai/setup/#connect-to-public-documentation).
+
+| Tool                    | What it does                                            |
+| ----------------------- | ------------------------------------------------------- |
+| `search_pages`          | Finds relevant developer documentation for a query.     |
+| `list_pages`            | Lists published documentation pages and their paths.    |
+| `get_page`              | Reads a documentation page as Markdown.                 |
+| `search_api_operations` | Finds operations by keyword, operation ID, or API path. |
+| `get_api_operation`     | Reads an API operation by its OpenAPI operation ID.     |
+
+If your client already uses `https://developer.sumup.com/mcp`, that URL still supports `list_pages` and `get_page`. Update the URL to use search and API operation lookup.
 
 The [OpenAPI specification](/openapi.json) is also available as a direct download.
 
