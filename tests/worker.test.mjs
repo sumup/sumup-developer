@@ -41,6 +41,25 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     assert.match(markdown, /https:\/\/developer\.sumup\.com\/llms\.txt/);
   });
 
+  it("renders the shared sandbox instructions in both guides and their Markdown", async () => {
+    for (const path of ["/online-payments/", "/online-payments/guides/"]) {
+      for (const variant of [path, `${path}index.md`]) {
+        const response = await fetchWorker(variant);
+        assert.equal(response.status, 200);
+        const body = await response.text();
+        assert.match(
+          body,
+          /create a sandbox merchant account if you do not have one yet/,
+        );
+        assert.match(body, /\/img\/guides\/test-account-warning\.png/);
+        assert.match(
+          body,
+          /switch back to a regular account for business purposes/,
+        );
+      }
+    }
+  });
+
   it("serves API pages and Markdown containing every SDK sample", async () => {
     const page = await fetchWorker("/api/checkouts/process/");
     assert.equal(page.status, 200);
