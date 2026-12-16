@@ -15,7 +15,7 @@ In this guide, you will learn how to directly integrate Google Pay with SumUp. P
 ## Prerequisites
 
 - You have a SumUp merchant account and have already filled in your [account details](https://me.sumup.com/account).
-- If you want to test payments without involving real funds, [create a sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account).
+- For simulated checkout attempts, use a [sandbox merchant account](/online-payments/testing/#setting-up-a-sandbox-merchant-account).
 - Review [Google Pay API terms of service](https://payments.developers.google.com/terms/sellertos).
 - Complete the domain onboarding setup steps described in your Dashboard under **Settings** > **For developers** > **Payment wallets**. You can read Google's tutorial [Google Pay for Payments](https://developers.google.com/pay/api/web/guides/tutorial), which covers the requirements you're expected to follow in order to successfully offer this payment method.
 
@@ -62,7 +62,7 @@ const baseRequest = {
 ```
 
 2. Load the [Google Pay API JavaScript library](https://developers.google.com/pay/api/web/guides/tutorial#js-load) on the web page you will offer this payment method
-3. Initialize a `PaymentsClient` object for the environment you are implementing. Two values are possible here: `TEST` for testing the integration and `PRODUCTION` for live payments.
+3. Initialize a `PaymentsClient` object with `TEST` to try the Google Pay sheet or `PRODUCTION` to request a production token from an approved domain. This setting controls Google’s token environment. The SumUp merchant account controls whether SumUp simulates the charge.
 
 ```js
 const paymentsClient = new google.payments.api.PaymentsClient({
@@ -147,16 +147,12 @@ Handling the responses from the API calls should be according to our public [API
 
 Google demands screenshots for the onboarding process, but you don't have the integration ready yet? Simply add `#sumup-widget:google-pay-demo-mode` to your URL to render the Google Pay button for onboarding purposes.
 
-### Testing Google Pay Integration Locally
+### Testing Google Pay integration locally
 
-This is not possible at the moment. You need to use a staging environment and validate the test domain in Google API console.
+Set the `PaymentsClient` environment to `TEST` to try [Google's test cards](https://developers.google.com/pay/api/web/guides/resources/test-card-suite). Check that the payment sheet opens and your integration handles card selection and cancellation.
+
+To request `PRODUCTION` tokens, use a staging domain verified in the Google Pay & Wallet Console. After you submit a payment to SumUp, check the [final checkout status](/api/checkouts/get/) to confirm whether the payment succeeded.
 
 ### Error Decrypting Google Pay Token
 
-An Internal Server Error that points to Google Pay token decryption can be caused by an environment mismatch. Make sure the `PaymentsClient` `environment` matches the Google Pay configuration used to create the payment data: use `TEST` for test flows and `PRODUCTION` for live payments.
-
-```js
-const paymentsClient = new google.payments.api.PaymentsClient({
-  environment: 'PRODUCTION',
-});
-```
+An error decrypting the Google Pay token can indicate an environment mismatch. Check that the `PaymentsClient` environment matches the Google Pay configuration and that your gateway supports tokens from that environment.
