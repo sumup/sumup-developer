@@ -185,7 +185,7 @@ Remove redirects for retired endpoints without a documented replacement instead
 of pointing them at an unrelated API operation.
 
 The public SumUp Docs MCP server at `https://mcp.sumup.com/docs/mcp` supports guide
-search, page browsing, and OpenAPI operation lookup without sign-in. Account
+search, page retrieval, and OpenAPI operation lookup without sign-in. Account
 tools use `https://mcp.sumup.com/mcp` and OAuth.
 
 The Cloud API checkout walkthrough uses Nimbus's headless React `Diagram` and
