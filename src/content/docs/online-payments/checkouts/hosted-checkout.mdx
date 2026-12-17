@@ -37,6 +37,12 @@ This is the lowest-effort way to launch an online checkout while keeping payment
   A Hosted Checkout session is available for 30 minutes. After that, unpaid sessions show an expired or not found page.
 </Callout>
 
+## Test wallet payments
+
+Create a Hosted Checkout with a sandbox merchant account and open its `hosted_checkout_url` on a device that supports the wallet you want to test. SumUp handles domain setup for its hosted page. The payment methods shown depend on checkout eligibility and wallet availability in the browser.
+
+Use the [Apple Pay test amounts](/online-payments/testing/#apple-pay) to create one checkout that succeeds and another that declines. Verify each outcome by [retrieving the checkout](/api/checkouts/get/).
+
 ## Create a Hosted Checkout
 
 Send a request to the [Create a checkout endpoint](/api/checkouts/create) with `hosted_checkout.enabled` set to `true`. If you want the success page to link back to your website, include `redirect_url` at the same time.

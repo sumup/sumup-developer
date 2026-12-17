@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Learn how to test online payments using a sandbox merchant account and test cards with different 3D Secure flows.
+description: Test online card payments, 3D Secure flows, and Apple Pay using a sandbox merchant account.
 sidebar:
   order: 4
 ---
@@ -203,6 +203,24 @@ What to verify:
 | Bancontact Link   | `6703 9957 3038 2544` | Authentication fails due to a technical error.    |
 | Bancontact Link   | `6703 6495 1976 7306` | Cardholder is not enrolled for 3D Secure.         |
 | Bancontact Link   | `6703 6495 1976 7555` | Card or issuer does not participate in 3D Secure. |
+
+## Test wallet payments
+
+### Apple Pay
+
+Use a device and browser that support Apple Pay, with an eligible card in Apple Wallet. If you're setting up Apple's sandbox on your test device, follow [Apple's sandbox testing guide](https://developer.apple.com/apple-pay/sandbox-testing/) to create a sandbox tester account and add an Apple test card to Wallet.
+
+For your own checkout page, [verify its domain for Apple Pay](/online-payments/checkouts/swift-checkout/#verify-your-domain-with-apple-pay). SumUp handles domain setup for [Hosted Checkout](/online-payments/checkouts/hosted-checkout/#test-wallet-payments).
+
+To simulate payment outcomes in SumUp, use a SumUp sandbox merchant account and the amounts below.
+
+1. [Create a checkout](/api/checkouts/create/) for your sandbox merchant for **111 or 1111 minor units** (for example, **€1.11 or €11.11**).
+2. Pay with Apple Pay and [retrieve the checkout](/api/checkouts/get/). Expect `PAID`. SumUp simulates the payment without moving funds.
+3. Create another checkout with a different amount, such as **€1.00**. Pay with Apple Pay and verify that the payment attempt is declined and the checkout remains unpaid.
+
+### Google Pay
+
+Use the Google Pay `TEST` environment to check that the payment sheet opens and your integration handles cancellation. A Google Pay demo button or a response from the payment sheet does not confirm that SumUp processed the checkout. The Apple Pay test amounts apply only to Apple Pay. See the [Google Pay integration guide](/online-payments/apm/google-pay/#testing-google-pay-integration-locally).
 
 ## Next Steps
 
