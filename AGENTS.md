@@ -90,7 +90,7 @@ These URL rules apply to website content. Repository and agent reference documen
 
 When editing MDX, preview via `npm run dev` to verify navigation, sidebar ordering, and snippet rendering. For UI changes, check the affected interactions on desktop and mobile in both themes. Document manual checks in the pull request.
 
-The Worker tests exercise the portal's compatibility endpoint at `/mcp`, including `list_pages` and `get_page`. For changes to those tools, check the returned Markdown. The public SumUp Docs MCP server at `https://mcp.sumup.com/docs/mcp` runs separately.
+The public SumUp Docs MCP server at `https://mcp.sumup.com/docs/mcp` runs separately. The Worker tests check that the portal redirects the old server card URLs and no longer serves Nimbus MCP routes.
 
 ## Content Validation
 
