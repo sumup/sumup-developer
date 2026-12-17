@@ -454,42 +454,6 @@ export async function checkAgentDocs(site) {
       .sort(),
     "Published discovery must include every imported skill",
   );
-  const accountCardPath = ".well-known/mcp/server-card.json";
-  const card = JSON.parse(
-    await readFile(join(output, accountCardPath), "utf8"),
-  );
-  // Server Cards are experimental; the hosted schema URI is not published yet.
-  // These constraints follow modelcontextprotocol/ext-server-card/schema.ts.
-  assert.equal(
-    card.$schema,
-    "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
-  );
-  assert(/^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/.test(card.name));
-  assert(card.description.length >= 1 && card.description.length <= 100);
-  assert.equal(card.remotes[0].url, "https://mcp.sumup.com/mcp");
-  assert.equal(card.remotes[0].type, "streamable-http");
-  assert(
-    !card.remotes[0].headers?.some(
-      (header) => header.isRequired && header.name === "Authorization",
-    ),
-    "Hosted MCP must not advertise required API-key authentication",
-  );
-  assert(
-    card.description.includes("OAuth"),
-    "Hosted MCP must describe OAuth sign-in",
-  );
-  const docsCardPath = ".well-known/mcp/docs-server-card.json";
-  const docsCard = JSON.parse(
-    await readFile(join(output, docsCardPath), "utf8"),
-  );
-  assert.equal(docsCard.$schema, card.$schema);
-  assert.equal(docsCard.name, "io.github.sumup/docs-mcp");
-  assert(
-    docsCard.description.length >= 1 && docsCard.description.length <= 100,
-  );
-  assert.deepEqual(docsCard.remotes, [
-    { url: "https://mcp.sumup.com/docs/mcp", type: "streamable-http" },
-  ]);
   const catalog = JSON.parse(
     await readFile(join(output, ".well-known/ai-catalog.json"), "utf8"),
   );
@@ -499,15 +463,21 @@ export async function checkAgentDocs(site) {
     "Agent discovery catalogs differ",
   );
   assert.equal(catalog.specVersion, "1.0");
-  assert.deepEqual(
-    catalog.entries
-      .filter((entry) => entry.type === "application/mcp-server-card+json")
-      .map((entry) => entry.url)
-      .sort(),
-    [accountCardPath, docsCardPath]
-      .map((path) => `https://developer.sumup.com/${path}`)
-      .sort(),
+  const cards = catalog.entries.filter(
+    (entry) => entry.type === "application/mcp-server-card+json",
   );
+  assert.equal(cards.length, 2);
+  for (const [server, url] of [
+    ["sumup", "https://mcp.sumup.com/mcp/server-card"],
+    ["sumup-docs", "https://mcp.sumup.com/docs/mcp/server-card"],
+  ]) {
+    const card = cards.find(
+      (entry) =>
+        entry.identifier === `urn:air:developer.sumup.com:mcp:${server}`,
+    );
+    assert.equal(card?.url, url);
+    assert(index.includes(`](${url})`), `llms.txt must link to ${url}`);
+  }
   const identifiers = new Set();
   for (const entry of catalog.entries) {
     assert(
