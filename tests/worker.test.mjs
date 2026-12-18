@@ -192,6 +192,18 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     );
   });
 
+  it("serves both discovery catalogs with the AI catalog media type", async () => {
+    for (const name of ["ai-catalog.json", "ard.json"]) {
+      const response = await fetchWorker(`/.well-known/${name}`);
+      assert.equal(response.status, 200);
+      assert.equal(
+        response.headers.get("content-type"),
+        "application/ai-catalog+json",
+      );
+      await response.body.cancel();
+    }
+  });
+
   it("redirects discovery files to their canonical URLs", async () => {
     for (const [path, url] of [
       [
