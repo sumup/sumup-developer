@@ -3258,7 +3258,7 @@ paths:
                   type: array
                   description: User's permissions.
                   minItems: 1
-                  maxItems: 100
+                  maxItems: 256
                   items:
                     type: string
                   example:
@@ -3465,7 +3465,7 @@ paths:
                   type: array
                   description: User's permissions.
                   minItems: 1
-                  maxItems: 100
+                  maxItems: 256
                   items:
                     type: string
                   example:
@@ -6530,7 +6530,7 @@ components:
         event_type:
           $ref: '#/components/schemas/TransactionEventType'
         status:
-          $ref: '#/components/schemas/TransactionEventStatus'
+          $ref: '#/components/schemas/TransactionEventDetailsStatus'
         amount:
           type: number
           format: decimal
@@ -7093,6 +7093,33 @@ components:
         - REFUND
         - PAYOUT_DEDUCTION
       example: REFUND
+    TransactionEventDetailsStatus:
+      title: Transaction Event Details Status
+      type: string
+      description: |-
+        Status of a detailed transaction event in `transaction_events`.
+        For example, a payout can have status `PAYOUT_CREATED` here while its status in `events` is `SCHEDULED`.
+      enum:
+        - AUTH
+        - CHARGEBACK_COLLECTED
+        - CHARGEBACK_REVERSAL
+        - CHARGE_BACK
+        - MISMATCHED
+        - NON_COLLECTION
+        - PAID_OUT
+        - PAYOUT_CALCULATED
+        - PAYOUT_CREATED
+        - PAYOUT_FAILED
+        - PENDING
+        - RECONCILED
+        - REFUNDED
+        - REFUND_PENDING
+        - REPORTED_FRAUD
+        - RETRIEVAL_REQUEST
+        - SETTLED
+        - SETTLED_FOR_DECLINED
+        - WITHHELD
+      example: PAYOUT_CREATED
     TransactionEventStatus:
       title: Transaction Event Status
       type: string
@@ -7524,7 +7551,7 @@ components:
         permissions:
           type: array
           description: List of permission granted by this role.
-          maxItems: 100
+          maxItems: 256
           items:
             type: string
           example: []
