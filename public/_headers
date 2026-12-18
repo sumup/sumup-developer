@@ -1,4 +1,4 @@
-# Nimbus owns CORS and content types for its discovery catalogs and skills.
+# Nimbus supplies CORS and default content types for discovery files.
 # Keep these owner rules disjoint: Cloudflare combines overlapping values.
 
 # Exclude preview URLs and the workers.dev alias from search indexing.
@@ -7,7 +7,7 @@ https://:version.:subdomain.workers.dev/*
 
 /
   Access-Control-Allow-Origin: *
-  Link: </api/>; rel="service-doc", </openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", </llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"
+  Link: </openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"
 
 /_astro/*
   Access-Control-Allow-Origin: *
@@ -65,3 +65,7 @@ https://:version.:subdomain.workers.dev/*
 
 /.well-known/ai-catalog.json
   Cache-Control: public, max-age=3600
+  Content-Type: application/ai-catalog+json
+
+/.well-known/ard.json
+  Content-Type: application/ai-catalog+json
