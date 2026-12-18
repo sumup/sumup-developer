@@ -3,7 +3,7 @@
   "language": "csharp",
   "sdk": {
     "module": "SumUp",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "openAPIVersion": "1.0.0",
   "samples": [
@@ -82,7 +82,7 @@
       "description": "Initiates a payment on the SumUp Go terminal identified by the reader ID. Use client_transaction_id as an idempotency key: retrying the request with the same value returns the result of the original payment instead of creating a duplicate.",
       "httpMethod": "POST",
       "path": "/v0/merchants/{merchant_code}/readers/{reader_id}/go-checkout",
-      "sample": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class Program\n{\n    public static async Task Main()\n    {\n        using var client = new SumUpClient();\n        var response = await client.Readers.CreateGoCheckoutAsync(\n            \"your-merchant-code\",\n            \"your-reader-id\",\n            new ReaderPaymentRequestParams\n            {\n                ClientTransactionId = \"19e12390-72cf-4f9f-80b5-b0c8a67fa43f\",\n                TipAmount = 200,\n                TotalAmount = new ReaderPaymentRequestParamsTotalAmount\n                {\n                    Currency = \"MXN\",\n                    Value = 1000,\n                },\n            });\n\n        Console.WriteLine(response.StatusCode);\n    }\n}\n"
+      "sample": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class Program\n{\n    public static async Task Main()\n    {\n        using var client = new SumUpClient();\n        var response = await client.Readers.Checkouts.CreateOnGoAsync(\n            \"your-merchant-code\",\n            \"your-reader-id\",\n            new ReaderPaymentRequestParams\n            {\n                ClientTransactionId = \"19e12390-72cf-4f9f-80b5-b0c8a67fa43f\",\n                TipAmount = 200,\n                TotalAmount = new ReaderPaymentRequestParamsTotalAmount\n                {\n                    Currency = \"MXN\",\n                    Value = 1000,\n                },\n            });\n\n        Console.WriteLine(response.StatusCode);\n    }\n}\n"
     },
     {
       "id": "CreateMerchantMember",
