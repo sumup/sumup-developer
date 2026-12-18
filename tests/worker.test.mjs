@@ -21,6 +21,30 @@ function fetchWorker(path, options) {
 }
 
 describe("built documentation Worker", { timeout: 60_000 }, () => {
+  it("publishes search titles and plain text descriptions by page path", async () => {
+    const response = await fetchWorker("/search-metadata.json");
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^application\/json/);
+    const body = await response.text();
+    // The docs client accepts responses up to 1 MiB.
+    assert.ok(Buffer.byteLength(body) <= 1 << 20);
+    const pages = JSON.parse(body);
+    assert.equal(pages["/online-payments/testing/"].title, "Testing");
+    assert.match(
+      pages["/online-payments/testing/"].description,
+      /^Test online card payments/,
+    );
+    assert.match(
+      pages["/changelog/android-tap-to-pay-0150/"].description,
+      /^New events of the payment process/,
+    );
+    assert.deepEqual(pages["/changelog/online-payments-test-cards/"], {
+      title: "Online Payments Test Cards",
+      description:
+        "We have updated sandbox testing for Online Payments to use a dedicated set of test cards.",
+    });
+  });
+
   it("negotiates the published Markdown at page URLs", async () => {
     for (const [path, title] of [
       ["/", "SumUp Developer"],
