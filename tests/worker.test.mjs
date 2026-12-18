@@ -192,8 +192,12 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     );
   });
 
-  it("redirects the portal server cards to their canonical URLs", async () => {
+  it("redirects discovery files to their canonical URLs", async () => {
     for (const [path, url] of [
+      [
+        "/.well-known/security.txt",
+        "https://www.sumup.com/.well-known/security.txt",
+      ],
       [
         "/.well-known/mcp/server-card.json",
         "https://mcp.sumup.com/mcp/server-card",
