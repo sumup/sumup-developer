@@ -338,19 +338,43 @@ export async function checkAgentDocs(site) {
   const coordinates = JSON.parse(
     await readFile(join(output, "nimbus-api/coordinates.json"), "utf8"),
   );
-  const apiCoordinates = coordinates.collections["api"];
-  assert(apiCoordinates?.pages.length > 0, "Missing API citation coordinates");
-  for (const group of apiCoordinates.pages) {
-    const target = site.resolve(new URL(group.url, siteOrigin));
-    assert(target?.file, `Missing API coordinate page: ${group.url}`);
-    const page = await site.page(target.file);
-    for (const [coordinate, fragment] of Object.entries(group.entries)) {
-      if (fragment === null) continue;
+  assert.equal(coordinates.version, 3);
+  const versions = coordinates.collections.api?.versions;
+  assert(versions?.length > 0, "Missing API citation versions");
+  for (const { file, hash, path, query } of versions) {
+    const bytes = await readFile(join(output, "nimbus-api", file));
+    assert.equal(
+      `sha256-${createHash("sha256").update(bytes).digest("base64")}`,
+      hash,
+      `API coordinate hash mismatch: ${file}`,
+    );
+    const document = JSON.parse(bytes);
+    assert.equal(document.version, 3);
+    assert(document.pages.length > 0, `Missing API coordinates: ${file}`);
+
+    async function checkCoordinate(slug, coordinate, fragment) {
+      const url = `${path}/${slug}${query}`;
+      const target = site.resolve(new URL(url, siteOrigin));
+      assert(target?.file, `Missing API coordinate page: ${url}`);
+      if (fragment === null) return;
+      const page = await site.page(target.file);
       const anchor = fragment === 0 ? coordinate : fragment;
       assert(
         page.ids.has(anchor),
-        `${group.url}: citation ${coordinate} points at missing #${anchor}`,
+        `${url}: citation ${coordinate} points at missing #${anchor}`,
       );
+    }
+
+    for (const [slug, coordinate, entries] of document.pages) {
+      await checkCoordinate(slug, coordinate, null);
+      for (const [suffix, fragment] of Object.entries(entries)) {
+        await checkCoordinate(slug, coordinate + suffix, fragment);
+      }
+    }
+    for (const [coordinate, [slug, fragment]] of Object.entries(
+      document.other ?? {},
+    )) {
+      await checkCoordinate(slug, coordinate, fragment);
     }
   }
   console.log(
