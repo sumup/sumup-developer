@@ -1,0 +1,27 @@
+---
+title: Authorization
+description: Choose API keys or OAuth for backend access, merchant tokens for scoped access from your app, and affiliate keys to identify card-present integrations.
+sidebar:
+  label: Overview
+  order: 1
+---
+
+SumUp exposes REST APIs for managing checkouts, retrieving transactions, and more.
+Every integration needs a way to authorize its API requests, and card-present solutions also need to identify the integration itself.
+
+## Choose the Right Option
+
+- **[API keys](/resources/authorization/api-keys/)** – Static credentials owned by a single merchant. Use them for direct server-to-server integrations when you control the merchant account and need full API access.
+- **[OAuth 2.0](/resources/authorization/oauth/)** – Standards-based authorization for multi-merchant solutions. Use it when other merchants or their employees connect to your application and must explicitly grant access.
+- **[Merchant tokens](/resources/authorization/merchant-tokens/)** – Short-lived credentials scoped to one merchant account and selected actions, using your app's own authentication. Create them on your backend using API key or OAuth authentication, then return only the merchant token to your app.
+- **[Affiliate Keys](/resources/authorization/affiliate-keys/)** – Attribute card-present transactions to your integration. Some integrations require them. Cloud API checkout requests accept them as optional metadata.
+
+## Control member access
+
+Use [roles and permissions](/resources/account/roles/) to choose system roles and assign them to merchant account members.
+
+## Next Steps
+
+- Review [Domains and IP addresses](/resources/authorization/ips/) if your network uses an allowlist.
+- Review the [API reference](/api/) once you have your credentials.
+- Follow product-specific guides such as [terminal integrations](/terminal-payments/) or [online payments](/online-payments/) with the appropriate authorization method in place.

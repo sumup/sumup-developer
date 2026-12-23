@@ -9,7 +9,7 @@ export const { GET } = llmsRoute({
 
 - [Start here for agents](https://developer.sumup.com/start.md): Install SumUp skills, connect account tools when needed, and find integration documentation.
 - [Client setup guides](https://developer.sumup.com/agent-setup/index.md): Choose your client and follow its setup instructions.
-- [Manual setup](https://developer.sumup.com/ai-features/setup/index.md): Install SumUp skills and connect the hosted MCP server using OAuth.
+- [Manual setup](https://developer.sumup.com/ai/setup/index.md): Install SumUp skills and connect the hosted MCP server using OAuth.
 - [Agent Skills discovery](https://developer.sumup.com/.well-known/agent-skills/index.json): Published skills and archive digests.
 - [SumUp Docs MCP server card](https://mcp.sumup.com/docs/mcp/server-card): Public docs search, page retrieval, and OpenAPI operation lookup.
 - [SumUp MCP server card](https://mcp.sumup.com/mcp/server-card): Account tools over OAuth.

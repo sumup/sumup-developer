@@ -7,7 +7,7 @@ sidebar:
 
 Add members to a merchant account so each person can sign in with their own user account. Assign roles to control what they can do. You can also create managed users when the merchant needs to manage the user's login.
 
-See [Run the examples](/developer-resources/account/#run-the-examples) for shared setup.
+See [Run the examples](/resources/account/#run-the-examples) for shared setup.
 
 ## Required access
 
@@ -23,7 +23,7 @@ The user making each request needs the corresponding permission. For OAuth reque
 
 ## Invite a member
 
-1. Choose a [system role](/developer-resources/account/roles/) for the new member.
+1. Choose a [system role](/resources/account/roles/) for the new member.
 2. Call [Create a member](/api/members/create/) with the person's email address and the roles to assign.
 
 The following examples invite `teammate@example.com` with the Employee role. Replace the email address before sending a real invitation.
@@ -442,7 +442,7 @@ puts member.to_h
 </CodeGroupItem>
 </CodeGroup>
 
-The API returns HTTP `200` and the updated member. You can also assign roles when [inviting a new member](/developer-resources/account/members/#invite-a-member).
+The API returns HTTP `200` and the updated member. You can also assign roles when [inviting a new member](/resources/account/members/#invite-a-member).
 
 ### Verify the member's access
 

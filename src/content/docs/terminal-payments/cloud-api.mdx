@@ -35,7 +35,7 @@ The Cloud API integration supports:
 
 ## Prerequisites
 
-- Your device must be authorized to use the Cloud API. [Refer to the authorization guide](/developer-resources/authorization/) and implement the method that best fits your use case. An API key should be sufficient if you don’t plan to delegate access to third parties.
+- Your device must be authorized to use the Cloud API. [Refer to the authorization guide](/resources/authorization/) and implement the method that best fits your use case. An API key should be sufficient if you don’t plan to delegate access to third parties.
 - We strongly recommend keeping the Solo terminal plugged in when using the Cloud API.
 - If you want to use mobile data, ensure you are not connected to Wi-Fi. Disconnect from Wi-Fi if necessary—when both mobile data and Wi-Fi are available, the Solo reader will always use Wi-Fi.
 
@@ -272,7 +272,7 @@ Important notes:
 
 - The target device must be online, otherwise checkout won't be accepted
 - After the checkout is accepted, the system has 60 seconds to start the payment on the target device. During this time, any other checkout for the same device will be rejected.
-- To attribute payments to your integration, include `app_id` and `key` in the optional `affiliate` object. See [Affiliate Keys](/developer-resources/authorization/affiliate-keys/#example-usage).
+- To attribute payments to your integration, include `app_id` and `key` in the optional `affiliate` object. See [Affiliate Keys](/resources/authorization/affiliate-keys/#example-usage).
 
 Read the [Create Checkout API endpoint documentation](/api/readers/create-checkout) for details on the API request, examples, and parameter descriptions.
 

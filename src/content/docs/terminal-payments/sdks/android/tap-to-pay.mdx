@@ -19,7 +19,7 @@ Tap to Pay on Android uses a separate SDK from the Bluetooth reader SDK. Its dep
 - Java 17 or later
 - [Core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring) enabled (required since SDK version 1.1.1)
 - Maven repository credentials from SumUp. [Request SDK access](https://www.sumup.com/contact/) before starting the integration.
-- An [affiliate key](/developer-resources/authorization/affiliate-keys/) (required since SDK 1.1.7)
+- An [affiliate key](/resources/authorization/affiliate-keys/) (required since SDK 1.1.7)
 - A Secret API key, if not using OAuth 2.0 authentication. You can generate a Secret API key on the [API keys page](https://me.sumup.com/settings/api-keys) in the SumUp Dashboard.
 
 ### Hardware requirements
@@ -91,7 +91,7 @@ interface AuthTokenProvider {
 
 Choose one of these authentication methods:
 
-1. Using the OAuth 2.0 [flow](/developer-resources/authorization/oauth/#authorization-code-flow):
+1. Using the OAuth 2.0 [flow](/resources/authorization/oauth/#authorization-code-flow):
    Use the authorization code flow to obtain a merchant access token. Return it from `AuthTokenProvider.getAccessToken()`. This is the recommended approach.
 
 2. Using API Key:

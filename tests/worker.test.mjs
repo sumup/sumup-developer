@@ -107,10 +107,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     const markdown = await response.text();
     assert(
       (
-        await readFile(
-          join(builtAssetsDirectory, "ai-features/start/index.md"),
-          "utf8",
-        )
+        await readFile(join(builtAssetsDirectory, "ai/start/index.md"), "utf8")
       ).includes(markdown.trim()),
     );
     assert.match(markdown, /^Use these instructions/);
@@ -184,23 +181,29 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
   it("redirects legacy URLs directly to the current page and format", async () => {
     for (const [from, to, status] of [
       ["/online-payments/plugins/", "/plugins/", 301],
-      ["/tools/ai/setup/index.md", "/ai-features/setup/index.md", 301],
-      ["/tools/account/roles/", "/developer-resources/account/roles/", 301],
+      ["/ai-features/", "/ai/", 301],
+      ["/ai-features/setup/index.md", "/ai/setup/index.md", 301],
       [
-        "/tools/authorization/oauth",
-        "/developer-resources/authorization/oauth/",
+        "/developer-resources/authorization/oauth",
+        "/resources/authorization/oauth/",
         301,
       ],
-      ["/tools/errors/", "/developer-resources/errors/", 301],
+      [
+        "/developer-resources/errors/index.mdx",
+        "/resources/errors/index.mdx",
+        301,
+      ],
+      ["/resources/open-banking/", "/open-banking/", 301],
+      ["/docs/online-payments/features/open-banking/", "/open-banking/", 302],
+      ["/tools/ai/setup/index.md", "/ai/setup/index.md", 301],
+      ["/tools/account/roles/", "/resources/account/roles/", 301],
+      ["/tools/authorization/oauth", "/resources/authorization/oauth/", 301],
+      ["/tools/errors/", "/resources/errors/", 301],
       ["/getting-started/", "/get-started/", 302],
       ["/tools/llms/plugins/", "/agent-setup/", 301],
       ["/tools/llms/plugins/index.md", "/agent-setup/index.md", 301],
-      [
-        "/tools/llms/agent-toolkit/index.mdx",
-        "/ai-features/mcp-server/index.mdx",
-        301,
-      ],
-      ["/tools/llms/agent-skills/", "/ai-features/agent-skills/", 301],
+      ["/tools/llms/agent-toolkit/index.mdx", "/ai/mcp-server/index.mdx", 301],
+      ["/tools/llms/agent-skills/", "/ai/agent-skills/", 301],
       ["/docs/single-payment/", "/online-payments/checkouts/", 302],
       [
         "/online-payments/guides/single-payment/index.md",

@@ -5,7 +5,7 @@ export const resources = {
     details:
       "Skills give your assistant instructions for tasks such as choosing a checkout flow or debugging a payment. They work without a SumUp account and don't grant access to merchant data.",
     link: "Explore SumUp skills",
-    href: "/ai-features/agent-skills/",
+    href: "/ai/agent-skills/",
   },
   docs: {
     title: "Public documentation",
@@ -13,7 +13,7 @@ export const resources = {
     details:
       "The sumup-docs server can find a guide, read it as Markdown, and retrieve an API operation's request and response schemas. It can't run that operation.",
     link: "Explore public documentation tools",
-    href: "/ai-features/mcp-server/#public-documentation-tools",
+    href: "/ai/mcp-server/#public-documentation-tools",
   },
   account: {
     title: "SumUp account tools",
@@ -21,7 +21,7 @@ export const resources = {
     details:
       "The SumUp MCP server uses your account permissions and OAuth scopes. Ask it to look up a checkout or search documentation. Review requests that change data or move money before approving them.",
     link: "Check MCP tools and permissions",
-    href: "/ai-features/mcp-server/#tools",
+    href: "/ai/mcp-server/#tools",
   },
   cli: {
     title: "SumUp CLI",
