@@ -1,0 +1,20 @@
+---
+import { getVisibleEntry } from "@cloudflare/nimbus-docs/runtime";
+import { render } from "astro:content";
+import { components } from "../components";
+
+interface Props {
+  file: string;
+}
+
+const { file } = Astro.props;
+const partial = await getVisibleEntry("partials", file);
+
+if (!partial) {
+  throw new Error(`Missing partial "${file}" on "${Astro.url.pathname}"`);
+}
+
+const { Content } = await render(partial);
+---
+
+<Content components={components} />
