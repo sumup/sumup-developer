@@ -26,13 +26,15 @@ Affiliate keys are not an authorization mechanism. Use them together with either
 
 ## Example Usage
 
-To attribute a [Cloud API reader checkout](/api/readers/create-checkout/) to your integration, include the optional `affiliate` object. When you send it, provide both the application identifier (`app_id`) and its Affiliate Key (`key`).
+To attribute a [Cloud API reader checkout](/api/readers/create-checkout/) to your integration, include the optional `affiliate` object. When you send it, provide both the application identifier (`app_id`) and its affiliate key (`key`). You can also include `foreign_transaction_id` as your own transaction reference.
 
 ```json
 {
+  "description": "Test Transaction",
   "affiliate": {
     "app_id": "your_application_id",
-    "key": "your_affiliate_key"
+    "key": "your_affiliate_key",
+    "foreign_transaction_id": "your_unique_transaction_id"
   },
   "total_amount": {
     "currency": "EUR",
