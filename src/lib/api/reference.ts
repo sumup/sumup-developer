@@ -29,11 +29,15 @@ const methods = new Set([
 const guideLinks = (text: string) =>
   text
     .replaceAll(
+      "https://developer.sumup.com/tools/sales-api-guide/",
+      "https://developer.sumup.com/resources/glossary/sale/",
+    )
+    .replaceAll(
       "https://developer.sumup.com/tools/models/merchant",
       "https://developer.sumup.com/resources/glossary/merchant/",
     )
     .replace(
-      /https:\/\/developer\.sumup\.com\/tools\/(authorization|glossary|sales-api-guide)\b/g,
+      /https:\/\/developer\.sumup\.com\/tools\/(authorization|glossary)\b/g,
       "https://developer.sumup.com/resources/$1",
     );
 
