@@ -30,11 +30,11 @@ const guideLinks = (text: string) =>
   text
     .replaceAll(
       "https://developer.sumup.com/tools/models/merchant",
-      "https://developer.sumup.com/developer-resources/glossary/merchant/",
+      "https://developer.sumup.com/resources/glossary/merchant/",
     )
     .replace(
       /https:\/\/developer\.sumup\.com\/tools\/(authorization|glossary|sales-api-guide)\b/g,
-      "https://developer.sumup.com/developer-resources/$1",
+      "https://developer.sumup.com/resources/$1",
     );
 
 // API descriptions use CommonMark rather than the MDX guide pipeline.
@@ -60,10 +60,10 @@ export function createApiReference() {
     introduction: "/api/",
     sdks: "/tools/sdks/",
     "sdks-heading": "/tools/sdks/",
-    authentication: "/developer-resources/authorization/",
-    "authentication-heading": "/developer-resources/authorization/",
-    errors: "/developer-resources/errors/",
-    "errors-heading": "/developer-resources/errors/",
+    authentication: "/resources/authorization/",
+    "authentication-heading": "/resources/authorization/",
+    errors: "/resources/errors/",
+    "errors-heading": "/resources/errors/",
   };
   const establishedPaths: Record<string, string> = operationPaths;
   const operationIds = new Set(
@@ -164,7 +164,7 @@ export function createApiReference() {
     }
     tag.description = notes.filter(Boolean).join("\n\n");
   }
-  spec.info.description = `${spec.info.description.replaceAll("https://developer.sumup.com/api/authentication", "/developer-resources/authorization/")}\n\n**Getting started:** [Authorization](/developer-resources/authorization/), [SDKs](/tools/sdks/), [CLI](/tools/cli/), and [API errors](/developer-resources/errors/).\n\n[Download the OpenAPI specification](/openapi.json).`;
+  spec.info.description = `${spec.info.description.replaceAll("https://developer.sumup.com/api/authentication", "/resources/authorization/")}\n\n**Getting started:** [Authorization](/resources/authorization/), [SDKs](/tools/sdks/), [CLI](/tools/cli/), and [API errors](/resources/errors/).\n\n[Download the OpenAPI specification](/openapi.json).`;
   return {
     spec: rewriteReferences(spec) as typeof spec,
     operations,

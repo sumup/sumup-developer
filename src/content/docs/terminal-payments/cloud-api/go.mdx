@@ -103,7 +103,7 @@ The Cloud API integration supports:
 
 ## Prerequisites
 
-- Your EPS must be authorized to use the Cloud API. [Refer to the authorization guide](/developer-resources/authorization/) and implement the method that best fits your use case. An API key should be sufficient if you do not plan to delegate access to third parties. With OAuth, request the `readers.write`, `payments`, and `transactions.history` scopes.
+- Your EPS must be authorized to use the Cloud API. [Refer to the authorization guide](/resources/authorization/) and implement the method that best fits your use case. An API key should be sufficient if you do not plan to delegate access to third parties. With OAuth, request the `readers.write`, `payments`, and `transactions.history` scopes.
 - We recommend keeping the Go terminals plugged in when using the Cloud API.
 - A Go reader is available in [Australia, Mexico, and Canada](/terminal-payments/readers/go/). Examples on this page use **CAD**.
 
@@ -193,7 +193,7 @@ Important notes:
 
 - The target device must be online, otherwise the payment request is not accepted.
 - `client_transaction_id` is an idempotency key. If a request times out or fails with a network error, retry it with the same value: you get the original payment back instead of charging the customer twice.
-- You can identify your integration by sending your [Affiliate Key](/developer-resources/authorization/affiliate-keys/) in the optional `affiliate` object.
+- You can identify your integration by sending your [Affiliate Key](/resources/authorization/affiliate-keys/) in the optional `affiliate` object.
 - The response includes a `transaction_code` you can use to look up the final transaction status.
 
 Read the [Create Go Reader Payment API endpoint documentation](/api/readers/create-go-checkout) for details on the API request, examples, and parameter descriptions.

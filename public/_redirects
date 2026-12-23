@@ -17,12 +17,12 @@
 
 # Agent setup and AI features
 /tools/llms/plugins /agent-setup/ 301
-/tools/llms /ai-features/ 301
-/tools/llms/agent-skills /ai-features/agent-skills/ 301
-/tools/llms/agent-toolkit /ai-features/mcp-server/ 301
-/tools/llms/mcp-server /ai-features/mcp-server/ 301
-/tools/llms/setup /ai-features/setup/ 301
-/tools/llms/start /ai-features/start/ 301
+/tools/llms /ai/ 301
+/tools/llms/agent-skills /ai/agent-skills/ 301
+/tools/llms/agent-toolkit /ai/mcp-server/ 301
+/tools/llms/mcp-server /ai/mcp-server/ 301
+/tools/llms/setup /ai/setup/ 301
+/tools/llms/start /ai/start/ 301
 
 # In-person payments
 /docs/category/introduction-1/ /terminal-payments/ 302
@@ -98,26 +98,26 @@
 /docs/sumup-woocommerce-plugin/ /plugins/woocommerce/ 302
 
 # Authorization
-/api/authentication /developer-resources/authorization/ 301
-/api/authentication/ /developer-resources/authorization/ 301
-/apps/ /developer-resources/authorization/ 302
-/docs/api/authorization/ /developer-resources/authorization/ 302
-/docs/api/authorize/ /developer-resources/authorization/ 302
-/docs/api/create-token/ /developer-resources/authorization/ 302
-/docs/api/generate-a-token/ /developer-resources/authorization/ 302
-/docs/api/request-authorization-from-users/ /developer-resources/authorization/ 302
-/docs/authorization/ /developer-resources/authorization/ 302
-/online-payments/introduction/authorization/ /developer-resources/authorization/ 302
-/tools/api/authorization/ /developer-resources/authorization/ 302
-/tools/authorization/authorization /developer-resources/authorization/ 302
-/tools/authorization/authorization/ /developer-resources/authorization/ 302
-/affiliate-keys /developer-resources/authorization/affiliate-keys/ 301
-/affiliate-keys/ /developer-resources/authorization/affiliate-keys/ 302
-/api-keys/ /developer-resources/authorization/api-keys/ 302
-/docs/register-app/ /developer-resources/authorization/oauth/#register-an-oauth-application 302
-/online-payments/introduction/register-app/ /developer-resources/authorization/oauth/#register-an-oauth-application 302
-/tools/authorization/register-app /developer-resources/authorization/oauth/#register-an-oauth-application 302
-/tools/authorization/register-app/ /developer-resources/authorization/oauth/#register-an-oauth-application 302
+/api/authentication /resources/authorization/ 301
+/api/authentication/ /resources/authorization/ 301
+/apps/ /resources/authorization/ 302
+/docs/api/authorization/ /resources/authorization/ 302
+/docs/api/authorize/ /resources/authorization/ 302
+/docs/api/create-token/ /resources/authorization/ 302
+/docs/api/generate-a-token/ /resources/authorization/ 302
+/docs/api/request-authorization-from-users/ /resources/authorization/ 302
+/docs/authorization/ /resources/authorization/ 302
+/online-payments/introduction/authorization/ /resources/authorization/ 302
+/tools/api/authorization/ /resources/authorization/ 302
+/tools/authorization/authorization /resources/authorization/ 302
+/tools/authorization/authorization/ /resources/authorization/ 302
+/affiliate-keys /resources/authorization/affiliate-keys/ 301
+/affiliate-keys/ /resources/authorization/affiliate-keys/ 302
+/api-keys/ /resources/authorization/api-keys/ 302
+/docs/register-app/ /resources/authorization/oauth/#register-an-oauth-application 302
+/online-payments/introduction/register-app/ /resources/authorization/oauth/#register-an-oauth-application 302
+/tools/authorization/register-app /resources/authorization/oauth/#register-an-oauth-application 302
+/tools/authorization/register-app/ /resources/authorization/oauth/#register-an-oauth-application 302
 
 # Server SDKs
 /api/sdks /tools/sdks/ 301
@@ -140,18 +140,18 @@
 /online-payments/sdks/rust/ /tools/sdks/rust/ 302
 
 # Glossary and resources
-/docs/online-payments/features/open-banking/ /resources/open-banking/ 302
-/tools/glossary/countries-and-currencies /developer-resources/glossary/countries/ 301
-/tools/models/merchant /developer-resources/glossary/merchant/ 302
-/tools/models/merchant/ /developer-resources/glossary/merchant/ 302
+/docs/online-payments/features/open-banking/ /open-banking/ 302
+/tools/glossary/countries-and-currencies /resources/glossary/countries/ 301
+/tools/models/merchant /resources/glossary/merchant/ 302
+/tools/models/merchant/ /resources/glossary/merchant/ 302
 
 # API reference
 /api-preview /api/ 301
 /docs/api/sum-up-rest-api/ /api/ 302
 /rest-api/ /api/ 302
 /api/openapi.json /openapi.json 301
-/api/errors /developer-resources/errors/ 301
-/api/errors/ /developer-resources/errors/ 301
+/api/errors /resources/errors/ 301
+/api/errors/ /resources/errors/ 301
 
 # API tag pages
 /api/checkouts /api/tags/checkouts/ 301
@@ -223,46 +223,74 @@
 /online-payments/plugins/vendure /plugins/vendure/ 301
 /online-payments/plugins/wix /plugins/wix/ 301
 /online-payments/plugins/woocommerce /plugins/woocommerce/ 301
-/tools/account /developer-resources/account/ 301
-/tools/account/choose-merchant /developer-resources/account/choose-merchant/ 301
-/tools/account/members /developer-resources/account/members/ 301
-/tools/account/merchants-and-users /developer-resources/account/merchants-and-users/ 301
-/tools/account/roles /developer-resources/account/roles/ 301
-/tools/ai /ai-features/ 301
-/tools/ai/agent-skills /ai-features/agent-skills/ 301
-/tools/ai/mcp-server /ai-features/mcp-server/ 301
-/tools/ai/setup /ai-features/setup/ 301
-/tools/ai/start /ai-features/start/ 301
-/tools/authorization /developer-resources/authorization/ 301
-/tools/authorization/affiliate-keys /developer-resources/authorization/affiliate-keys/ 301
-/tools/authorization/api-keys /developer-resources/authorization/api-keys/ 301
-/tools/authorization/ips /developer-resources/authorization/ips/ 301
-/tools/authorization/merchant-tokens /developer-resources/authorization/merchant-tokens/ 301
-/tools/authorization/oauth /developer-resources/authorization/oauth/ 301
-/tools/errors /developer-resources/errors/ 301
-/tools/glossary/address /developer-resources/glossary/address/ 301
-/tools/glossary/countries /developer-resources/glossary/countries/ 301
-/tools/glossary/currencies /developer-resources/glossary/currencies/ 301
-/tools/glossary/merchant /developer-resources/glossary/merchant/ 301
-/tools/sales-api-guide /developer-resources/sales-api-guide/ 301
+/tools/account /resources/account/ 301
+/tools/account/choose-merchant /resources/account/choose-merchant/ 301
+/tools/account/members /resources/account/members/ 301
+/tools/account/merchants-and-users /resources/account/merchants-and-users/ 301
+/tools/account/roles /resources/account/roles/ 301
+/tools/ai /ai/ 301
+/tools/ai/agent-skills /ai/agent-skills/ 301
+/tools/ai/mcp-server /ai/mcp-server/ 301
+/tools/ai/setup /ai/setup/ 301
+/tools/ai/start /ai/start/ 301
+/tools/authorization /resources/authorization/ 301
+/tools/authorization/affiliate-keys /resources/authorization/affiliate-keys/ 301
+/tools/authorization/api-keys /resources/authorization/api-keys/ 301
+/tools/authorization/ips /resources/authorization/ips/ 301
+/tools/authorization/merchant-tokens /resources/authorization/merchant-tokens/ 301
+/tools/authorization/oauth /resources/authorization/oauth/ 301
+/tools/errors /resources/errors/ 301
+/tools/glossary/address /resources/glossary/address/ 301
+/tools/glossary/countries /resources/glossary/countries/ 301
+/tools/glossary/currencies /resources/glossary/currencies/ 301
+/tools/glossary/merchant /resources/glossary/merchant/ 301
+/tools/sales-api-guide /resources/sales-api-guide/ 301
+
+# Short guide paths without trailing slashes
+/ai-features /ai/ 301
+/ai-features/agent-skills /ai/agent-skills/ 301
+/ai-features/mcp-server /ai/mcp-server/ 301
+/ai-features/setup /ai/setup/ 301
+/ai-features/start /ai/start/ 301
+/developer-resources/account /resources/account/ 301
+/developer-resources/account/choose-merchant /resources/account/choose-merchant/ 301
+/developer-resources/account/members /resources/account/members/ 301
+/developer-resources/account/merchants-and-users /resources/account/merchants-and-users/ 301
+/developer-resources/account/roles /resources/account/roles/ 301
+/developer-resources/authorization /resources/authorization/ 301
+/developer-resources/authorization/affiliate-keys /resources/authorization/affiliate-keys/ 301
+/developer-resources/authorization/api-keys /resources/authorization/api-keys/ 301
+/developer-resources/authorization/ips /resources/authorization/ips/ 301
+/developer-resources/authorization/merchant-tokens /resources/authorization/merchant-tokens/ 301
+/developer-resources/authorization/oauth /resources/authorization/oauth/ 301
+/developer-resources/errors /resources/errors/ 301
+/developer-resources/glossary/address /resources/glossary/address/ 301
+/developer-resources/glossary/countries /resources/glossary/countries/ 301
+/developer-resources/glossary/currencies /resources/glossary/currencies/ 301
+/developer-resources/glossary/merchant /resources/glossary/merchant/ 301
+/developer-resources/sales-api-guide /resources/sales-api-guide/ 301
+/resources/open-banking /open-banking/ 301
 
 # Dynamic rules follow static rules. Match renamed tools before the general prefix.
 /tools/llms/plugins/* /agent-setup/:splat 301
-/tools/llms/agent-toolkit/* /ai-features/mcp-server/:splat 301
-/tools/llms/* /ai-features/:splat 301
+/tools/llms/agent-toolkit/* /ai/mcp-server/:splat 301
+/tools/llms/* /ai/:splat 301
 
 # Keep HTML, Markdown and MDX links together when a page moves.
+/ai-features/* /ai/:splat 301
+/developer-resources/* /resources/:splat 301
+/resources/open-banking/* /open-banking/:splat 301
 /terminal-payments/sdks/offline-transactions/* /terminal-payments/offline-payments/:splat 301
 /online-payments/guides/single-payment/* /online-payments/checkouts/:splat 302
-/tools/glossary/countries-and-currencies/* /developer-resources/glossary/countries/:splat 301
+/tools/glossary/countries-and-currencies/* /resources/glossary/countries/:splat 301
 
 /online-payments/plugins/* /plugins/:splat 301
-/tools/ai/* /ai-features/:splat 301
-/tools/authorization/* /developer-resources/authorization/:splat 301
-/tools/account/* /developer-resources/account/:splat 301
-/tools/glossary/* /developer-resources/glossary/:splat 301
-/tools/errors/* /developer-resources/errors/:splat 301
-/tools/sales-api-guide/* /developer-resources/sales-api-guide/:splat 301
+/tools/ai/* /ai/:splat 301
+/tools/authorization/* /resources/authorization/:splat 301
+/tools/account/* /resources/account/:splat 301
+/tools/glossary/* /resources/glossary/:splat 301
+/tools/errors/* /resources/errors/:splat 301
+/tools/sales-api-guide/* /resources/sales-api-guide/:splat 301
 /docs/online-payments/plugins/* /plugins/:splat 301
 
 # Legacy problem URLs included the HTTP status code.

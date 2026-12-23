@@ -63,14 +63,14 @@ const head = defineNimbusConfig({
         label: "Online Payments",
         autogenerate: { directory: "online-payments" },
       },
-      { label: "AI features", autogenerate: { directory: "ai-features" } },
+      { label: "AI features", autogenerate: { directory: "ai" } },
       {
         label: "Developer Resources",
-        autogenerate: { directory: "developer-resources" },
+        autogenerate: { directory: "resources" },
       },
       { label: "Tools", autogenerate: { directory: "tools" } },
       { label: "Plugins", autogenerate: { directory: "plugins" } },
-      { label: "Resources", autogenerate: { directory: "resources" } },
+      { label: "Resources", items: ["open-banking"] },
     ],
   },
   head: [

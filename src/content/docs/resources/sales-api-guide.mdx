@@ -38,7 +38,7 @@ Use the Sales API for the **business view** of a sale. A sale object is created 
 
 ### Authenticate Requests
 
-Send an access token in the `Authorization` header as a bearer token. Merchant API key and OAuth are both valid options. For OAuth, request the `sales.read` scope. Requests also require the `merchant.read` permission. See the [authorization guide](/developer-resources/authorization/) and the [Sales API reference](/api/tags/sales/).
+Send an access token in the `Authorization` header as a bearer token. Merchant API key and OAuth are both valid options. For OAuth, request the `sales.read` scope. Requests also require the `merchant.read` permission. See the [authorization guide](/resources/authorization/) and the [Sales API reference](/api/tags/sales/).
 
 Use the merchant code for the account associated with the token. Request only the access your integration needs.
 
@@ -170,7 +170,7 @@ A sale can have several entries in `payments[]`. Use the sale ID as your primary
 
 ## Handle Errors
 
-The API uses standard HTTP status codes and Problem Details responses. See the [API errors guide](/developer-resources/errors/) for the error format.
+The API uses standard HTTP status codes and Problem Details responses. See the [API errors guide](/resources/errors/) for the error format.
 
 Common checks:
 

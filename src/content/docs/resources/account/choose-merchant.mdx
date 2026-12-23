@@ -5,9 +5,9 @@ sidebar:
   order: 2
 ---
 
-A [user can have access to more than one merchant account](/developer-resources/account/merchants-and-users/). Before making a request for a business, find the accounts available to the user and select the correct merchant code.
+A [user can have access to more than one merchant account](/resources/account/merchants-and-users/). Before making a request for a business, find the accounts available to the user and select the correct merchant code.
 
-See [Run the examples](/developer-resources/account/#run-the-examples) for shared setup.
+See [Run the examples](/resources/account/#run-the-examples) for shared setup.
 
 ## 1. Find the user's merchant accounts
 
@@ -228,12 +228,12 @@ If there is one result, your application can select it automatically. If there a
 
 If there are no results, the user has no accepted merchant accounts matching the filters. Check whether they still need to accept an invitation or sign in with a different user account.
 
-Do not use an email address or a user ID as the merchant code. A business and the users who can access it are [separate](/developer-resources/account/merchants-and-users/).
+Do not use an email address or a user ID as the merchant code. A business and the users who can access it are [separate](/resources/account/merchants-and-users/).
 
 ## 3. Use the selected merchant code
 
 Pass the selected code wherever an endpoint asks for `merchant_code`, such as [List members](/api/members/list/) or [List readers](/api/readers/list/). Keep the selected account consistent across the data you display and the requests you make.
 
-Choosing an account does not grant extra access. The user's [roles](/developer-resources/account/roles/) and the token's [OAuth scopes](/developer-resources/authorization/oauth/#authorization-scopes) still determine which actions are allowed.
+Choosing an account does not grant extra access. The user's [roles](/resources/account/roles/) and the token's [OAuth scopes](/resources/authorization/oauth/#authorization-scopes) still determine which actions are allowed.
 
 When the user switches accounts, use the newly selected merchant code for subsequent requests and reload the displayed account data.

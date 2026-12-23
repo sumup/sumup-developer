@@ -9,7 +9,7 @@ sidebar:
 
 An HTTP response tells you whether SumUp accepted or completed an API request. It does not always tell you whether the customer paid. Use the resource's payment status to make that decision.
 
-Each operation's [API reference](/api/) documents its response codes and body. See [API errors](/developer-resources/errors/) for Problem Details and other error formats.
+Each operation's [API reference](/api/) documents its response codes and body. See [API errors](/resources/errors/) for Problem Details and other error formats.
 
 ## Successful Requests
 
@@ -28,13 +28,13 @@ For an online checkout, only treat `status: "PAID"` as confirmation of payment. 
 
 Read the error body before deciding whether to retry:
 
-| Response       | Next action                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400` or `422` | Correct the request using the returned validation details. Repeating the same payload will not fix it.                                                                    |
-| `401`          | Check the credential. If an OAuth token expired, [refresh it](/developer-resources/authorization/oauth/#refresh-the-access-token) or ask the merchant to authorize again. |
-| `403`          | Check merchant access, permissions, and any required scope activation.                                                                                                    |
-| `409`          | Inspect the conflicting resource or reference before creating another request.                                                                                            |
-| `429`          | Wait before retrying. If the response includes `Retry-After`, follow it. Limit the number of attempts.                                                                    |
+| Response       | Next action                                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400` or `422` | Correct the request using the returned validation details. Repeating the same payload will not fix it.                                                          |
+| `401`          | Check the credential. If an OAuth token expired, [refresh it](/resources/authorization/oauth/#refresh-the-access-token) or ask the merchant to authorize again. |
+| `403`          | Check merchant access, permissions, and any required scope activation.                                                                                          |
+| `409`          | Inspect the conflicting resource or reference before creating another request.                                                                                  |
+| `429`          | Wait before retrying. If the response includes `Retry-After`, follow it. Limit the number of attempts.                                                          |
 
 For example, this response identifies a missing merchant code:
 

@@ -21,7 +21,7 @@ Use merchant tokens only with integrations that explicitly document support for 
 You need:
 
 - A SumUp merchant account and its merchant code.
-- Backend credentials with access to that account: an [API key](/developer-resources/authorization/api-keys/) for an account you control, or an [OAuth access token](/developer-resources/authorization/oauth/) for a merchant who has authorized your integration. The authenticated identity needs the `tokens.create` permission for the account.
+- Backend credentials with access to that account: an [API key](/resources/authorization/api-keys/) for an account you control, or an [OAuth access token](/resources/authorization/oauth/) for a merchant who has authorized your integration. The authenticated identity needs the `tokens.create` permission for the account.
 - A way to authenticate users in your application and check which actions they can perform for each merchant account.
 - A SumUp SDK version that explicitly supports merchant tokens. Check your SDK's authentication documentation before integrating; an SDK method that accepts OAuth access tokens does not by itself confirm merchant-token support.
 

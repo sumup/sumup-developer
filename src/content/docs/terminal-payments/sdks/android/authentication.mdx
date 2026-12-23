@@ -13,14 +13,14 @@ After [initializing the reader SDK](/terminal-payments/sdks/android/setup/), aut
 
 ## Transparent authentication
 
-Use the [OAuth 2.0 authorization code flow](/developer-resources/authorization/oauth/#authorization-code-flow) to obtain an access token for the merchant. Pass it to the SDK to log in without showing the SDK's login screen.
+Use the [OAuth 2.0 authorization code flow](/resources/authorization/oauth/#authorization-code-flow) to obtain an access token for the merchant. Pass it to the SDK to log in without showing the SDK's login screen.
 
 ```java
 SumUpLogin sumupLogin = SumUpLogin.builder(mAffiliateKey).accessToken("MY_ACCESS_TOKEN").build();
 SumUpAPI.openLoginActivity(MainActivity.this, sumupLogin, 1);
 ```
 
-For information about how to obtain a token, please see the [Authorization Documentation](/developer-resources/authorization/).
+For information about how to obtain a token, please see the [Authorization Documentation](/resources/authorization/).
 
 If the token is invalid, `SumUpAPI.Response.ResultCode.ERROR_INVALID_TOKEN` is returned.
 
@@ -42,7 +42,7 @@ Call `getCurrentMerchant()` to read the logged-in merchant's details. Check `isL
 Native login uses the user's default merchant account and does not offer an account selector. For users with access to multiple merchant accounts, we recommend using a managed user account created in the intended merchant. Alternatively, set the default merchant account before logging in. See [merchant account setup for native SDK login](/terminal-payments/quickstart/#users-with-multiple-merchant-accounts).
 :::
 
-To display the SDK's login screen, create a login request with your [Affiliate Key](/developer-resources/authorization/affiliate-keys/):
+To display the SDK's login screen, create a login request with your [Affiliate Key](/resources/authorization/affiliate-keys/):
 
 ```java
 SumUpLogin sumupLogin = SumUpLogin.builder(mAffiliateKey).build();
