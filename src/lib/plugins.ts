@@ -2,18 +2,18 @@ export const plugins = [
   {
     key: "woocommerce",
     label: "WooCommerce",
-    href: "/online-payments/plugins/woocommerce/",
+    href: "/plugins/woocommerce/",
   },
   {
     key: "prestashop",
     label: "PrestaShop",
-    href: "/online-payments/plugins/prestashop/",
+    href: "/plugins/prestashop/",
   },
-  { key: "wix", label: "Wix", href: "/online-payments/plugins/wix/" },
-  { key: "medusa", label: "Medusa", href: "/online-payments/plugins/medusa/" },
+  { key: "wix", label: "Wix", href: "/plugins/wix/" },
+  { key: "medusa", label: "Medusa", href: "/plugins/medusa/" },
   {
     key: "vendure",
     label: "Vendure",
-    href: "/online-payments/plugins/vendure/",
+    href: "/plugins/vendure/",
   },
 ];

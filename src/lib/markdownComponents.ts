@@ -1,9 +1,15 @@
 import type { NimbusIntegrationOptions } from "@cloudflare/nimbus-docs";
 import { plugins } from "./plugins.ts";
 import { readers } from "./readers.ts";
+import { serverSdks } from "./sdks/serverSdks.ts";
 import { javaInstallExamples } from "./sdks/javaInstallExamples.ts";
 import { getJavaSdkVersion } from "./sdks/javaSdkVersion.ts";
-import { agentSetupPrompt } from "./agentSetup.ts";
+import { agentSetupPrompt, assistants } from "./agentSetup.ts";
+import {
+  platformAccess,
+  resources,
+  type AccessMode,
+} from "./agentPlatformAccess.ts";
 import { checkoutLifecycle } from "./checkoutLifecycle.ts";
 import {
   pairingActors,
@@ -83,6 +89,26 @@ export function createMarkdownComponents(javaVersion: string): ComponentMap {
           .map((line) => `> ${line}`)
           .join("\n")}`,
     },
+    AgentPlatformAccess: {
+      revision: JSON.stringify(resources),
+      render: ({ attrs }) =>
+        platformAccess(attrs.mode as AccessMode, attrs.terminal === true)
+          .map(
+            ({ title, summary, details, href, link }) =>
+              `**${title}**\n\n${summary} ${details} [${link}](${href})`,
+          )
+          .join("\n\n"),
+    },
+    AssistantDirectory: {
+      revision: JSON.stringify(assistants),
+      render: () =>
+        assistants
+          .map(
+            ({ name, slug, description }) =>
+              `- [${name}](/agent-setup/${slug}/) — ${description}`,
+          )
+          .join("\n"),
+    },
     CopyPrompt: {
       revision: `2-${agentSetupPrompt}`,
       render: ({ attrs }) =>
@@ -133,6 +159,16 @@ export function createMarkdownComponents(javaVersion: string): ComponentMap {
       revision: JSON.stringify(readers),
       render: () =>
         readers.map(({ name, href }) => `- [${name}](${href})`).join("\n"),
+    },
+    SdkList: {
+      revision: JSON.stringify(serverSdks),
+      render: () =>
+        serverSdks
+          .map(
+            ({ label, href, packageName, description }) =>
+              `- [${label}](${href}) — \`${packageName}\` — ${description}`,
+          )
+          .join("\n"),
     },
     PluginsList: {
       revision: JSON.stringify(plugins),

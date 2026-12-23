@@ -1,0 +1,152 @@
+---
+title: Set up your AI assistant
+description: Install the SumUp plugin or connect your AI assistant to public developer docs and SumUp account tools.
+sidebar:
+  label: Manual setup
+  order: 51
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import { Tabs, TabItem } from '@components/nimbus';
+import CopyPrompt from '@components/nimbus/CopyPrompt.astro';
+
+Connect your assistant to public SumUp developer docs, or install the [SumUp plugin](https://github.com/sumup/sumup-ai) for integration skills and merchant account tools.
+
+- [Read public developer docs](#connect-to-public-documentation) without signing in.
+- [Choose your assistant](#choose-your-assistant) to install the plugin or connect account tools. Sign in with SumUp when you need account access.
+
+## Connect to public documentation
+
+If you installed the SumUp plugin, use its bundled `sumup-docs` connection. For manual setup, add a server named `sumup-docs` at `https://mcp.sumup.com/docs/mcp` using Streamable HTTP. No SumUp sign-in is required.
+
+<Tabs>
+<TabItem label="Codex">
+
+```bash
+codex mcp add sumup-docs --url https://mcp.sumup.com/docs/mcp
+codex mcp list
+```
+
+</TabItem>
+<TabItem label="Claude Code">
+
+```bash
+claude mcp add --transport http --scope user sumup-docs https://mcp.sumup.com/docs/mcp
+claude mcp list
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+Merge this entry into `~/.cursor/mcp.json` or your project's `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "sumup-docs": {
+      "url": "https://mcp.sumup.com/docs/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="VS Code">
+
+Merge this entry into `.vscode/mcp.json`, then use **MCP: List Servers** to start the server:
+
+```json
+{
+  "servers": {
+    "sumup-docs": {
+      "type": "http",
+      "url": "https://mcp.sumup.com/docs/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+To verify the connection, ask your assistant:
+
+```text
+Use sumup-docs to open the SumUp checkout testing guide and link to it.
+```
+
+The assistant should find the guide with `search_pages`, read it with `get_page`, and link to [Testing](/online-payments/testing/).
+
+## Ask Your Assistant to Help
+
+Copy the setup prompt and paste it into your assistant, or follow the client-specific instructions below:
+
+<CopyPrompt compact />
+
+## Choose your assistant
+
+Browse [Agent Setup](/agent-setup/) for all clients or open a setup guide directly.
+
+- <span id="install-the-codex-plugin"></span><span id="connect-codex-directly"></span>[Codex](/agent-setup/codex/)
+- <span id="install-the-claude-code-plugin"></span><span id="connect-claude-code-directly"></span>[Claude Code](/agent-setup/claude-code/)
+- <span id="install-the-cursor-plugin"></span><span id="connect-cursor-directly"></span>[Cursor](/agent-setup/cursor/)
+- <span id="install-the-sumup-plugin-in-github-copilot-cli"></span>[GitHub Copilot CLI](/agent-setup/github-copilot-cli/)
+- <span id="install-the-gemini-extension"></span><span id="connect-gemini-cli-directly"></span>[Gemini CLI](/agent-setup/gemini-cli/)
+- <span id="install-the-grok-build-plugin"></span>[Grok Build](/agent-setup/grok-build/)
+- <span id="install-the-google-antigravity-plugin"></span>[Google Antigravity](/agent-setup/antigravity/)
+- <span id="install-the-kiro-power"></span>[Kiro](/agent-setup/kiro/)
+- <span id="install-the-vs-code-plugin"></span><span id="connect-vs-code-directly"></span>[VS Code](/agent-setup/vs-code/)
+- <span id="connect-claude-desktop-to-sumup"></span>[Claude Desktop](/agent-setup/claude-desktop/)
+
+## Verify the setup
+
+If you installed skills, start with a guidance prompt:
+
+```text
+Use the SumUp skills to explain how to build a Hosted Checkout integration.
+```
+
+After authorizing the account connection, ask your assistant to check it:
+
+```text
+Use the SumUp MCP whoami tool to check my connected identity and OAuth scopes.
+```
+
+The tool returns your connected identity and granted scopes. To test API access, ask for the profile of a merchant code you can access. If account tools fail, follow [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting). Before trying payment flows, use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account).
+
+## Keep the Plugin Updated
+
+For Codex, refresh the marketplace from your terminal, then start a new session:
+
+```bash
+codex plugin marketplace upgrade sumup
+```
+
+For Claude Code, update the installed plugin:
+
+```bash
+claude plugin update sumup@sumup
+```
+
+For Gemini CLI, update the extension:
+
+```bash
+gemini extensions update sumup
+```
+
+For a Cursor team marketplace, your administrator can enable **Auto Refresh** in its marketplace settings.
+
+For Kiro, open the SumUp power, select **Check for updates**, and install any available update.
+
+## Other Assistants
+
+For clients that support Agent Skills, install the skills separately:
+
+```bash
+npx skills add https://github.com/sumup/sumup-ai
+```
+
+For account tools, add `https://mcp.sumup.com/mcp` using your client's Streamable HTTP configuration and complete its OAuth login flow. Check that SumUp tools appear, then use the verification prompt above.
+
+For more installation options, see [Agent Skills](/ai-features/agent-skills/). For server capabilities, authentication, and troubleshooting, see [MCP Server](/ai-features/mcp-server/).

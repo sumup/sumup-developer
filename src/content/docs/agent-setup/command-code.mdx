@@ -1,0 +1,50 @@
+---
+title: Set up SumUp in Command Code
+description: Register the SumUp docs server from the command line.
+sidebar:
+  label: Command Code
+  order: 15
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Connect to public documentation
+
+Run the following in your project directory to register the SumUp documentation server in Command Code.
+
+```bash
+cmd mcp add --transport http sumup-docs https://mcp.sumup.com/docs/mcp
+cmd mcp list
+```
+
+Check that the server list includes `sumup-docs`. See the [Command Code MCP guide](https://commandcode.ai/docs/mcp) for configuration options.
+
+## Test the connection
+
+Start a new session and ask your assistant to find a guide.
+
+```text
+Use sumup-docs to find the SumUp checkout testing guide and link to it.
+```
+
+Your assistant should return the [checkout testing guide](/online-payments/testing/). This connection only reads public documentation and requires no SumUp sign-in.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="docs" terminal />
+
+## Example prompts
+
+These prompts use public documentation. You can try them without a SumUp account.
+
+```text wrap
+Use sumup-docs to find the API operation for retrieving a checkout. Show a curl example with placeholders without running it.
+```
+
+```text wrap
+Use sumup-docs to compare API keys and OAuth for an app that connects multiple merchants.
+```
+
+```text wrap
+Use sumup-docs to explain how my server should verify the final status of a checkout. Include links to the sources.
+```

@@ -1,0 +1,49 @@
+---
+title: Set up SumUp in GitHub Copilot CLI
+description: Add the SumUp marketplace and verify the plugin in Copilot CLI.
+sidebar:
+  label: GitHub Copilot CLI
+  order: 4
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the SumUp plugin in GitHub Copilot CLI
+
+Sign in to GitHub in Copilot CLI, then run these commands to add the marketplace, install SumUp, and check that `sumup@sumup` is listed.
+
+```bash
+copilot plugin marketplace add sumup/sumup-ai
+copilot plugin install sumup@sumup
+copilot plugin list
+```
+
+You can also install the plugin directly with `copilot plugin install sumup/sumup-ai`.
+
+Start a new Copilot CLI session to load the skills. To use account tools, open `/mcp` and check the SumUp server. If it needs authorization, run `/mcp auth sumup` and sign in to SumUp in your browser.
+
+See the [GitHub Copilot CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference).
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" terminal />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to review my current diff for payment errors. Focus on retries and when an order is marked paid.
+```
+
+```text wrap
+Use sumup-docs to find the checkout testing guide and draft test cases for successful and declined payments.
+```
+
+```text wrap
+Use SumUp MCP to retrieve checkout CHECKOUT_ID and summarize its status. Make no changes.
+```

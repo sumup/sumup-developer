@@ -7,7 +7,7 @@ export const GET: APIRoute = async () => {
   const payload = await getMarkdownPayload({
     collection: "docs",
     surface: "markdown",
-    slug: "tools/ai/start",
+    slug: "ai-features/start",
   });
   if (!payload) throw new Error("Missing agent setup document");
   // Start with setup instructions instead of the general discovery preamble.

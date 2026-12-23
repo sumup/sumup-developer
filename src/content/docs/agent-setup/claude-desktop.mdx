@@ -1,0 +1,44 @@
+---
+title: Set up SumUp in Claude Desktop
+description: Add SumUp as a custom connector for your merchant account.
+sidebar:
+  label: Claude Desktop
+  order: 10
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Connect Claude Desktop to SumUp
+
+For a Claude plan that supports custom connectors:
+
+1. Open **Customize > Connectors**.
+2. Choose **Add**, then **Add custom connector**.
+3. Enter **SumUp** as the name and `https://mcp.sumup.com/mcp` as the URL.
+4. Complete the SumUp authorization flow and enable the connector in your conversation.
+
+On Team and Enterprise plans, an owner must add the connector before members can connect it. See the [Claude custom connector documentation](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp).
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="account" />
+
+## Example prompts
+
+Sign in to SumUp and enable the connector. For the last prompt, replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp MCP docs tool to compare Hosted Checkout and the Payment Widget for my online store.
+```
+
+```text wrap
+Use SumUp MCP to find the API operation for retrieving a checkout. Explain its required inputs without running it.
+```
+
+```text wrap
+Use SumUp MCP to retrieve checkout CHECKOUT_ID and summarize its status, amount, and currency.
+```

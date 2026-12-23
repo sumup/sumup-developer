@@ -1,0 +1,47 @@
+---
+title: Set up SumUp in Pi
+description: Load SumUp skills from your project or user directory.
+sidebar:
+  label: Pi
+  order: 12
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install a skill
+
+1. Download the [SumUp skills](https://github.com/sumup/sumup-ai/tree/main/skills) from GitHub.
+2. Copy the entire `skills/sumup` folder into `.agents/skills/` in your project. For all projects, use `~/.agents/skills/` instead.
+3. Check that the copied folder contains `sumup/SKILL.md`. Start Pi from the project directory.
+
+## Test the skill
+
+Enter this prompt in Pi.
+
+```text
+/skill:sumup Explain how to create a Hosted Checkout in my project.
+```
+
+Pi should load the skill and describe how to create a checkout on your server. You don't need a SumUp account for this step.
+
+See [Pi's skills guide](https://docs.pi.dev/latest/skills) for skill discovery and [SumUp Agent Skills](/ai-features/agent-skills/) for more tasks.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="skills" terminal />
+
+## Example prompts
+
+Try these prompts after installing the SumUp skill. They do not require account access.
+
+```text wrap
+/skill:sumup Compare Hosted Checkout with the Payment Widget for this project. Which requires fewer frontend changes?
+```
+
+```text wrap
+/skill:sumup Review the checkout flow in this repository for duplicate payment attempts and suggest safeguards.
+```
+
+```text wrap
+/skill:sumup Draft a sandbox test plan for successful, declined, and interrupted payments.
+```

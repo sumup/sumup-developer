@@ -2,7 +2,7 @@
 title: Webhooks
 description: Webhooks notify your application about checkout status changes.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 import Callout from "@components/content/Callout";
@@ -19,7 +19,7 @@ New events may be introduced at any time, without prior notice. Your application
 
 ## Handling a Webhook
 
-If your endpoint restricts incoming requests by source IP, see [Domains and IP addresses](/tools/authorization/ips/#ip-addresses) before configuring your allowlist.
+If your endpoint restricts incoming requests by source IP, see [Domains and IP addresses](/developer-resources/authorization/ips/#ip-addresses) before configuring your allowlist.
 
 Webhooks are delivered in the form of a HTTP POST request, to which your application should reply to as soon as possible. If the response takes longer, our system accepts this as a failed notification and retries it.
 

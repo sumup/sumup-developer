@@ -1,0 +1,54 @@
+---
+title: Set up SumUp in OpenCode
+description: Connect to SumUp docs from a project or install standalone skills.
+sidebar:
+  label: OpenCode
+  order: 11
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Connect to public documentation
+
+Run the following in your project directory to register the SumUp documentation server in OpenCode.
+
+```bash
+opencode mcp add sumup-docs --url https://mcp.sumup.com/docs/mcp
+opencode mcp list
+```
+
+Check that the server list includes `sumup-docs`. See the [OpenCode MCP guide](https://opencode.ai/docs/mcp-servers) for configuration options.
+
+## Test the connection
+
+Start a new session and ask your assistant to find a guide.
+
+```text
+Use sumup-docs to find the SumUp checkout testing guide and link to it.
+```
+
+Your assistant should return the [checkout testing guide](/online-payments/testing/). This connection only reads public documentation and requires no SumUp sign-in.
+
+## Add integration skills
+
+To get help implementing payments, copy the [SumUp skill folder](https://github.com/sumup/sumup-ai/tree/main/skills/sumup) to `~/.config/opencode/skills/sumup/`. Start a new session and ask OpenCode to use the SumUp skill to plan a Hosted Checkout integration.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="docsAndSkills" terminal />
+
+## Example prompts
+
+The first two prompts use public documentation. Install the SumUp skill to try the last one.
+
+```text wrap
+Use sumup-docs to find the checkout creation operation. Show a minimal request with placeholders and link to the schema.
+```
+
+```text wrap
+Use sumup-docs to check how to verify payment status before fulfilling an order. Compare the guidance with this project.
+```
+
+```text wrap
+Use the SumUp skill to review the payment code in this repository and suggest tests for duplicate checkout submissions.
+```

@@ -33,7 +33,7 @@ Make sure that:
 
 - Apple Pay or Google Pay already works on your website. If not, follow the [Apple Pay](/online-payments/apm/apple-pay/) or [Google Pay](/online-payments/apm/google-pay/) guide first.
 - You make all SumUp API calls from your server with your secret API key. Never use the secret API key in the browser.
-- If you use OAuth, your access token includes the [`payment_instruments` and `payments` scopes](/tools/authorization/oauth/).
+- If you use OAuth, your access token includes the [`payment_instruments` and `payments` scopes](/developer-resources/authorization/oauth/).
 - You have a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) for testing.
 
 If you use an SDK, initialize the client as shown in its [setup guide](/tools/sdks/). Set `SUMUP_API_KEY` for the HTTP examples. The Go examples use `ctx` for the request context and `encoding/json` for wallet payloads. The Rust examples use `serde_json` for wallet payloads.

@@ -25,9 +25,21 @@ const methods = new Set([
   "trace",
 ]);
 
+// Upstream OpenAPI still links to the previous guide paths.
+const guideLinks = (text: string) =>
+  text
+    .replaceAll(
+      "https://developer.sumup.com/tools/models/merchant",
+      "https://developer.sumup.com/developer-resources/glossary/merchant/",
+    )
+    .replace(
+      /https:\/\/developer\.sumup\.com\/tools\/(authorization|glossary|sales-api-guide)\b/g,
+      "https://developer.sumup.com/developer-resources/$1",
+    );
+
 // API descriptions use CommonMark rather than the MDX guide pipeline.
 export const apiDescription = (source: string) =>
-  source.replace(
+  guideLinks(source).replace(
     /^:::(note|tip|caution|danger|info|warning)(?:\[([^\]\n]*)\])?\r?\n([\s\S]*?)^:::[ \t]*$/gm,
     (_, kind: string, title: string | undefined, body: string) =>
       [
@@ -48,10 +60,10 @@ export function createApiReference() {
     introduction: "/api/",
     sdks: "/tools/sdks/",
     "sdks-heading": "/tools/sdks/",
-    authentication: "/tools/authorization/",
-    "authentication-heading": "/tools/authorization/",
-    errors: "/tools/errors/",
-    "errors-heading": "/tools/errors/",
+    authentication: "/developer-resources/authorization/",
+    "authentication-heading": "/developer-resources/authorization/",
+    errors: "/developer-resources/errors/",
+    "errors-heading": "/developer-resources/errors/",
   };
   const establishedPaths: Record<string, string> = operationPaths;
   const operationIds = new Set(
@@ -77,7 +89,8 @@ export function createApiReference() {
     );
   }
   const rewriteReferences = (value: unknown): unknown => {
-    if (typeof value === "string") return aliases.get(value) ?? value;
+    if (typeof value === "string")
+      return aliases.get(value) ?? guideLinks(value);
     if (Array.isArray(value)) return value.map(rewriteReferences);
     if (value && typeof value === "object") {
       return Object.fromEntries(
@@ -151,7 +164,7 @@ export function createApiReference() {
     }
     tag.description = notes.filter(Boolean).join("\n\n");
   }
-  spec.info.description = `${spec.info.description.replaceAll("https://developer.sumup.com/api/authentication", "/tools/authorization/")}\n\n**Getting started:** [Authorization](/tools/authorization/), [SDKs](/tools/sdks/), [CLI](/tools/cli/), and [API errors](/tools/errors/).\n\n[Download the OpenAPI specification](/openapi.json).`;
+  spec.info.description = `${spec.info.description.replaceAll("https://developer.sumup.com/api/authentication", "/developer-resources/authorization/")}\n\n**Getting started:** [Authorization](/developer-resources/authorization/), [SDKs](/tools/sdks/), [CLI](/tools/cli/), and [API errors](/developer-resources/errors/).\n\n[Download the OpenAPI specification](/openapi.json).`;
   return {
     spec: rewriteReferences(spec) as typeof spec,
     operations,

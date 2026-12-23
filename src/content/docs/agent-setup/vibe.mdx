@@ -1,0 +1,49 @@
+---
+title: Set up SumUp in Mistral Vibe
+description: Add the public docs server to Vibe Code CLI.
+sidebar:
+  label: Mistral Vibe
+  order: 13
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Connect to public documentation
+
+Run the following in your project directory to register the SumUp documentation server in Vibe Code CLI.
+
+```bash
+vibe mcp add sumup-docs --url https://mcp.sumup.com/docs/mcp --no-login
+```
+
+Run `/mcp status` in Vibe Code CLI and check that `sumup-docs` is available. See the [Vibe Code CLI MCP guide](https://docs.mistral.ai/vibe/code/cli/mcp-servers) for configuration options.
+
+## Test the connection
+
+Start a new session and ask your assistant to find a guide.
+
+```text
+Use sumup-docs to find the SumUp checkout testing guide and link to it.
+```
+
+Your assistant should return the [checkout testing guide](/online-payments/testing/). This connection only reads public documentation and requires no SumUp sign-in.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="docs" terminal />
+
+## Example prompts
+
+These prompts use public documentation. You can try them without a SumUp account.
+
+```text wrap
+Use sumup-docs to find the Hosted Checkout guide and show the steps for redirecting a customer to pay.
+```
+
+```text wrap
+Use sumup-docs to look up the checkout creation operation. Draft a curl request with placeholders, but do not run it.
+```
+
+```text wrap
+Use sumup-docs to find the checkout testing guide and explain how to simulate a declined payment.
+```

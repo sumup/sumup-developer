@@ -1,0 +1,83 @@
+---
+title: Set up SumUp in Codex
+description: Add the SumUp marketplace and install the plugin in Codex.
+sidebar:
+  label: Codex
+  order: 1
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the Codex plugin
+
+Run these commands in your terminal:
+
+```bash
+codex plugin marketplace add sumup/sumup-ai
+codex plugin add sumup@sumup
+codex plugin list
+```
+
+Start a new Codex session to load the skills and tools. Complete the SumUp authorization flow when prompted.
+
+Plugins are supported in the Codex CLI and Codex in the ChatGPT desktop app. For the Codex IDE extension, [install standalone skills](/ai-features/agent-skills/#install-standalone-skills) and use the direct MCP instructions below.
+
+See the [OpenAI plugin documentation](https://developers.openai.com/codex/plugins/).
+
+## Connect Codex directly
+
+Skip this step if the plugin or extension already configured the SumUp server.
+
+Run these commands in your terminal:
+
+```bash
+codex mcp add sumup --url https://mcp.sumup.com/mcp
+codex mcp login sumup
+codex mcp list
+```
+
+Complete the browser login. In a Codex session, use `/mcp` to check the active tools.
+
+Alternatively, add this entry to `~/.codex/config.toml`, then run `codex mcp login sumup`:
+
+```toml
+[mcp_servers.sumup]
+url = "https://mcp.sumup.com/mcp"
+```
+
+The Codex CLI, ChatGPT desktop app, and Codex IDE extension share this MCP configuration on the same host. See the [OpenAI MCP documentation](https://developers.openai.com/codex/mcp).
+
+## Connect only to public documentation
+
+To search guides without signing in, configure `sumup-docs` instead of installing the plugin. Run these commands in your terminal.
+
+```bash
+codex mcp add sumup-docs --url https://mcp.sumup.com/docs/mcp
+codex mcp list
+```
+
+Ask your assistant to use `sumup-docs` to find the [checkout testing guide](/online-payments/testing/). It should return a link to the guide.
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" terminal />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to inspect this project and suggest where to create a Hosted Checkout. Show the files you would change before editing.
+```
+
+```text wrap
+Use sumup-docs to find the required fields for creating a checkout. Generate a minimal request with placeholder values.
+```
+
+```text wrap
+Use SumUp MCP to retrieve checkout CHECKOUT_ID. Report its status and explain what my backend should do next.
+```

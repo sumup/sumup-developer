@@ -1,10 +1,12 @@
+import { readdirSync } from "node:fs";
 import { expect, it } from "vitest";
 import { renderEntryAsMarkdown } from "@cloudflare/nimbus-docs/runtime";
 import { markdownToMdast } from "satteri";
 import type { Root, RootContent } from "mdast";
 import { createMarkdownComponents } from "./markdownComponents";
+import { serverSdks } from "./sdks/serverSdks";
 import { javaInstallExamples } from "./sdks/javaInstallExamples";
-import { agentSetupPrompt } from "./agentSetup";
+import { agentSetupPrompt, assistants } from "./agentSetup";
 
 const componentMap = Object.fromEntries(
   Object.entries(createMarkdownComponents("1.2.3")).map(([name, value]) => [
@@ -162,4 +164,44 @@ it("publishes all pairing sequence messages, their direction, and the asynchrono
   expect(markdown).toContain("Starting a checkout is asynchronous");
   expect(markdown).toContain("final payment result");
   expect(markdown).not.toContain("<PairingSequence");
+});
+
+it("links to every client guide in the Agent Setup Markdown", () => {
+  const markdown = convert("<AssistantDirectory />");
+  const guides = readdirSync(
+    new URL("../content/docs/agent-setup/", import.meta.url),
+  ).filter((name) => name.endsWith(".mdx") && name !== "index.mdx");
+  expect(assistants.map(({ slug }) => `${slug}.mdx`).sort()).toEqual(
+    guides.sort(),
+  );
+  for (const { name, slug } of assistants) {
+    expect(markdown).toContain(`[${name}](/agent-setup/${slug}/)`);
+  }
+});
+
+it("publishes the relevant platform access details for each setup", () => {
+  const plugin = convert('<AgentPlatformAccess mode="plugin" terminal />');
+  expect(plugin).toContain("Agent Skills");
+  expect(plugin).toContain("Public documentation");
+  expect(plugin).toContain("SumUp account tools");
+  expect(plugin).toContain("[Set up the SumUp CLI](/tools/cli/)");
+  const docs = convert('<AgentPlatformAccess mode="docs" />');
+  expect(docs).toContain("Public documentation");
+  expect(docs).toContain("Documentation for agents");
+  expect(docs).not.toContain("SumUp account tools");
+  expect(docs).not.toContain("SumUp CLI");
+});
+
+it("publishes each server SDK guide and package in Markdown", () => {
+  const markdown = convert("<SdkList />");
+  const guides = readdirSync(
+    new URL("../content/docs/tools/sdks/", import.meta.url),
+  ).filter((name) => name.endsWith(".mdx") && name !== "index.mdx");
+  expect(serverSdks.map(({ key }) => key + ".mdx").sort()).toEqual(
+    guides.sort(),
+  );
+  for (const { label, href, packageName } of serverSdks) {
+    expect(markdown).toContain(`[${label}](${href})`);
+    expect(markdown).toContain("`" + packageName + "`");
+  }
 });

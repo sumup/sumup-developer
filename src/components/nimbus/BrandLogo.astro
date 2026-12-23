@@ -1,0 +1,36 @@
+---
+import { brandLogo, type LogoGroup } from "@lib/brandLogos";
+
+interface Props {
+  group?: LogoGroup;
+  logo: string;
+  size?: 24 | 32;
+}
+
+const { group, logo, size = 24 } = Astro.props;
+---
+
+<span data-prose="off" class:list={["mark", { large: size === 32 }]}>
+  <img src={brandLogo(logo, group)} width={size} height={size} alt="" />
+</span>
+
+<style>
+  .mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    /* The original brand artwork is designed for light backgrounds. */
+    background: white;
+    border: 1px solid var(--cui-border-divider);
+    border-radius: var(--cui-border-radius-byte);
+  }
+  .mark img {
+    object-fit: contain;
+  }
+  .large {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+</style>

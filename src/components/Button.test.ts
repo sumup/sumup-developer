@@ -3,16 +3,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { afterEach, expect, it, vi } from "vitest";
 import Button from "./Button";
-import AgentLogos from "./nimbus/AgentLogos";
+import { CopyPaste } from "@sumup-oss/icons";
 
 afterEach(() => vi.unstubAllEnvs());
 
-it("renders the agent logos with a text label under Circuit's development validation", () => {
+it("renders the copy icon with a text label under Circuit's development validation", () => {
   vi.stubEnv("NODE_ENV", "development");
   const html = renderToStaticMarkup(
     createElement(Button, {
       label: "Copy setup prompt",
-      icon: AgentLogos,
+      icon: CopyPaste,
       type: "button",
     }),
   );
@@ -20,10 +20,7 @@ it("renders the agent logos with a text label under Circuit's development valida
   try {
     const button = dom.window.document.querySelector("button")!;
     expect(button.textContent).toContain("Copy setup prompt");
-    expect(button.querySelectorAll(".agent-logo")).toHaveLength(3);
-    expect(
-      button.querySelector(".agent-logos")?.getAttribute("aria-hidden"),
-    ).toBe("true");
+    expect(button.querySelector("svg")).toBeTruthy();
   } finally {
     dom.window.close();
   }

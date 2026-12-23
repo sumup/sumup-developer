@@ -1,0 +1,61 @@
+---
+title: Set up SumUp in Gemini CLI
+description: Install the SumUp extension or connect directly over MCP.
+sidebar:
+  label: Gemini CLI
+  order: 5
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the Gemini extension
+
+Install the SumUp extension from your terminal:
+
+```bash
+gemini extensions install https://github.com/sumup/sumup-ai --ref=main
+gemini extensions list
+```
+
+Start a new Gemini CLI session. Run `/mcp` to check the SumUp server and `/mcp auth sumup` to complete authorization in your browser.
+
+See the [Gemini CLI extension documentation](https://geminicli.com/docs/extensions/).
+
+## Connect Gemini CLI directly
+
+Skip this step if the plugin or extension already configured the SumUp server.
+
+Add the server from your terminal:
+
+```bash
+gemini mcp add --transport http --scope user sumup https://mcp.sumup.com/mcp
+gemini mcp list
+```
+
+Start Gemini CLI and run `/mcp auth sumup` to sign in through your browser. Use `/mcp` to check the server and its tools.
+
+See the [Gemini CLI MCP documentation](https://geminicli.com/docs/tools/mcp-server/).
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" terminal />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to plan a Hosted Checkout integration for this project. Separate the browser steps from the server steps.
+```
+
+```text wrap
+Use sumup-docs to find the checkout status values and turn them into a test matrix for my backend.
+```
+
+```text wrap
+Use SumUp MCP to look up checkout CHECKOUT_ID. Explain the current status and suggest a read-only follow-up check.
+```

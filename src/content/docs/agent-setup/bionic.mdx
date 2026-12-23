@@ -1,0 +1,45 @@
+---
+title: Set up SumUp in Bionic
+description: Install the SumUp integration skill in LM Studio Bionic.
+sidebar:
+  label: Bionic
+  order: 16
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the SumUp skill
+
+Open a project in LM Studio Bionic. Paste this request into a new chat.
+
+```text
+Install the SumUp skill from https://github.com/sumup/sumup-ai/tree/main/skills/sumup
+```
+
+Review the skill and confirm the installation. Open **Settings** > **Skills** to check that `sumup` is available.
+
+## Test the skill
+
+Ask Bionic to use the SumUp skill to compare Hosted Checkout with the Payment Widget. It should explain when to redirect customers and when to embed the payment form.
+
+For additional tasks, choose another [SumUp skill](/ai-features/agent-skills/). See [Bionic's skills guide](https://lmstudio.ai/docs/bionic/agent/skills) to manage skills from other apps.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="skills" />
+
+## Example prompts
+
+Try these prompts after installing the SumUp skill. They do not require account access.
+
+```text wrap
+Use the SumUp skill to outline the steps for adding Hosted Checkout to a shopping cart.
+```
+
+```text wrap
+Use the SumUp skill to review my integration plan. Which tasks belong on the server and which belong in the browser?
+```
+
+```text wrap
+Use the SumUp skill to write a checklist for testing payment failures and retries before launch.
+```
