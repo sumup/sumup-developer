@@ -1,0 +1,50 @@
+---
+title: Set up SumUp in Droid
+description: Connect Factory Droid to SumUp documentation over HTTP.
+sidebar:
+  label: Droid
+  order: 17
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Connect to public documentation
+
+Run the following in your project directory to register the SumUp documentation server in Droid.
+
+```bash
+droid mcp add sumup-docs https://mcp.sumup.com/docs/mcp --type http
+droid mcp list
+```
+
+Check that the server list includes `sumup-docs`. See the [Droid MCP guide](https://docs.factory.ai/cli/configuration/mcp) for configuration options.
+
+## Test the connection
+
+Start a new session and ask your assistant to find a guide.
+
+```text
+Use sumup-docs to find the SumUp checkout testing guide and link to it.
+```
+
+Your assistant should return the [checkout testing guide](/online-payments/testing/). This connection only reads public documentation and requires no SumUp sign-in.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="docs" terminal />
+
+## Example prompts
+
+These prompts use public documentation. You can try them without a SumUp account.
+
+```text wrap
+Use sumup-docs to find the Cloud API guide. List the steps for pairing a card reader with my backend.
+```
+
+```text wrap
+Use sumup-docs to explain how to test reader payments with Virtual Solo. Link to the relevant guide.
+```
+
+```text wrap
+Use sumup-docs to find the reader checkout API operation and draft a test fixture with placeholder values.
+```

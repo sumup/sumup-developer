@@ -1,0 +1,118 @@
+---
+import { assistants, workflows } from "@lib/agentSetup";
+import ArrowRight from "@sumup-oss/icons/arrow_right_16.svg";
+import BrandLogo from "./BrandLogo.astro";
+---
+
+<div class="directory" data-prose="off">
+  <fieldset>
+    <legend>Filter by workflow</legend>
+    {["All", ...workflows].map((workflow) => (
+      <label>
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="workflow"
+          value={workflow}
+          checked={workflow === "All"}
+        />
+        {workflow}
+      </label>
+    ))}
+  </fieldset>
+  <div class="cards">
+    {assistants.map(({ name, slug, logo, workflows, description }) => (
+      <a href={`/agent-setup/${slug}/`} data-workflows={workflows.join(" ")}>
+        <span class="title">
+          <BrandLogo logo={logo} />
+          <strong>{name}</strong>
+        </span>
+        <span class="description">{description}</span>
+        <span class="workflows">{workflows.join(" · ")}</span>
+        <span class="guide">
+          View guide <ArrowRight aria-hidden="true" />
+        </span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cui-spacings-byte);
+    padding: 0;
+    border: 0;
+    margin: var(--cui-spacings-mega) 0;
+  }
+  legend {
+    font-size: var(--cui-body-s-font-size);
+    margin-bottom: var(--cui-spacings-byte);
+    color: var(--cui-fg-subtle);
+  }
+  label {
+    cursor: pointer;
+    padding: var(--cui-spacings-bit) var(--cui-spacings-kilo);
+    border-radius: var(--cui-border-radius-pill);
+    background: var(--cui-bg-subtle);
+    font-size: var(--cui-body-s-font-size);
+  }
+  label:hover,
+  .cards a:hover {
+    background: var(--cui-bg-normal-hovered);
+  }
+  label:has(:checked) {
+    background: var(--cui-bg-strong);
+    color: var(--cui-fg-on-strong);
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--cui-fg-accent);
+    outline-offset: 3px;
+  }
+  .directory:has([value="Cloud"]:checked) a:not([data-workflows~="Cloud"]),
+  .directory:has([value="Terminal"]:checked)
+    a:not([data-workflows~="Terminal"]),
+  .directory:has([value="IDE"]:checked) a:not([data-workflows~="IDE"]),
+  .directory:has([value="Desktop"]:checked) a:not([data-workflows~="Desktop"]) {
+    display: none;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--cui-spacings-kilo);
+  }
+  .cards a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cui-spacings-kilo);
+    padding: var(--cui-spacings-mega);
+    border: 1px solid var(--cui-border-divider);
+    border-radius: var(--cui-border-radius-mega);
+    color: var(--cui-fg-normal);
+    text-decoration: none;
+  }
+  .title,
+  .guide {
+    display: flex;
+    align-items: center;
+    gap: var(--cui-spacings-byte);
+  }
+  .workflows,
+  .description,
+  .guide {
+    font-size: var(--cui-body-s-font-size);
+    line-height: var(--cui-body-s-line-height);
+  }
+  .description {
+    flex: 1;
+  }
+  .workflows,
+  .description {
+    color: var(--cui-fg-subtle);
+  }
+  .guide {
+    font-weight: var(--cui-font-weight-semibold);
+    color: var(--cui-fg-accent);
+  }
+</style>

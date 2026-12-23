@@ -1,0 +1,149 @@
+---
+import StandaloneLayout from "../layouts/StandaloneLayout.astro";
+import lobehub from "@assets/agents/LICENSE-LobeHub.txt?raw";
+import mcp from "@assets/agents/LICENSE-MCP.txt?raw";
+import javascript from "@assets/sdks/javascript.svg?raw";
+
+export const prerender = true;
+
+const javascriptLicense = javascript.match(/<!--([\s\S]*?)-->/)?.[1].trim();
+if (!javascriptLicense?.includes("MIT License")) {
+  throw new Error("Missing license in the JavaScript logo");
+}
+---
+
+<StandaloneLayout title="Third-party notices" socialImage="/og/index.png" prose>
+  <p>
+    SumUp uses third-party names and logos to identify the tools, languages, and
+    platforms covered in these guides. The trademarks belong to their respective
+    owners. Their use does not imply endorsement or sponsorship.
+  </p>
+
+  <h2>Agent setup</h2>
+  <p>
+    The GitHub Copilot CLI guide uses the{" "}
+    <a href="https://brand.github.com/foundations/logo">GitHub Invertocat</a> to
+    identify the integration. The mark belongs to GitHub, Inc.
+  </p>
+  <p>
+    The{" "}
+    <a href="https://github.com/agentskills/agentskills/blob/main/docs/favicon.svg">
+      Agent Skills icon
+    </a>{" "}
+    by the Agent Skills contributors is reproduced unchanged under{" "}
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  </p>
+  <p>
+    The{" "}
+    <a href="https://github.com/modelcontextprotocol/docs/blob/main/favicon.svg">
+      Model Context Protocol icon
+    </a>{" "}
+    comes from the project documentation and links to the{" "}
+    <a href="https://modelcontextprotocol.io/">MCP project</a>, part of the
+    Linux Foundation.
+  </p>
+  <details>
+    <summary>Model Context Protocol documentation MIT license</summary>
+    <pre>{mcp.trim()}</pre>
+  </details>
+  <p>
+    Claude is a trademark of Anthropic, PBC. Codex and its logo belong to
+    OpenAI.
+  </p>
+  <p>
+    The light icons for Antigravity, Bionic, Claude, Codex, Command Code,
+    Cursor, Devin, Factory, OpenCode, Pi, Mistral Vibe, and Visual Studio Code
+    come from{" "}
+    <a href="https://github.com/cloudflare/cloudflare-docs/tree/production/public/icons/agents">
+      Cloudflare Docs
+    </a>
+    . Credit goes to Cloudflare and contributors. The icons are reproduced
+    unchanged under{" "}
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  </p>
+  <p>
+    The{" "}
+    <a href="https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/zedindustries.svg">
+      Zed icon
+    </a>{" "}
+    comes from Simple Icons under{" "}
+    <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.
+  </p>
+  <p>
+    The Gemini CLI, Grok, and Kiro icons come from{" "}
+    <a href="https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0">
+      LobeHub Icons 1.107.0
+    </a>
+    .
+  </p>
+  <details>
+    <summary>LobeHub Icons MIT license</summary>
+    <pre>{lobehub.trim()}</pre>
+  </details>
+
+  <h2>SDKs</h2>
+  <ul>
+    <li>
+      The{" "}
+      <a href="https://github.com/voodootikigod/logo.js">
+        JavaScript community logo
+      </a>{" "}
+      is distributed under the MIT license.
+    </li>
+    <li>
+      Go and the <a href="https://go.dev/brand">Go logo</a> are trademarks of
+      Google LLC.
+    </li>
+    <li>
+      Python and the{" "}
+      <a href="https://www.python.org/community/logos/">Python logo</a> are
+      trademarks of the Python Software Foundation (PSF). SumUp is not
+      affiliated with the PSF. The logo appears without its optional shadow.
+    </li>
+    <li>
+      Java and the{" "}
+      <a href="https://www.oracle.com/a/ocom/docs/java-licensing-logo-guidelines-1908204.pdf">
+        Java Coffee Cup with Steam logo
+      </a>{" "}
+      are trademarks of Oracle and/or its affiliates.
+    </li>
+    <li>
+      <a href="https://www.php.net/download-logos.php">PHP logo</a> © 1997 Colin
+      Viebrock. Reproduced unchanged under{" "}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+      .
+    </li>
+    <li>
+      <a href="https://rust-lang.org/logos/rust-logo-128x128.png">Rust logo</a>{" "}
+      © Rust Foundation. Reproduced unchanged under{" "}
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rust
+      and the Rust logo are trademarks of the Rust Foundation.
+    </li>
+    <li>
+      <a href="https://www.ruby-lang.org/en/about/logo/">Ruby logo</a> © 2006
+      Yukihiro Matsumoto. Reproduced unchanged under{" "}
+      <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a>
+      .
+    </li>
+    <li>
+      The <a href="https://github.com/dotnet/brand">.NET logo</a> is copyright
+      of the .NET authors.
+    </li>
+  </ul>
+  <details>
+    <summary>JavaScript community logo MIT license</summary>
+    <pre>{javascriptLicense}</pre>
+  </details>
+</StandaloneLayout>
+
+<style>
+  summary {
+    cursor: pointer;
+    font-weight: var(--cui-font-weight-bold);
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
+</style>

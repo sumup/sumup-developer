@@ -108,7 +108,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     assert(
       (
         await readFile(
-          join(builtAssetsDirectory, "tools/ai/start/index.md"),
+          join(builtAssetsDirectory, "ai-features/start/index.md"),
           "utf8",
         )
       ).includes(markdown.trim()),
@@ -181,15 +181,51 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     await html.body.cancel();
   });
 
-  it("preserves Markdown through a documentation redirect", async () => {
-    const response = await fetchWorker("/tools/llms/plugins/index.md", {
-      redirect: "manual",
-    });
-    assert.equal(response.status, 301);
-    assert.equal(
-      new URL(response.headers.get("location"), origin).pathname,
-      "/tools/ai/setup/index.md",
-    );
+  it("redirects legacy URLs directly to the current page and format", async () => {
+    for (const [from, to, status] of [
+      ["/online-payments/plugins/", "/plugins/", 301],
+      ["/tools/ai/setup/index.md", "/ai-features/setup/index.md", 301],
+      ["/tools/account/roles/", "/developer-resources/account/roles/", 301],
+      [
+        "/tools/authorization/oauth",
+        "/developer-resources/authorization/oauth/",
+        301,
+      ],
+      ["/tools/errors/", "/developer-resources/errors/", 301],
+      ["/getting-started/", "/get-started/", 302],
+      ["/tools/llms/plugins/", "/agent-setup/", 301],
+      ["/tools/llms/plugins/index.md", "/agent-setup/index.md", 301],
+      [
+        "/tools/llms/agent-toolkit/index.mdx",
+        "/ai-features/mcp-server/index.mdx",
+        301,
+      ],
+      ["/tools/llms/agent-skills/", "/ai-features/agent-skills/", 301],
+      ["/docs/single-payment/", "/online-payments/checkouts/", 302],
+      [
+        "/online-payments/guides/single-payment/index.md",
+        "/online-payments/checkouts/index.md",
+        302,
+      ],
+      ["/problem/401-invalid-token", "/problem/invalid-token/", 302],
+      [
+        "/docs/problem/problem/404-checkout-not-found",
+        "/problem/checkout-not-found/",
+        302,
+      ],
+      ["/docs/online-payments/plugins/wix/", "/plugins/wix/", 301],
+    ]) {
+      const response = await fetchWorker(from, { redirect: "manual" });
+      assert.equal(response.status, status, from);
+      assert.equal(
+        new URL(response.headers.get("location"), origin).href,
+        new URL(to, origin).href,
+        from,
+      );
+      const target = await fetchWorker(to, { redirect: "manual" });
+      assert.equal(target.status, 200, to);
+      await target.body.cancel();
+    }
   });
 
   it("serves both discovery catalogs with the AI catalog media type", async () => {

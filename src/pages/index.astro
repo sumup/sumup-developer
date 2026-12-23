@@ -1,7 +1,6 @@
 ---
 import { getSidebar } from "@cloudflare/nimbus-docs/runtime";
 import DocsLayout from "../layouts/DocsLayout.astro";
-import { addDocsHome } from "../utils/docsSidebar";
 import Button from "@components/Button";
 import CopyPrompt from "@components/nimbus/CopyPrompt.astro";
 import ApiExamples from "@components/Landing/ApiExamples.astro";
@@ -10,10 +9,7 @@ import Platform from "@components/Landing/Platform.astro";
 import PaymentScenes from "@components/Landing/PaymentScenes.astro";
 import { Body, Display } from "@sumup-oss/circuit-ui";
 
-const sidebar = await getSidebar("/", {
-  collection: "docs",
-  transform: ({ tree }) => addDocsHome(tree, "/"),
-});
+const sidebar = await getSidebar("/", { collection: "docs" });
 ---
 
 <DocsLayout

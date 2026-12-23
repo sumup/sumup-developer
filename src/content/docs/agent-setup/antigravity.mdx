@@ -1,0 +1,43 @@
+---
+title: Set up SumUp in Google Antigravity
+description: Install the plugin for the Antigravity app, CLI, or IDE.
+sidebar:
+  label: Google Antigravity
+  order: 7
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the Google Antigravity plugin
+
+Run this command to install the SumUp plugin:
+
+```bash
+agy plugin install https://github.com/sumup/sumup-ai
+```
+
+Open the plugin in Antigravity App, CLI, or IDE and sign in when prompted.
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" terminal />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to map out a checkout flow for this app. Identify which requests must come from the backend.
+```
+
+```text wrap
+Use sumup-docs to find the checkout API schema and draft a typed response model in the language this project uses.
+```
+
+```text wrap
+Use SumUp MCP to retrieve checkout CHECKOUT_ID. Compare the returned status with the states handled by my app.
+```

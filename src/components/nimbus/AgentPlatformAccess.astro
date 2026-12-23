@@ -1,0 +1,84 @@
+---
+import { platformAccess, type AccessMode } from "@lib/agentPlatformAccess";
+
+interface Props {
+  mode: AccessMode;
+  terminal?: boolean;
+}
+
+const { mode, terminal = false } = Astro.props;
+---
+
+<div class="platform-access" data-prose="off">
+  {platformAccess(mode, terminal).map(
+    ({ title, summary, details, href, link }) => (
+      <details>
+        <summary>
+          <span>
+            <strong>{title}</strong>
+            {summary}
+          </span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="m6 9 6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </summary>
+        <p>
+          {details} <a href={href}>{link}</a>
+        </p>
+      </details>
+    ),
+  )}
+</div>
+
+<style>
+  .platform-access {
+    border: 1px solid var(--cui-border-divider);
+    border-radius: var(--cui-border-radius-mega);
+    overflow: hidden;
+  }
+  details + details {
+    border-top: 1px solid var(--cui-border-divider);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cui-spacings-kilo);
+    padding: var(--cui-spacings-mega);
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--cui-body-s-font-size);
+    line-height: var(--cui-body-s-line-height);
+    color: var(--cui-fg-subtle);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    background: var(--cui-bg-normal-hovered);
+  }
+  summary:focus-visible {
+    outline-offset: -3px;
+  }
+  strong {
+    display: block;
+    margin-bottom: var(--cui-spacings-bit);
+    font-size: var(--cui-body-m-font-size);
+    color: var(--cui-fg-normal);
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  details[open] svg {
+    transform: rotate(180deg);
+  }
+  p {
+    margin: 0;
+    padding: var(--cui-spacings-mega);
+  }
+</style>

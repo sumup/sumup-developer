@@ -1,0 +1,82 @@
+---
+title: MCP Server
+description: Connect to the SumUp MCP server, search developer documentation, and call SumUp APIs with your account permissions.
+sidebar:
+  order: 53
+---
+
+Connect over Model Context Protocol (MCP) to give your assistant access to SumUp documentation or merchant account tools. Both servers use Streamable HTTP.
+
+| Server                                           | Use it to                                                                       | Authentication                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------- | ----------------------------- |
+| `sumup-docs` at `https://mcp.sumup.com/docs/mcp` | Search public guides, read pages, and look up OpenAPI operations                | None                          |
+| `sumup` at `https://mcp.sumup.com/mcp`           | Call SumUp APIs with your account permissions and search or read developer docs | OAuth with your SumUp account |
+
+For docs-only access, follow the [public documentation quickstart](/ai-features/setup/#connect-to-public-documentation). For account access, follow the steps below.
+
+## Connect to SumUp
+
+| Setting        | Value                         |
+| -------------- | ----------------------------- |
+| Server URL     | `https://mcp.sumup.com/mcp`   |
+| Transport      | Streamable HTTP               |
+| Authentication | OAuth with your SumUp account |
+
+Use the [SumUp plugin](https://github.com/sumup/sumup-ai) where available to install skills and configure the connection together. For plugin and direct connection instructions, choose your client in [Set up your AI assistant](/agent-setup/#choose-your-client).
+
+Your client discovers the SumUp authorization server and opens a browser for sign-in. The MCP server requires an OAuth access token issued for this server. Each API operation runs with the permissions of your signed-in account and may require additional OAuth scopes.
+
+## Verify the connection
+
+After signing in, ask your assistant to check its MCP identity:
+
+```text
+Use the SumUp MCP whoami tool to check which identity and OAuth scopes are
+connected.
+```
+
+The tool returns identity claims and granted scopes without making a merchant API request. To check API access, ask the assistant to retrieve the profile for a merchant code you can access.
+
+## Tools
+
+| Tool      | What it does                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `docs`    | Search developer documentation by question or keyword. Pass the URL of a search result to retrieve the page as Markdown. |
+| `search`  | Find API operations by keyword and return their operation IDs.                                                           |
+| `details` | Get one operation's OpenAPI definition and the parameter schema for `execute`.                                           |
+| `execute` | Call the API operation using the operation ID and parameters from `details`.                                             |
+| `whoami`  | Inspect the signed-in identity and its granted OAuth scopes.                                                             |
+
+For an account request, the assistant uses `search` to find the operation, `details` to inspect its schema, and `execute` to make the API call. For example, try this read-only prompt with a checkout ID you can access:
+
+```text
+Use SumUp MCP to retrieve checkout CHECKOUT_ID and report its status.
+```
+
+Some operations change account data or move money. Review the intended action before approving a write and use a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) when testing payment flows.
+
+## Documentation resources
+
+Use the `docs` tool in your existing SumUp MCP connection to search guides and read pages. If your client supports MCP resources, it can also read the documentation index at `https://developer.sumup.com/llms.txt`.
+
+### Public documentation tools
+
+Connect to `https://mcp.sumup.com/docs/mcp` over Streamable HTTP. No SumUp sign-in is required. The SumUp plugin configures this connection as `sumup-docs`. For manual configuration, follow the [public documentation setup instructions](/ai-features/setup/#connect-to-public-documentation).
+
+| Tool                    | What it does                                            |
+| ----------------------- | ------------------------------------------------------- |
+| `search_pages`          | Finds relevant developer documentation for a query.     |
+| `get_page`              | Reads a documentation page as Markdown.                 |
+| `search_api_operations` | Finds operations by keyword, operation ID, or API path. |
+| `get_api_operation`     | Reads an API operation by its OpenAPI operation ID.     |
+
+The [OpenAPI specification](/openapi.json) is also available as a direct download.
+
+Clients that support the MCP Skills extension can also discover and read the bundled [SumUp Agent Skills](/ai-features/agent-skills/) through the signed-in connection.
+
+## Troubleshooting
+
+- **Sign-in fails.** Start your client's OAuth flow again and sign in with SumUp. If you configured an API key in the MCP client, remove it before reconnecting.
+- **An API operation returns `403 Forbidden`.** Check that your signed-in account can access the merchant and perform the operation. If your client prompts for additional scopes, review the request and authorize it.
+- **Tools are missing or duplicated.** Check which server is enabled in your client. For duplicate entries with the same URL, keep the plugin entry if you installed the plugin, then refresh the connection or start a new session.
+- **The server does not connect.** Check the full endpoint URL, outbound HTTPS access, and Streamable HTTP support. For account tools, also check that your client supports OAuth.

@@ -1,0 +1,84 @@
+---
+title: Set up SumUp in Cursor
+description: Import SumUp into your personal or team marketplace.
+sidebar:
+  label: Cursor
+  order: 3
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the Cursor plugin
+
+In Cursor Desktop, import SumUp into your personal marketplace:
+
+1. Open **Customize** and choose **Plugins** > **Browse Marketplace**.
+2. Choose **Add Marketplace** > **Import from GitHub**.
+3. Enter `https://github.com/sumup/sumup-ai` and import it with **User** scope.
+4. Install **SumUp** from the imported marketplace and authorize the MCP connection when prompted.
+
+Team administrators can import the same repository from **Plugins & MCPs** > **Team Marketplaces** in the Cursor dashboard.
+
+See the [Cursor plugin documentation](https://cursor.com/docs/plugins).
+
+## Connect Cursor directly
+
+Skip this step if the plugin or extension already configured the SumUp server.
+
+Add this entry to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one project. Merge it with any existing servers:
+
+```json
+{
+  "mcpServers": {
+    "sumup": {
+      "url": "https://mcp.sumup.com/mcp"
+    }
+  }
+}
+```
+
+Open Cursor's MCP settings, connect the SumUp server, and complete authorization in your browser. Check that its tools are available in Agent.
+
+See the [Cursor MCP documentation](https://cursor.com/docs/context/mcp).
+
+## Connect only to public documentation
+
+To search guides without signing in, configure `sumup-docs` instead of installing the plugin.
+
+Merge this entry into `~/.cursor/mcp.json` or your project's `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "sumup-docs": {
+      "url": "https://mcp.sumup.com/docs/mcp"
+    }
+  }
+}
+```
+
+Ask your assistant to use `sumup-docs` to find the [checkout testing guide](/online-payments/testing/). It should return a link to the guide.
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to review the open checkout component. Identify any credentials or payment logic that belong on the server.
+```
+
+```text wrap
+Use sumup-docs to show how to mount the Payment Widget in this component. Link to the integration guide.
+```
+
+```text wrap
+Use SumUp MCP to check whether checkout CHECKOUT_ID was paid. Report the status without updating the order.
+```

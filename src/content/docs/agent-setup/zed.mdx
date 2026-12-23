@@ -1,0 +1,48 @@
+---
+title: Set up SumUp in Zed
+description: Add SumUp documentation to the Zed Agent Panel.
+sidebar:
+  label: Zed
+  order: 18
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Add a remote server
+
+1. In Zed, open **Settings** > **AI** > **MCP Servers**.
+2. Choose **Add Server** > **Add Remote Server**.
+3. Name the server `sumup-docs` and enter `https://mcp.sumup.com/docs/mcp` as the URL.
+4. Save the server and check its connection status.
+
+See [Zed's MCP guide](https://zed.dev/docs/ai/mcp) for server settings and tool permissions.
+
+## Test the connection
+
+Start a new session and ask your assistant to find a guide.
+
+```text
+Use sumup-docs to find the SumUp checkout testing guide and link to it.
+```
+
+Your assistant should return the [checkout testing guide](/online-payments/testing/). This connection only reads public documentation and requires no SumUp sign-in.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="docs" />
+
+## Example prompts
+
+These prompts use public documentation. You can try them without a SumUp account.
+
+```text wrap
+Use sumup-docs to find the Payment Widget integration guide. Show how to mount it in the open component.
+```
+
+```text wrap
+Use sumup-docs to look up the checkout response fields. Compare them with the types in this project.
+```
+
+```text wrap
+Use sumup-docs to find the webhook verification steps and suggest changes to the open handler.
+```

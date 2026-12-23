@@ -58,9 +58,9 @@ export async function checkAgentDocs(site) {
   const rootMarkdown = await readFile(join(output, "index.md"), "utf8");
   const startMarkdown = await readFile(join(output, "start.md"), "utf8");
   assert(
-    (await readFile(join(output, "tools/ai/start/index.md"), "utf8")).includes(
-      startMarkdown.trim(),
-    ),
+    (
+      await readFile(join(output, "ai-features/start/index.md"), "utf8")
+    ).includes(startMarkdown.trim()),
     "Agent start document must use Nimbus's published Markdown",
   );
   assert(index.includes("https://developer.sumup.com/start.md"));
@@ -160,24 +160,22 @@ export async function checkAgentDocs(site) {
       .replace(/\.mdx$/, "")
       .replace(/(^|\/)index$/, "");
     const markdown = await readFile(join(output, path, "index.md"), "utf8");
-    if (path === "tools/ai/setup") {
-      assert(
-        markdown.includes(agentSetupPrompt),
-        "Setup Markdown lost the copyable agent prompt",
-      );
-      assert(
-        fullSections
-          .get(`https://developer.sumup.com/${path}/`)
-          ?.includes(agentSetupPrompt),
-        "Full documentation lost the copyable agent prompt",
-      );
-    }
     const raw = await readFile(join(output, path, "index.mdx"), "utf8");
     const sourceBody = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
     const sourceTree = mdxToMdast(sourceBody);
     const markdownTree = markdownToMdast(markdown);
     const html = await site.page(join(output, path, "index.html"));
     const bundled = fullSections.get(`https://developer.sumup.com/${path}/`);
+    if (path === "agent-setup" || path === "ai-features/setup") {
+      assert(
+        markdown.includes(agentSetupPrompt),
+        `${path}: missing setup prompt in Markdown`,
+      );
+      assert(
+        bundled?.includes(agentSetupPrompt),
+        `${path}: missing setup prompt in full documentation`,
+      );
+    }
     const isComponentPreview = path === "component-preview";
     if (isComponentPreview) {
       assert(html.noindex, "The component preview must be marked noindex");

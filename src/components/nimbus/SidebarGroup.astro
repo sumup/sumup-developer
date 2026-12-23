@@ -1,6 +1,25 @@
 ---
 import type { SidebarItem } from "@cloudflare/nimbus-docs/types";
+import CardReaderSolo from "@sumup-oss/icons/card_reader_solo_24.svg";
+import Code from "@sumup-oss/icons/code_24.svg";
+import File from "@sumup-oss/icons/file_24.svg";
+import OnlineIntegrations from "@sumup-oss/icons/online_integrations_24.svg";
+import OnlinePayments from "@sumup-oss/icons/online_payments_24.svg";
+import Play from "@sumup-oss/icons/play_24.svg";
+import Sparkles from "@sumup-oss/icons/sparkles_24.svg";
+import Tools from "@sumup-oss/icons/tools_24.svg";
 import Sidebar from "./Sidebar.astro";
+
+const sectionIcons = new Map([
+  ["Get started", Play],
+  ["In-person Payments", CardReaderSolo],
+  ["Online Payments", OnlinePayments],
+  ["AI features", Sparkles],
+  ["Developer Resources", Code],
+  ["Tools", Tools],
+  ["Plugins", OnlineIntegrations],
+  ["Resources", File],
+]);
 
 interface Props {
   item: Extract<SidebarItem, { type: "group" }>;
@@ -9,18 +28,18 @@ interface Props {
   collapsible: boolean;
 }
 
+function isActiveItem(item: SidebarItem): boolean {
+  if (item.type === "group") {
+    return Boolean(item.indexIsCurrent) || item.children.some(isActiveItem);
+  }
+  return item.type === "link" && Boolean(item.isCurrent);
+}
+
 const { item, level, path, collapsible } = Astro.props;
-const hasActiveDescendant = (items: SidebarItem[]): boolean =>
-  items.some((child) =>
-    child.type === "link"
-      ? Boolean(child.isCurrent)
-      : child.type === "group"
-        ? Boolean(child.indexIsCurrent) || hasActiveDescendant(child.children)
-        : false,
-  );
-const hasCurrentDescendant = hasActiveDescendant(item.children);
-const isActive = Boolean(item.indexIsCurrent) || hasCurrentDescendant;
-const isCurrent = Boolean(item.indexIsCurrent) && !hasCurrentDescendant;
+const Icon = level === 0 && !collapsible && sectionIcons.get(item.label);
+const hasCurrentDescendant = collapsible && item.children.some(isActiveItem);
+const isActive = item.indexIsCurrent || hasCurrentDescendant;
+const isCurrent = collapsible && item.indexIsCurrent && !hasCurrentDescendant;
 const badge = typeof item.badge === "string" ? item.badge : item.badge?.text;
 const Group = collapsible ? "details" : "div";
 const Heading = collapsible ? "summary" : "h2";
@@ -37,7 +56,8 @@ const Heading = collapsible ? "summary" : "h2";
   <Heading
     class:list={[!collapsible && "group-heading", isCurrent && "current"]}
   >
-    {item.indexHref ? (
+    {Icon && <Icon class="sidebar-icon" aria-hidden="true" />}
+    {collapsible && item.indexHref ? (
       <a
         href={item.indexHref}
         aria-current={isCurrent ? "page" : undefined}

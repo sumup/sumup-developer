@@ -13,22 +13,24 @@ import {
 
 import { components } from "../components";
 import { headingComponents } from "@components/nimbus/HeadingPermalink";
+import BrandLogo from "@components/nimbus/BrandLogo.astro";
+import { assistants } from "@lib/agentSetup";
 import DocsLayout from "../layouts/DocsLayout.astro";
-import { addDocsHome } from "../utils/docsSidebar";
 
 export const prerender = true;
 export const getStaticPaths = getDocsStaticPaths;
 
 const { entry, Content, headings, markdownUrl, ogImageUrl } =
   await getDocsPageProps(Astro);
+const sdk = /^tools\/sdks\/([^/]+)$/.exec(entry.id)?.[1];
+const assistant = assistants.find(
+  ({ slug }) => entry.id === `agent-setup/${slug}`,
+);
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const { sidebar: sidebarEnabled, tableOfContents: tocEnabled } =
   await getRouteFlags(entry);
 const sidebar = sidebarEnabled
-  ? await getSidebar(currentPath, {
-      collection: entry.collection,
-      transform: ({ tree }) => addDocsHome(tree, currentPath),
-    })
+  ? await getSidebar(currentPath, { collection: entry.collection })
   : false;
 const breadcrumbs = await getBreadcrumbs(currentPath, {
   collection: entry.collection,
@@ -63,5 +65,20 @@ const toc =
   entryId={entry.id}
   links={entry.data.links}
 >
+  <Fragment slot="title-icon">
+    {sdk && <BrandLogo group="sdks" logo={sdk} size={32} />}
+    {assistant && <BrandLogo logo={assistant.logo} size={32} />}
+    {entry.id === "ai-features/agent-skills" && (
+      <BrandLogo logo="agent-skills" size={32} />
+    )}
+    {entry.id === "ai-features/mcp-server" && (
+      <a
+        href="https://modelcontextprotocol.io/"
+        aria-label="Model Context Protocol project homepage"
+      >
+        <BrandLogo logo="mcp" size={32} />
+      </a>
+    )}
+  </Fragment>
   <Content components={{ ...components, ...headingComponents }} />
 </DocsLayout>

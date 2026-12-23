@@ -2,7 +2,7 @@
 title: Get started
 description: Choose a SumUp payment integration, set up a sandbox merchant, and make your first online or in-person test payment.
 sidebar:
-  order: 0
+  label: Choose your integration
 tableOfContents:
   maxHeadingLevel: 2
 ---
@@ -18,7 +18,7 @@ Choose the payment experience you want to build, then follow its integration gui
 | Send customers to a ready-made payment page | [Hosted Checkout](/online-payments/checkouts/hosted-checkout/) — create a checkout on your server and redirect the customer to SumUp. |
 | Keep checkout on your website               | [Payment Widget](/online-payments/checkouts/card-widget/) — embed SumUp’s payment form and let it collect payment details.            |
 | Offer an accelerated wallet checkout        | [Swift Checkout](/online-payments/checkouts/swift-checkout/) — add Apple Pay and Google Pay to your website.                          |
-| Add payments to an e-commerce platform      | [Plugins](/online-payments/plugins/) — use an integration for WooCommerce, PrestaShop, Wix, Medusa, or Vendure.                       |
+| Add payments to an e-commerce platform      | [Plugins](/plugins/) — use an integration for WooCommerce, PrestaShop, Wix, Medusa, or Vendure.                                       |
 
 For a first website integration, start with Hosted Checkout. Choose the Payment Widget when you need an embedded form. To charge returning customers, build on the widget with [saved cards and recurring payments](/online-payments/guides/tokenization-with-payment-sdk/).
 
@@ -42,9 +42,9 @@ You can try Cloud API pairing and payments without a physical reader using [Virt
 
 ## Choose your credentials
 
-- **Your own merchant account:** use an [API key](/tools/authorization/api-keys/) for server-to-server API calls.
-- **Other merchants connect to your application:** use [OAuth 2.0](/tools/authorization/oauth/) so each merchant can grant access.
-- **In-person integrations:** follow your integration guide to configure an [affiliate key](/tools/authorization/affiliate-keys/) and any required permissions. An affiliate key identifies your integration; it does not replace API authorization or SDK merchant login.
+- **Your own merchant account:** use an [API key](/developer-resources/authorization/api-keys/) for server-to-server API calls.
+- **Other merchants connect to your application:** use [OAuth 2.0](/developer-resources/authorization/oauth/) so each merchant can grant access.
+- **In-person integrations:** follow your integration guide to configure an [affiliate key](/developer-resources/authorization/affiliate-keys/) and any required permissions. An affiliate key identifies your integration; it does not replace API authorization or SDK merchant login.
 
 Keep secret API keys and OAuth client secrets on your server. Create online checkouts there, then let Hosted Checkout, the Payment Widget, or an SDK collect payment details.
 
@@ -54,4 +54,4 @@ Follow your chosen integration guide, then use the [online payment testing guide
 
 Use a unique reference for each payment attempt. Verify the final payment result before fulfilling an order, and handle repeated callbacks without fulfilling the same order twice.
 
-For backend API calls, use a [server-side SDK](/tools/sdks/) or explore the [API reference](/api/). If you work with a coding assistant, [set up SumUp skills and MCP tools](/tools/ai/setup/) to give it current integration guidance.
+For backend API calls, use a [server-side SDK](/tools/sdks/) or explore the [API reference](/api/). If you work with a coding assistant, [set up SumUp skills and MCP tools](/agent-setup/) to give it current integration guidance.

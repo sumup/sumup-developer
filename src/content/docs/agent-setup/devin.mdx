@@ -1,0 +1,48 @@
+---
+title: Set up SumUp in Devin
+description: Make SumUp documentation available to your cloud sessions.
+sidebar:
+  label: Devin
+  order: 14
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Add a documentation server
+
+1. In Devin, open **Customize** > **MCPs**.
+2. Add a custom server for yourself. Enter `sumup-docs` as the name and `SumUp developer documentation` as the description.
+3. Select **HTTP** and enter `https://mcp.sumup.com/docs/mcp` as the server URL.
+4. Select **Add**, then **Test tools**. Check that Devin lists `search_pages` and `get_page`.
+
+See [Devin's MCP guide](https://docs.devin.ai/work-with-devin/mcp) for server scopes and connection settings.
+
+## Test the connection
+
+Start a new session and ask your assistant to find a guide.
+
+```text
+Use sumup-docs to find the SumUp checkout testing guide and link to it.
+```
+
+Your assistant should return the [checkout testing guide](/online-payments/testing/). This connection only reads public documentation and requires no SumUp sign-in.
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="docs" />
+
+## Example prompts
+
+These prompts use public documentation. You can try them without a SumUp account.
+
+```text wrap
+Use sumup-docs to find the Hosted Checkout guide. Draft an implementation plan with separate tasks for the frontend and backend.
+```
+
+```text wrap
+Use sumup-docs to compare our webhook handler with the documented checkout events. List any missing tests.
+```
+
+```text wrap
+Use sumup-docs to prepare a pull request checklist for testing online payments in a sandbox.
+```

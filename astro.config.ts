@@ -49,28 +49,28 @@ const head = defineNimbusConfig({
   ],
   sidebar: {
     defaultCollapsed: true,
+    indexDisplay: "overview-leaf",
     items: [
-      { label: "Get started", link: "/get-started/" },
+      {
+        label: "Get started",
+        items: [{ label: "Home", link: "/" }, "get-started", "agent-setup"],
+      },
       {
         label: "In-person Payments",
-        segment: "terminal-payments",
-        landing: "/terminal-payments/",
-        items: [{ autogenerate: { directory: "terminal-payments" } }],
+        autogenerate: { directory: "terminal-payments" },
       },
       {
         label: "Online Payments",
-        segment: "online-payments",
-        landing: "/online-payments/",
-        items: [{ autogenerate: { directory: "online-payments" } }],
+        autogenerate: { directory: "online-payments" },
       },
+      { label: "AI features", autogenerate: { directory: "ai-features" } },
       {
         label: "Developer Resources",
-        autogenerate: { directory: "tools" },
+        autogenerate: { directory: "developer-resources" },
       },
-      {
-        label: "Resources",
-        autogenerate: { directory: "resources" },
-      },
+      { label: "Tools", autogenerate: { directory: "tools" } },
+      { label: "Plugins", autogenerate: { directory: "plugins" } },
+      { label: "Resources", autogenerate: { directory: "resources" } },
     ],
   },
   head: [

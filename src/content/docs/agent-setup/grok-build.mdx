@@ -1,0 +1,45 @@
+---
+title: Set up SumUp in Grok Build
+description: Add SumUp in the Agents Window or the terminal.
+sidebar:
+  label: Grok Build
+  order: 6
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the Grok Build plugin
+
+In the Agents Window, import `https://github.com/sumup/sumup-ai` under **Dashboard** > **Plugins & MCPs**. Install **SumUp** from **Customize** and sign in when prompted. See the [Grok Build team marketplace instructions](https://docs.grok.com/build/agents-window/plugins#add-a-team-marketplace).
+
+In the Terminal UI, install the SumUp plugin from its `grok/` directory:
+
+```bash
+grok plugin install 'sumup/sumup-ai#grok' --trust
+```
+
+Start a new session, open `/mcps`, select **SumUp**, and press **i** to sign in through your browser.
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" terminal />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to compare Hosted Checkout with the Payment Widget for an online store with a custom cart.
+```
+
+```text wrap
+Use sumup-docs to find the steps for testing a checkout in a sandbox. Link to the relevant guides.
+```
+
+```text wrap
+Use SumUp MCP to look up checkout CHECKOUT_ID and summarize the result without making any changes.
+```

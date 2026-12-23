@@ -152,6 +152,7 @@ const toc = headings === false ? [] : headings;
           {!hideTitle && (
             <header class="page-heading">
               <div class="title-row">
+                <slot name="title-icon" />
                 <h1 id="_top" data-pagefind-meta="title">
                   {title}
                 </h1>
@@ -311,6 +312,12 @@ const toc = headings === false ? [] : headings;
     flex-wrap: wrap;
     gap: var(--cui-spacings-kilo);
     align-items: center;
+  }
+
+  .title-row h1:not(:first-child) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .page-heading h1 {

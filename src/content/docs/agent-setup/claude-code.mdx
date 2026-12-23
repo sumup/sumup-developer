@@ -1,0 +1,75 @@
+---
+title: Set up SumUp in Claude Code
+description: Install the plugin from your shell or a Claude Code session.
+sidebar:
+  label: Claude Code
+  order: 2
+---
+
+import AgentPlatformAccess from "@components/nimbus/AgentPlatformAccess.astro";
+
+## Install the Claude Code plugin
+
+Run these commands in your terminal:
+
+```bash
+claude plugin marketplace add sumup/sumup-ai
+claude plugin install sumup@sumup
+claude plugin list
+```
+
+You can also run `/plugin marketplace add sumup/sumup-ai` and `/plugin install sumup@sumup` inside Claude Code.
+
+Open `/plugin` to confirm SumUp is installed. Follow the install summary's reload instructions, then open `/mcp` and authenticate the SumUp server in your browser.
+
+See the [Claude Code plugin documentation](https://code.claude.com/docs/en/discover-plugins).
+
+## Connect Claude Code directly
+
+Skip this step if the plugin or extension already configured the SumUp server.
+
+Add the server from your terminal:
+
+```bash
+claude mcp add --transport http --scope user sumup https://mcp.sumup.com/mcp
+claude mcp list
+```
+
+Open Claude Code, run `/mcp`, and select the SumUp server to authenticate in your browser. The `user` scope makes the connection available across your projects.
+
+See the [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp).
+
+## Connect only to public documentation
+
+To search guides without signing in, configure `sumup-docs` instead of installing the plugin. Run these commands in your terminal.
+
+```bash
+claude mcp add --transport http --scope user sumup-docs https://mcp.sumup.com/docs/mcp
+claude mcp list
+```
+
+Ask your assistant to use `sumup-docs` to find the [checkout testing guide](/online-payments/testing/). It should return a link to the guide.
+
+## Verify account access
+
+After signing in, ask your assistant to run the SumUp `whoami` tool. Check that the connected identity and permissions match your account. If the tool is unavailable, see [MCP troubleshooting](/ai-features/mcp-server/#troubleshooting).
+
+## SumUp platform access
+
+<AgentPlatformAccess mode="plugin" terminal />
+
+## Example prompts
+
+The examples use the SumUp skills, public documentation, and account tools in that order. For the last prompt, sign in and replace `CHECKOUT_ID` with a checkout ID you can access.
+
+```text wrap
+Use the SumUp skills to trace the payment flow in this repository. Where could a retry cause a duplicate order?
+```
+
+```text wrap
+Use sumup-docs to find the webhook guide. Compare its recommendations with my handler and suggest tests for repeated events.
+```
+
+```text wrap
+Use SumUp MCP to retrieve checkout CHECKOUT_ID and explain its status without changing anything.
+```
