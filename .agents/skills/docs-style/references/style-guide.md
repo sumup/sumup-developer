@@ -109,7 +109,7 @@ When in doubt, match these:
 - [Get started](https://developer.sumup.com/get-started/)
 - [Hosted Checkout](https://developer.sumup.com/online-payments/checkouts/hosted-checkout/)
 - [Response handling](https://developer.sumup.com/online-payments/guides/response-handling/)
-- [API keys](https://developer.sumup.com/tools/authorization/api-keys/)
+- [API keys](https://developer.sumup.com/developer-resources/authorization/api-keys/)
 
 ---
 
