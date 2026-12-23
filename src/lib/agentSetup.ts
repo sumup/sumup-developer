@@ -1,7 +1,7 @@
 export const agentSetupPrompt =
   "Read https://developer.sumup.com/start.md and help me set up SumUp for my AI assistant.";
 
-export const workflows = ["Terminal", "IDE", "Desktop", "Cloud"] as const;
+type Workflow = "Terminal" | "IDE" | "Desktop" | "Cloud";
 
 export const assistants = [
   {
@@ -137,6 +137,6 @@ export const assistants = [
   name: string;
   slug: string;
   logo: string;
-  workflows: (typeof workflows)[number][];
+  workflows: Workflow[];
   description: string;
 }[];
