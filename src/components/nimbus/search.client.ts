@@ -5,7 +5,11 @@ interface PagefindResultData {
   url: string;
   excerpt?: string;
   meta?: { title?: string };
-  sub_results?: Array<{ title?: string; url?: string }>;
+  sub_results?: Array<{ title?: string; url?: string; excerpt?: string }>;
+}
+
+interface PageResult extends SearchResult {
+  subResults?: SearchResult[];
 }
 
 interface PagefindApi {
@@ -17,7 +21,7 @@ interface PagefindApi {
 
 let pagefind: PagefindApi | undefined;
 
-async function search(query: string): Promise<SearchResult[]> {
+async function search(query: string): Promise<PageResult[]> {
   if (!pagefind) {
     const base = new URL(
       import.meta.env.BASE_URL ?? "/",
@@ -33,16 +37,31 @@ async function search(query: string): Promise<SearchResult[]> {
     response.results.slice(0, 10).map((result) => result.data()),
   );
 
-  return results.map((result) => ({
-    title: result.meta?.title ?? "Untitled",
-    url: result.url,
-    snippet: result.excerpt,
-    subResults: result.sub_results
-      ?.filter((item): item is Required<(typeof result.sub_results)[number]> =>
-        Boolean(item.title && item.url),
-      )
-      .map((item) => ({ title: item.title, url: item.url })),
-  }));
+  return results.map((page) => {
+    const matches = new Map<string, SearchResult>();
+    const sections = page.sub_results ?? [];
+    const intro = sections.some((section) => section.title === "Overview")
+      ? "Introduction"
+      : "Overview";
+    for (const section of sections) {
+      if (!section.url || !section.title || !section.excerpt) continue;
+      // Pagefind uses #_top for matches in the page introduction.
+      const url = section.url === page.url + "#_top" ? page.url : section.url;
+      if (matches.has(url)) continue;
+      matches.set(url, {
+        title: url === page.url ? intro : section.title,
+        url,
+        snippet: section.excerpt,
+      });
+      if (matches.size === 3) break;
+    }
+    return {
+      title: page.meta?.title ?? "Untitled",
+      url: page.url,
+      snippet: page.excerpt,
+      subResults: [...matches.values()],
+    };
+  });
 }
 
 type SearchDialog = HTMLDialogElement & { openSearch?: () => void };
@@ -78,7 +97,7 @@ function bindGlobalListeners() {
 
 export function initSearchDialog(
   element: HTMLElement,
-  searchQuery: (query: string) => Promise<SearchResult[]> = search,
+  searchQuery: (query: string) => Promise<PageResult[]> = search,
 ) {
   const dialog = element as SearchDialog;
   const input = dialog.querySelector<HTMLInputElement>("[data-search-input]");
@@ -99,64 +118,94 @@ export function initSearchDialog(
   };
 
   const options = () =>
-    Array.from(results.querySelectorAll<HTMLElement>("[role='option']"));
+    Array.from(results.querySelectorAll<HTMLAnchorElement>('[role="option"]'));
 
-  const setActive = (index: number) => {
+  const setActive = (index: number, scroll = false) => {
     const items = options();
+    items[activeIndex]?.setAttribute("aria-selected", "false");
     activeIndex = Math.max(-1, Math.min(index, items.length - 1));
-    items.forEach((item, itemIndex) => {
-      item.toggleAttribute("data-highlighted", itemIndex === activeIndex);
-    });
     const active = items[activeIndex];
     if (active) {
+      active.setAttribute("aria-selected", "true");
       input.setAttribute("aria-activedescendant", active.id);
-      active.scrollIntoView({ block: "nearest" });
+      if (scroll) active.scrollIntoView({ block: "nearest" });
     } else {
       input.removeAttribute("aria-activedescendant");
     }
   };
 
   const clear = () => {
-    options().forEach((option) => option.remove());
+    results.replaceChildren(empty);
+    results.scrollTop = 0;
     input.setAttribute("aria-expanded", "false");
     setActive(-1);
   };
 
-  const makeLink = (title: string, href: string) => {
-    const link = document.createElement("a");
-    link.href = href;
-    link.textContent = title;
-    return link;
-  };
+  const renderGroup = (
+    page: PageResult,
+    index: number,
+    terms: RegExp | null,
+  ) => {
+    const group = document.createElement("div");
+    group.setAttribute("role", "group");
+    const label = document.createElement("p");
+    label.className = "search-page";
+    label.id = `search-page-${index}`;
+    label.textContent = page.title;
+    group.setAttribute("aria-labelledby", label.id);
+    group.append(label);
 
-  const renderResult = (result: SearchResult, index: number) => {
-    const option = document.createElement("div");
-    option.id = `search-result-${index}`;
-    option.className = "search-result";
-    option.setAttribute("role", "option");
-    const link = makeLink(result.title, result.url);
-    option.append(link);
+    const matches = page.subResults?.length ? page.subResults : [page];
+    matches.forEach((match, position) => {
+      const link = document.createElement("a");
+      link.id = `search-result-${index}-${position}`;
+      link.className = "search-result";
+      link.href = match.url;
+      link.tabIndex = -1;
+      link.setAttribute("role", "option");
+      link.setAttribute("aria-selected", "false");
 
-    if (result.snippet) {
-      const snippet = document.createElement("p");
-      snippet.innerHTML = result.snippet;
-      option.append(snippet);
-    }
+      const title = document.createElement("span");
+      title.id = link.id + "-title";
+      title.className = "search-title";
+      const parts = terms ? match.title.split(terms) : [match.title];
+      parts.forEach((text, i) => {
+        if (i % 2 === 0) {
+          title.append(text);
+        } else {
+          const mark = document.createElement("mark");
+          mark.textContent = text;
+          title.append(mark);
+        }
+      });
+      link.setAttribute("aria-labelledby", title.id);
+      link.append(title);
 
-    if (result.subResults?.length) {
-      const subResults = document.createElement("div");
-      subResults.className = "search-sub-results";
-      result.subResults
-        .slice(0, 3)
-        .forEach((item) => subResults.append(makeLink(item.title, item.url)));
-      option.append(subResults);
-    }
-
-    option.addEventListener("click", (event) => {
-      if (!(event.target as Element | null)?.closest("a")) link.click();
+      if (match.snippet) {
+        const snippet = document.createElement("span");
+        snippet.id = link.id + "-snippet";
+        snippet.className = "search-snippet";
+        snippet.innerHTML = match.snippet;
+        link.setAttribute("aria-describedby", snippet.id);
+        link.append(snippet);
+      }
+      group.append(link);
     });
-    return option;
+    return group;
   };
+
+  results.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch" || !(event.target instanceof Element))
+        return;
+      const link = event.target.closest<HTMLAnchorElement>('[role="option"]');
+      if (link && link.getAttribute("aria-selected") !== "true") {
+        setActive(options().indexOf(link));
+      }
+    },
+    { signal },
+  );
 
   const runSearch = async (query: string, id: number) => {
     clear();
@@ -167,9 +216,13 @@ export function initSearchDialog(
       if (signal.aborted || id !== requestId) return;
       empty.hidden = found.length > 0;
       empty.textContent = found.length ? "" : "No results found.";
-      found.forEach((result, index) =>
-        results.append(renderResult(result, index)),
+      // Pagefind marks excerpts, but returns headings as plain text.
+      const words = query.match(/[\p{L}\p{N}_]+/gu);
+      const terms = words ? new RegExp(`(${words.join("|")})`, "iu") : null;
+      found.forEach((page, index) =>
+        results.append(renderGroup(page, index, terms)),
       );
+      if (found.length) setActive(0);
       input.setAttribute("aria-expanded", String(found.length > 0));
     } catch {
       if (signal.aborted || id !== requestId) return;
@@ -182,6 +235,7 @@ export function initSearchDialog(
     "input",
     () => {
       invalidateSearch();
+      setActive(-1);
       const id = requestId;
       timer = setTimeout(() => {
         const query = input.value.trim();
@@ -202,15 +256,17 @@ export function initSearchDialog(
       if (event.key === "Escape") {
         event.preventDefault();
         dialog.close();
+      } else if (event.target !== input || event.isComposing) {
+        return;
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
-        setActive(activeIndex + 1);
+        setActive(activeIndex + 1, true);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
-        setActive(activeIndex - 1);
+        setActive(Math.max(0, activeIndex - 1), true);
       } else if (event.key === "Enter" && activeIndex >= 0) {
         event.preventDefault();
-        options()[activeIndex]?.querySelector<HTMLAnchorElement>("a")?.click();
+        options()[activeIndex]?.click();
       }
     },
     { signal },
