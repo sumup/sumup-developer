@@ -4,12 +4,11 @@ import { apiReference } from "./src/lib/api/reference";
 import { publishAgentDiscovery } from "./scripts/publish-agent-discovery.mjs";
 
 import cloudflare from "@astrojs/cloudflare";
-import externalLinks from "./src/plugins/satteri/external-links";
-import tableScroll from "./src/plugins/satteri/table-scroll";
 import react from "@astrojs/react";
 import nimbus, {
   defineConfig as defineNimbusConfig,
 } from "@cloudflare/nimbus-docs";
+import { externalLinks, tableScroll } from "@cloudflare/nimbus-docs/markdown";
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 
@@ -210,10 +209,17 @@ export default defineConfig({
   integrations: [
     react(),
     nimbus(head, {
-      mdx: { optimize: { ignoreElementNames: ["h2", "h3", "h4"] } },
+      mdx: { optimize: { ignoreElementNames: ["a", "h2", "h3", "h4"] } },
       markdown: {
         componentMap: await markdownComponents(),
-        hastPlugins: [externalLinks, tableScroll],
+        hastPlugins: [
+          // MarkdownLink supplies the new-tab description and a decorative CSS arrow.
+          externalLinks({
+            internalHosts: ["developer.sumup.com"],
+            arrow: null,
+          }),
+          tableScroll(),
+        ],
       },
       sitemap: {
         // Custom tag archives set noindex outside Nimbus's content collections.
