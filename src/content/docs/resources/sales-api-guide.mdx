@@ -65,17 +65,13 @@ curl --request POST \
   }'
 ```
 
-Search returns summary rows. To retrieve the items and other details for a sale, use its `id` with the [Get a sale](/api/sales/get/) operation.
+Search returns summary rows. Use the `id` from a list or search result to retrieve the items and other details for a single sale.
 
 ## Choose an Operation
 
-| Goal                                                   | Operation                                                                 | Notes                                                 |
-| ------------------------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------- |
-| List recent sales without filters                      | [`GET /v1.0/merchants/{merchant_code}/sales`](/api/sales/list/)           | Results are ordered by most recent event.             |
-| Find sales within a date range or by status or channel | [`POST /v1.0/merchants/{merchant_code}/sales/search`](/api/sales/search/) | Results are ordered by sale close date, newest first. |
-| Retrieve one sale                                      | [`GET /v1.0/merchants/{merchant_code}/sales/{sale_id}`](/api/sales/get/)  | Use the sale ID from a list or search result.         |
+<ApiOperations coordinates={["api:ListSalesV10", "api:SearchSalesV10", "api:GetSaleV10"]} />
 
-Use search for a scheduled sync that needs a date window or filters. Use list when you need to browse recent results without filters.
+Use **List sales** to browse recent sales without filters, ordered by the most recent event. For a scheduled sync, use **Search sales** to filter by date range, status, or channel. Search returns sales by close date, newest first.
 
 ## Build a Reliable Sync
 

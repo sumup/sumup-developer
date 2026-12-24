@@ -48,20 +48,13 @@ const applePaymentRequest = {
 ```
 
 3. Initiate an [Apple Pay session](https://developer.apple.com/documentation/apple_pay_on_the_web/applepaysession/2320659-applepaysession) and call the [begin method](https://developer.apple.com/documentation/apple_pay_on_the_web/applepaysession/1778001-begin)
-4. Listen for the `onvalidatemerchant` callback and collect the validation URL from the event. Create the following payload and pass the validation URL you received from Apple as the `target` value:
+4. When `onvalidatemerchant` fires, send the event’s `validationURL` to your server. Create the merchant session on your server using the checkout ID and these fields.
 
-```json
-{
-  "target": "https://apple-pay-gateway.apple.com/paymentservices/startSession",
-  "context": "your_domain_name"
-}
-```
+<ApiFields coordinate="api:CreateApplePaySession" fields={["target", "context"]} />
 
-and initiate a merchant session by calling
+Replace the sample URL and hostname with the values for your session. For cURL, replace `<token>` with your secret API key or OAuth access token.
 
-```http
-PUT https://api.sumup.com/v0.2/checkouts/${checkoutId}/apple-pay-session
-```
+<ApiExample coordinate="api:CreateApplePaySession" response={false} />
 
 5. Use the response from the previous step to complete merchant validation with the [`completeMerchantValidation`](https://developer.apple.com/documentation/apple_pay_on_the_web/applepaysession/1778015-completemerchantvalidation/) method.
 

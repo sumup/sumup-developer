@@ -245,11 +245,7 @@ A successful request returns HTTP `200` with a response like this. `MERCHANT_TOK
 }
 ```
 
-| Field          | Meaning                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `access_token` | The secret value to pass to the integration. Treat it as an opaque string; do not parse it or depend on its format. |
-| `token_type`   | Always `Bearer`.                                                                                                    |
-| `expires_in`   | The remaining token lifetime in seconds when SumUp creates the response.                                            |
+<ApiFields coordinate="api:CreateMerchantToken.response.200" fields={["access_token", "token_type", "expires_in"]} />
 
 The examples make the SumUp request; your application's endpoint must enforce user access before running them:
 

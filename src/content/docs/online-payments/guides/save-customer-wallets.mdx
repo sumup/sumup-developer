@@ -977,58 +977,11 @@ Set `credentials_on_file.usage` as follows:
 
 ## Remove the saved card
 
-Stop billing when the customer cancels a subscription. If the customer removes the saved card from their account, [deactivate the payment instrument](/api/customers/deactivate-payment-instrument/). The API returns `204 No Content` and the token can no longer be charged.
+Stop billing when the customer cancels a subscription. If the customer removes a card, deactivate it using their customer ID and the saved payment instrument token. In the cURL authorization header, replace `<token>` with your secret API key.
 
-<CodeGroup title="Deactivate the saved card">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl -X DELETE https://api.sumup.com/v0.1/customers/CUSTOMER_ID/payment-instruments/PAYMENT_INSTRUMENT_TOKEN \
-      -H "Authorization: Bearer $SUMUP_API_KEY"
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    await client.customers.deactivatePaymentInstrument("CUSTOMER_ID", savedToken);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    await client.Customers.DeactivatePaymentInstrumentAsync("CUSTOMER_ID", savedToken);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    client.customers().deactivatePaymentInstrument("CUSTOMER_ID", savedToken);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    err := client.Customers.DeactivatePaymentInstrument(ctx, "CUSTOMER_ID", savedToken)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    client.customers.deactivate_payment_instrument("CUSTOMER_ID", saved_token)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    client.customers()
-        .deactivate_payment_instrument("CUSTOMER_ID", saved_token)
-        .await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="PHP">
-    ```php
-    $sumup->customers()->deactivatePaymentInstrument('CUSTOMER_ID', $savedToken);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    client.customers.deactivate_payment_instrument(customer_id: "CUSTOMER_ID", token: saved_token)
-    ```
-  </CodeGroupItem>
-</CodeGroup>
+<ApiExample coordinate="api:DeactivatePaymentInstrument" response={false} />
+
+The API returns `204 No Content`. You can no longer charge the saved card using that token.
 
 ## Common mistakes
 

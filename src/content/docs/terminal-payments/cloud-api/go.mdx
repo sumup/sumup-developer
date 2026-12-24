@@ -150,20 +150,11 @@ To generate a pairing code on the Go reader:
 
 <Steps>
 
-1. Send the pairing code and a name for the reader to the [Create Reader endpoint](/api/readers/create). The `id` in the response is the reader ID you use to start payments.
+1. Send the pairing code from the reader and a name for the reader. Replace the example merchant code with your own. For cURL, replace `<token>` with your secret API key or OAuth access token.
 
-   ```bash
-   curl -X POST \
-     https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers \
-     -H "Authorization: Bearer $SUMUP_API_KEY" \
-     -H 'Content-Type: application/json' \
-     -d '{
-           "pairing_code": "4WLFDSBF",
-           "name": "Frontdesk"
-         }'
-   ```
+   <ApiExample coordinate="api:CreateReader" response={["id", "name", "status"]} />
 
-2. Verify pairing confirmation on the reader screen. It appears for a short while, after which the reader returns to the idle screen.
+2. Check that the reader confirms pairing before it returns to the idle screen. Use the `id` from the response as the reader ID in subsequent requests.
 
 </Steps>
 
@@ -310,58 +301,9 @@ The transaction may not be available immediately after the go-checkout request. 
 
 ### List Connected Readers
 
-List all readers connected to your merchant account.
+List the readers for your merchant account. Use the reader's `id` to identify it in later requests.
 
-<CodeGroup title="List Connected Readers">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers \
-      -H "Authorization: Bearer $SUMUP_API_KEY"
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    const readers = await client.readers.list(merchantCode)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    var readers = await client.Readers.ListAsync(merchantCode);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    var readers = client.readers().list(merchantCode);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    readers, err := client.Readers.List(ctx, merchantCode)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    readers = await client.readers.list(merchant_code)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    let readers = client.readers().list(&merchant_code).await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
-
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    readers = client.readers.list(merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"))
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
-
-Read the [List API endpoint documentation](/api/readers/list) for details on the API request, examples, and parameter descriptions.
+<ApiExample coordinate="api:ListReaders" response={["items.id", "items.name", "items.status"]} />
 
 ## Unpairing Go Reader
 

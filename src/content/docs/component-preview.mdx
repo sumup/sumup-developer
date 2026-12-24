@@ -59,3 +59,21 @@ console.log("Ready");
 ## A long heading with a section link that wraps on a narrow screen
 
 Use this heading to check the section link on a phone.
+
+## API reference
+
+Use these operations to create a checkout and check its status.
+
+<ApiOperations coordinates={["api:CreateCheckout", "api:GetCheckout"]} />
+
+### Request fields
+
+See the [Hosted Checkout setting](api.ref:api:CreateCheckout.hosted_checkout.enabled) and the redirect URL in the checkout request.
+
+<ApiFields coordinate="api:CreateCheckout" fields={["hosted_checkout.enabled", "redirect_url"]} />
+
+### Request and response
+
+Compare the request examples and check the checkout ID in the response.
+
+<ApiExample coordinate="api:CreateCheckout" samples={["curl", "python"]} response={["id", "status"]} />

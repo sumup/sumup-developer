@@ -45,7 +45,7 @@ Use the [Apple Pay test amounts](/online-payments/testing/#apple-pay) to create 
 
 ## Create a Hosted Checkout
 
-Send a request to the [Create a checkout endpoint](/api/checkouts/create) with `hosted_checkout.enabled` set to `true`. If you want the success page to link back to your website, include `redirect_url` at the same time.
+[Create a checkout](/api/checkouts/create/) with [`hosted_checkout.enabled`](api.ref:api:CreateCheckout.hosted_checkout.enabled) set to `true`. To link back to your website from the success page, include [`redirect_url`](api.ref:api:CreateCheckout.redirect_url) in the same request.
 
 <CodeGroup title="Create a Hosted Checkout">
   <CodeGroupItem label="cURL">
@@ -225,7 +225,7 @@ The response includes the hosted checkout configuration and the URL you send the
 
 ## Redirect Customers to the Hosted Page
 
-Use the `hosted_checkout_url` returned by the API as the payment page URL in your application.
+Use the [`hosted_checkout_url`](api.ref:api:CreateCheckout.response.201.hosted_checkout_url) from the response as the payment page URL in your application.
 
 - Redirect the customer there immediately after checkout creation.
 - Or store the URL and present it later in your own flow, for example in an order confirmation page or email.
