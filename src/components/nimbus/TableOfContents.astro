@@ -11,7 +11,8 @@ interface Props {
   editUrl?: string;
 }
 
-const { headings, mobile = false, editUrl } = Astro.props;
+const { mobile = false, editUrl } = Astro.props;
+const headings = Astro.props.headings.filter((heading) => heading.slug);
 ---
 
 {mobile ? (
@@ -20,7 +21,7 @@ const { headings, mobile = false, editUrl } = Astro.props;
     <select id="mobile-toc-select" data-mobile-toc-select>
       <option value="_top">Overview</option>
       {headings.map((heading) => (
-        <option value={heading.slug}>
+        <option value={heading.href ?? heading.slug} data-href={heading.href}>
           {`${" ".repeat(Math.max(0, heading.depth - 2))}${heading.text}`}
         </option>
       ))}
@@ -33,7 +34,10 @@ const { headings, mobile = false, editUrl } = Astro.props;
       <ul>
         {headings.map((heading) => (
           <li style={`--toc-depth: ${Math.max(0, heading.depth - 2)}`}>
-            <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+            <a
+              href={heading.href ?? `#${heading.slug}`}
+              data-toc-link={heading.href ? undefined : heading.slug}
+            >
               {heading.text}
             </a>
           </li>

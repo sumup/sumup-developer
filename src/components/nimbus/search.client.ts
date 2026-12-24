@@ -1,4 +1,5 @@
-import { mount } from "@cloudflare/nimbus-docs/client";
+import { shortcuts } from "./shortcuts";
+import { mount, onShortcut } from "@cloudflare/nimbus-docs/client";
 import type { SearchResult } from "@cloudflare/nimbus-docs/types";
 
 interface PagefindResultData {
@@ -64,10 +65,7 @@ function bindGlobalListeners() {
     getDialog()?.openSearch?.();
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") {
-      return;
-    }
+  onShortcut(shortcuts.search, (event) => {
     const dialog = getDialog();
     if (!dialog) return;
     event.preventDefault();
@@ -105,7 +103,7 @@ export function initSearchDialog(
     const items = options();
     activeIndex = Math.max(-1, Math.min(index, items.length - 1));
     items.forEach((item, itemIndex) => {
-      item.toggleAttribute("data-highlighted", itemIndex === activeIndex);
+      item.setAttribute("aria-selected", String(itemIndex === activeIndex));
     });
     const active = items[activeIndex];
     if (active) {
@@ -117,41 +115,33 @@ export function initSearchDialog(
   };
 
   const clear = () => {
-    options().forEach((option) => option.remove());
+    results.replaceChildren(empty);
     input.setAttribute("aria-expanded", "false");
     setActive(-1);
   };
 
-  const makeLink = (title: string, href: string) => {
-    const link = document.createElement("a");
-    link.href = href;
-    link.textContent = title;
-    return link;
-  };
-
-  const renderResult = (result: SearchResult, index: number) => {
+  const renderOption = (result: SearchResult, id: string, sub = false) => {
     const option = document.createElement("div");
-    option.id = `search-result-${index}`;
-    option.className = "search-result";
+    option.id = id;
+    option.className = sub
+      ? "search-result search-sub-result"
+      : "search-result";
     option.setAttribute("role", "option");
-    const link = makeLink(result.title, result.url);
+    option.setAttribute("aria-selected", "false");
+    const link = document.createElement("a");
+    link.href = result.url;
+    link.textContent = result.title;
+    link.id = id + "-title";
+    link.tabIndex = -1;
+    option.setAttribute("aria-labelledby", link.id);
     option.append(link);
-
     if (result.snippet) {
       const snippet = document.createElement("p");
+      snippet.id = id + "-snippet";
       snippet.innerHTML = result.snippet;
+      option.setAttribute("aria-describedby", snippet.id);
       option.append(snippet);
     }
-
-    if (result.subResults?.length) {
-      const subResults = document.createElement("div");
-      subResults.className = "search-sub-results";
-      result.subResults
-        .slice(0, 3)
-        .forEach((item) => subResults.append(makeLink(item.title, item.url)));
-      option.append(subResults);
-    }
-
     option.addEventListener("click", (event) => {
       if (!(event.target as Element | null)?.closest("a")) link.click();
     });
@@ -167,9 +157,23 @@ export function initSearchDialog(
       if (signal.aborted || id !== requestId) return;
       empty.hidden = found.length > 0;
       empty.textContent = found.length ? "" : "No results found.";
-      found.forEach((result, index) =>
-        results.append(renderResult(result, index)),
-      );
+      found.forEach((result, index) => {
+        const id = `search-result-${index}`;
+        const group = document.createElement("div");
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-labelledby", id + "-title");
+        group.append(renderOption(result, id));
+        // Pagefind can also return the page heading as a section.
+        const seen = new Set([result.url, result.url + "#_top"]);
+        let count = 0;
+        for (const section of result.subResults ?? []) {
+          if (seen.has(section.url)) continue;
+          seen.add(section.url);
+          group.append(renderOption(section, `${id}-${count}`, true));
+          if (++count === 3) break;
+        }
+        results.append(group);
+      });
       input.setAttribute("aria-expanded", String(found.length > 0));
     } catch {
       if (signal.aborted || id !== requestId) return;
@@ -202,12 +206,20 @@ export function initSearchDialog(
       if (event.key === "Escape") {
         event.preventDefault();
         dialog.close();
+      } else if (event.target !== input || event.isComposing) {
+        return;
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
         setActive(activeIndex + 1);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
         setActive(activeIndex - 1);
+      } else if (event.key === "Home" && activeIndex >= 0) {
+        event.preventDefault();
+        setActive(0);
+      } else if (event.key === "End" && activeIndex >= 0) {
+        event.preventDefault();
+        setActive(options().length - 1);
       } else if (event.key === "Enter" && activeIndex >= 0) {
         event.preventDefault();
         options()[activeIndex]?.querySelector<HTMLAnchorElement>("a")?.click();

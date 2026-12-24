@@ -45,13 +45,11 @@ export default function Callout({
       <div className="sumup-callout__icon">
         <Icon aria-hidden="true" size="24" />
       </div>
-      <span className="visually-hidden">{config.iconLabel}</span>
+      {title !== config.iconLabel && (
+        <span className="visually-hidden">{config.iconLabel}</span>
+      )}
       <div className="sumup-callout__content">
-        {title && (
-          <p className="sumup-callout__title" aria-hidden="true">
-            {title}
-          </p>
-        )}
+        {title && <p className="sumup-callout__title">{title}</p>}
         {children}
       </div>
     </div>
