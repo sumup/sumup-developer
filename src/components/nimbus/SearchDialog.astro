@@ -1,86 +1,113 @@
 ---
+import { isSingleKey, shortcutLabel } from "@cloudflare/nimbus-docs/client";
+import { Search } from "@sumup-oss/icons";
 import { shortcuts } from "./shortcuts";
+
+const singles = Object.values(shortcuts).filter(isSingleKey).map(shortcutLabel);
 ---
 
 <dialog
-  class="search-dialog"
-  data-search-dialog
+  data-slot="search-dialog"
+  data-dialog
   aria-label="Search documentation"
+  data-search-dialog
 >
   <div class="search-panel">
-    <div class="search-field">
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path
-          d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        ></path>
-      </svg>
-      <input
-        data-search-input
-        role="combobox"
-        aria-label="Search documentation"
-        aria-expanded="false"
-        aria-haspopup="listbox"
-        aria-autocomplete="list"
-        aria-controls="search-results"
-        type="search"
-        placeholder="Search documentation…"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <button type="button" data-search-close aria-label="Close search">
-        Esc
-      </button>
+    <div class="search-content">
+      <div class="search-field">
+        <Search size="16" aria-hidden="true" />
+        <input
+          data-search-input
+          role="combobox"
+          aria-label="Search documentation"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          aria-controls="search-listbox"
+          type="text"
+          placeholder="Search documentation…"
+          autocomplete="off"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="none"
+        />
+        <button type="button" data-dialog-close aria-label="Close search">
+          Esc
+        </button>
+      </div>
+      <div class="search-body">
+        <p data-search-empty role="status">
+          Type to search…
+        </p>
+        <!-- Hidden while it has no options: an empty listbox is invalid. -->
+        <div
+          data-search-results
+          role="listbox"
+          id="search-listbox"
+          aria-label="Results"
+          aria-orientation="vertical"
+          hidden
+        ></div>
+      </div>
     </div>
-    <div data-search-results role="listbox" id="search-results">
-      <p data-search-empty>Type to search…</p>
-    </div>
+
     <footer>
       <span>↑↓ navigate</span>
       <span>↵ select</span>
       <span>Esc close</span>
-      <label>
-        <input type="checkbox" data-nb-shortcuts-toggle /> Single-key shortcuts
-        ({shortcuts.filterSidebar}, {shortcuts.previousPage},{" "}
-        {shortcuts.nextPage})
-      </label>
+      {singles.length > 0 && (
+        <label>
+          <input type="checkbox" checked data-nb-shortcuts-toggle />
+          Single-key shortcuts
+          <span dir="ltr" aria-hidden="true">
+            {singles.join(" ")}
+          </span>
+        </label>
+      )}
     </footer>
   </div>
 </dialog>
 
 <script>
+  import "./dialog.client";
+  import "./dialog-close.client";
   import "./search.client";
   import "./shortcuts.client";
 </script>
 
 <style>
-  .search-dialog {
-    width: min(38rem, calc(100% - 2rem));
-    max-height: none;
-    margin: min(12dvh, 6rem) auto auto;
+  dialog {
+    width: min(36rem, calc(100% - 2 * var(--cui-spacings-mega)));
+    margin: 10vh auto auto;
     padding: 0;
-    color: var(--cui-fg-normal);
-    background: transparent;
-    border: 0;
+    color: var(--cui-fg-subtle);
+    background: var(--cui-bg-subtle);
+    border: 1px solid var(--cui-border-normal);
+    border-radius: var(--cui-border-radius-byte);
+    box-shadow: 0 1rem 2rem
+      color-mix(in srgb, var(--cui-bg-overlay) 25%, transparent);
+    font-size: var(--cui-compact-s-font-size);
+    line-height: var(--cui-compact-s-line-height);
   }
 
-  .search-dialog::backdrop {
-    background: rgb(0 0 0 / 55%);
-    backdrop-filter: blur(2px);
+  dialog::backdrop {
+    background: var(--cui-bg-overlay);
+  }
+
+  .search-panel,
+  .search-content {
+    display: flex;
+    flex-direction: column;
   }
 
   .search-panel {
-    display: flex;
-    flex-direction: column;
-    max-height: calc(88dvh - 1rem);
+    max-height: 70vh;
+  }
+
+  .search-content {
     overflow: hidden;
     background: var(--cui-bg-normal);
-    border: 1px solid var(--cui-border-normal);
-    border-radius: var(--cui-border-radius-mega);
-    box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+    border-bottom: 1px solid var(--cui-border-divider);
   }
 
   .search-field {
@@ -91,13 +118,6 @@ import { shortcuts } from "./shortcuts";
     border-bottom: 1px solid var(--cui-border-divider);
   }
 
-  .search-field svg {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--cui-fg-subtle);
-  }
-
   .search-field input {
     min-width: 0;
     flex: 1;
@@ -105,133 +125,114 @@ import { shortcuts } from "./shortcuts";
     background: transparent;
     border: 0;
     outline: 0;
+    font-size: var(--cui-body-s-font-size);
+    line-height: var(--cui-body-s-line-height);
+  }
+
+  .search-field input::placeholder {
+    color: var(--cui-fg-subtle);
   }
 
   .search-field button {
-    padding: 0.1rem 0.4rem;
-    color: var(--cui-fg-subtle);
+    padding: 0 var(--cui-spacings-byte);
+    color: inherit;
     background: var(--cui-bg-subtle);
     border: 1px solid var(--cui-border-subtle);
     border-radius: var(--cui-border-radius-bit);
     cursor: pointer;
-    font-size: var(--cui-body-s-font-size);
   }
 
-  [data-search-results] {
-    max-height: 28rem;
-    overscroll-behavior: contain;
-    scroll-padding-block: var(--cui-spacings-byte);
+  .search-field button:hover {
+    color: var(--cui-fg-normal);
+    background: var(--cui-bg-subtle-hovered);
+  }
+
+  .search-body {
+    min-height: min(10rem, 25vh);
     overflow-y: auto;
     padding: var(--cui-spacings-byte);
   }
 
   [data-search-empty] {
-    margin: var(--cui-spacings-exa) 0;
-    color: var(--cui-fg-subtle);
+    margin: 0;
+    padding: var(--cui-spacings-tera) 0;
+    font-size: var(--cui-body-s-font-size);
     text-align: center;
   }
 
-  .search-panel label {
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cui-spacings-byte) var(--cui-spacings-mega);
+    padding: var(--cui-spacings-kilo) var(--cui-spacings-mega);
+  }
+
+  label {
     display: flex;
     align-items: center;
-    gap: var(--cui-spacings-byte);
+    gap: var(--cui-spacings-bit);
     margin-inline-start: auto;
+    accent-color: var(--cui-bg-accent-strong);
   }
 
-  .search-panel footer {
-    flex-wrap: wrap;
-    display: flex;
-    gap: var(--cui-spacings-kilo);
-    padding: var(--cui-spacings-byte) var(--cui-spacings-mega);
-    color: var(--cui-fg-subtle);
-    background: var(--cui-bg-subtle);
-    font-size: var(--cui-body-s-font-size);
+  label span {
+    font-family: var(--cui-font-stack-mono);
   }
 
-  @media (max-width: 38rem) {
-    .search-panel footer span {
-      display: none;
-    }
-  }
-
-  [data-search-results] :global([role="group"] + [role="group"]) {
-    margin-top: var(--cui-spacings-byte);
-    padding-top: var(--cui-spacings-byte);
-    border-top: 1px solid var(--cui-border-divider);
-  }
-
-  :global(.search-result) {
-    display: grid;
-    grid-template-columns: 1.25rem minmax(0, 1fr) 1rem;
-    column-gap: var(--cui-spacings-byte);
-    padding: var(--cui-spacings-byte) var(--cui-spacings-kilo);
-    border-radius: var(--cui-border-radius-byte);
-    overflow-wrap: anywhere;
+  [data-search-results] :global([role="option"]) {
     cursor: pointer;
   }
 
-  :global(.search-result::before) {
-    content: "";
-    width: 1.25rem;
-    height: 1.25rem;
-    background: var(--cui-fg-subtle);
-    mask: url("@sumup-oss/icons/file_24.svg") center / contain no-repeat;
+  [data-search-results]
+    :global([role="option"]:is(:hover, [data-highlighted])) {
+    background: var(--cui-bg-normal-hovered);
   }
 
-  :global(.search-result > a) {
-    color: var(--cui-fg-normal);
-    font-weight: var(--cui-font-weight-semibold);
+  :global(.search-result) {
+    padding: var(--cui-spacings-byte);
+    border-radius: var(--cui-border-radius-byte);
+  }
+
+  [data-search-results] :global(a) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     text-decoration: none;
   }
 
-  :global(.search-result p) {
-    grid-column: 2;
+  :global(.search-title) {
+    color: var(--cui-fg-normal);
+    font-size: var(--cui-body-s-font-size);
+    line-height: var(--cui-body-s-line-height);
+    font-weight: var(--cui-font-weight-semibold);
+  }
+
+  :global(.search-snippet) {
     display: -webkit-box;
-    margin-top: var(--cui-spacings-bit);
     overflow: hidden;
-    color: var(--cui-fg-subtle);
-    font-size: var(--cui-compact-s-font-size);
+    margin: var(--cui-spacings-bit) 0 0;
     line-height: var(--cui-body-s-line-height);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
 
-  :global(.search-result mark) {
+  :global(.search-snippet mark) {
     color: var(--cui-fg-normal);
     background: var(--cui-bg-highlight);
-    border-radius: var(--cui-border-radius-bit);
   }
 
-  :global(.search-sub-result) {
-    font-size: var(--cui-body-s-font-size);
-    line-height: var(--cui-body-s-line-height);
+  :global(.search-section) {
+    margin-inline-start: var(--cui-spacings-mega);
+    padding-block: var(--cui-spacings-bit);
+    padding-inline-start: var(--cui-spacings-kilo);
+    border-inline-start: 1px solid var(--cui-border-normal);
+    border-start-end-radius: var(--cui-border-radius-byte);
+    border-end-end-radius: var(--cui-border-radius-byte);
   }
 
-  :global(.search-sub-result::before) {
-    content: "#" / "";
-    mask: none;
-    background: none;
-    color: var(--cui-fg-subtle);
-    text-align: center;
-  }
-
-  :global(.search-sub-result > a) {
-    font-weight: var(--cui-font-weight-regular);
-  }
-
-  :global(.search-result:hover),
-  :global(.search-result[aria-selected="true"]) {
-    background: var(--cui-bg-subtle);
-  }
-
-  :global(.search-result[aria-selected="true"]) {
-    outline: 1px solid var(--cui-fg-subtle);
-    outline-offset: -1px;
-  }
-
-  :global(.search-result[aria-selected="true"]::after) {
-    content: "↵" / "";
-    grid-area: 1 / 3;
-    color: var(--cui-fg-subtle);
+  :global(.search-section-title) {
+    color: inherit;
   }
 </style>

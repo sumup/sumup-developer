@@ -1,4 +1,5 @@
 ---
+import { shortcutLabel } from "@cloudflare/nimbus-docs/client";
 import { shortcuts } from "./shortcuts";
 import type { SidebarItem } from "@cloudflare/nimbus-docs/types";
 import MobileNavigation from "./MobileNavigation.astro";
@@ -56,13 +57,20 @@ const activeSection = pathname.startsWith("/api")
       <button
         class="search-trigger"
         type="button"
+        data-slot="search-trigger"
         data-search-trigger
         aria-label="Search documentation"
         data-nb-shortcut-for={shortcuts.search}
       >
         <Search size="24" aria-hidden="true" />
         <span>Search</span>
-        <kbd data-nb-shortcut-hint={shortcuts.search}>Ctrl K</kbd>
+        <kbd
+          aria-hidden="true"
+          dir="ltr"
+          data-nb-shortcut-hint={shortcuts.search}
+        >
+          {shortcutLabel(shortcuts.search)}
+        </kbd>
       </button>
       <a
         href="https://me.sumup.com/settings/developer"
