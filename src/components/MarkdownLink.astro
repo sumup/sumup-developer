@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a">;
+
+const {
+  class: className,
+  "aria-describedby": description,
+  ...attrs
+} = Astro.props;
+const newTab = attrs.target === "_blank";
+const describedBy = newTab
+  ? [description, "external-link-new-tab-description"].filter(Boolean).join(" ")
+  : description;
+---
+
+<a
+  {...attrs}
+  class:list={[className, { "external-link": newTab }]}
+  aria-describedby={describedBy}
+>
+  <slot />
+</a>

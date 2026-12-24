@@ -6,6 +6,7 @@ import {
 } from "@cloudflare/nimbus-docs/runtime";
 import slugify from "@sindresorhus/slugify";
 import { Anchor, Body } from "@sumup-oss/circuit-ui";
+import MarkdownLink from "@components/MarkdownLink.astro";
 import { headingComponents } from "@components/nimbus/HeadingPermalink";
 import StandaloneLayout from "../../layouts/StandaloneLayout.astro";
 
@@ -28,7 +29,7 @@ const { entry, Content, markdownUrl } = await getCollectionPageProps(
   <div data-pagefind-body>
     <article class="post">
       <div class="docs-content">
-        <Content components={headingComponents} />
+        <Content components={{ ...headingComponents, a: MarkdownLink }} />
       </div>
     </article>
     <Body size="s" color="subtle" className="meta">

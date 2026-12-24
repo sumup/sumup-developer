@@ -1,6 +1,7 @@
 ---
 import Button from "@components/Button";
 import ChangelogPagination from "@components/ChangelogPagination";
+import MarkdownLink from "@components/MarkdownLink.astro";
 import NestedContent from "@cloudflare/nimbus-docs/components/NestedContent.astro";
 import RssIcon from "@components/RssIcon";
 import { archiveTitle, type ChangelogArchive } from "@lib/changelog";
@@ -116,7 +117,7 @@ const posts = await Promise.all(
             headingLevel={headingLevel}
             sourceUrl={getEntryHref(id)}
           >
-            <Content />
+            <Content components={{ a: MarkdownLink }} />
           </NestedContent>
         </article>
       </div>

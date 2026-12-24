@@ -12,6 +12,7 @@ import {
 } from "@cloudflare/nimbus-docs/runtime";
 
 import { components } from "../components";
+import MarkdownLink from "@components/MarkdownLink.astro";
 import { headingComponents } from "@components/nimbus/HeadingPermalink";
 import BrandLogo from "@components/nimbus/BrandLogo.astro";
 import { assistants } from "@lib/agentSetup";
@@ -80,5 +81,7 @@ const toc =
       </a>
     )}
   </Fragment>
-  <Content components={{ ...components, ...headingComponents }} />
+  <Content
+    components={{ ...components, ...headingComponents, a: MarkdownLink }}
+  />
 </DocsLayout>

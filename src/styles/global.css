@@ -88,7 +88,7 @@ button {
   transform: translateY(0);
 }
 
-a.external-link::after {
+a.external-link:not(:has(> img))::after {
   content: " \2197" / "";
 }
 

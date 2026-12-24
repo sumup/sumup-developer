@@ -52,6 +52,12 @@ npm run dev
 
 Open `http://localhost:3000` in a browser. Most content and component changes appear without restarting the server.
 
+### Review a guide in the browser
+
+With `npm run dev` running, open a local guide and click **Review**, or press **Command+Shift+E** on macOS or **Ctrl+Shift+E** on Windows and Linux. The first activation reloads the page. [Nimbus review mode](https://nimbus-docs.com/writing/review-mode/) saves changes directly to the local Markdown or MDX file. Click **Reviewing** to leave the editor and check the Git diff before committing.
+
+Use [the component preview](http://localhost:3000/component-preview/) to try tabs, steps, callouts and code groups. Edit custom component implementations and computed values in source.
+
 ## Validate Changes
 
 Run the checks that match your change before opening a pull request:
