@@ -4,6 +4,7 @@ import { Tabs, TabItem } from "@components/nimbus";
 import MarkdownContent from "@components/MarkdownContent.astro";
 import LRGrid from "./LRGrid.astro";
 import SectionHeading from "./SectionHeading.astro";
+import Authorization from "./Authorization.astro";
 import Schema from "./Schema.astro";
 import Example from "./Example.astro";
 import CodeSamples from "./CodeSamples.astro";
@@ -25,42 +26,7 @@ const bodyExists =
     {page.descriptionHtml && (
       <MarkdownContent set:html={page.descriptionHtml} />
     )}
-    {page.auth.length > 0 && (
-      <section class="authorization">
-        <SectionHeading as="h2">Authorization</SectionHeading>
-        <p>
-          {page.auth.some((alternative) => alternative.length === 0)
-            ? "Authentication is optional. When provided, use one of:"
-            : page.auth.length > 1
-              ? "Use one of the following alternatives:"
-              : "Required authentication:"}
-        </p>
-        <ul>
-          {page.auth.map((alternative) => (
-            <li>
-              {alternative.length === 0
-                ? "No authentication"
-                : alternative.map((scheme, i) => (
-                    <>
-                      {i > 0 && " and "}
-                      <code>{scheme.scheme}</code>
-                      {scheme.scopes.length > 0 && (
-                        <>
-                          {" "}
-                          with scopes{" "}
-                          {scheme.scopes.map((scope) => (
-                            <code>{scope}</code>
-                          ))}
-                        </>
-                      )}
-                    </>
-                  ))}
-            </li>
-          ))}
-        </ul>
-        <a href="/resources/authorization/">Authorization guide</a>
-      </section>
-    )}
+    {page.auth.length > 0 && <Authorization alternatives={page.auth} />}
     {page.parameters.map((group) => (
       <Schema
         fields={group.fields}
@@ -168,16 +134,6 @@ const bodyExists =
     display: flex;
     flex-direction: column;
     gap: var(--cui-spacings-giga);
-  }
-  .authorization p {
-    margin-block: var(--cui-spacings-byte);
-  }
-  .authorization ul {
-    padding-left: var(--cui-spacings-giga);
-    margin-block: var(--cui-spacings-byte);
-  }
-  .authorization code + code {
-    margin-left: var(--cui-spacings-byte);
   }
   .examples {
     position: relative;
