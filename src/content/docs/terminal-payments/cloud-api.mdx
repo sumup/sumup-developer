@@ -103,8 +103,11 @@ process must be restarted.
 
 <Steps>
 
-1. Send a request to the [Create Reader endpoint](/api/readers/create).
-2. Verify pairing confirmation on the reader screen. It appears for a short while, after which the reader returns to the idle screen.
+1. Send the pairing code from the reader and a name for the reader. Replace the example merchant code with your own. For cURL, replace `<token>` with your secret API key or OAuth access token.
+
+   <ApiExample coordinate="api:CreateReader" response={["id", "name", "status"]} />
+
+2. Check that the reader confirms pairing before it returns to the idle screen. Use the `id` from the response as the reader ID in subsequent requests.
 
 </Steps>
 
@@ -153,120 +156,11 @@ Read the [Create Checkout API endpoint documentation](/api/readers/create-checko
 
 ### Initiate Transaction
 
-Starting the transaction on the device is asynchronous.
+Use your merchant code and the reader ID from pairing to start a payment. To receive payment results, set [`return_url`](api.ref:api:CreateReaderCheckout.return_url) to your public HTTPS webhook URL. Omit it if you don’t use webhooks.
 
-<CodeGroup title="Initiate Transaction">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl -X POST \
-      https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/checkout \
-      -H "Authorization: Bearer $SUMUP_API_KEY" \
-      -H 'Content-Type: application/json' \
-      -d '{
-            "total_amount": {"currency": "EUR", "value": 1500}
-          }'
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    const checkout = await client.readers.checkouts.create(merchantCode, readerId, {
-      total_amount: {
-        currency: "EUR",
-        value: 1500,
-      },
-    });
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    var checkout = await client.Readers.Checkouts.CreateAsync(
-        merchantCode,
-        readerId,
-        new CreateReaderCheckoutRequest
-        {
-            TotalAmount = new CreateReaderCheckoutRequestTotalAmount
-            {
-                Currency = "EUR",
-                Value = 1500,
-            },
-        });
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequest;
-    import com.sumup.sdk.models.readers.checkouts.CreateReaderCheckoutRequestTotalAmount;
+<ApiExample coordinate="api:CreateReaderCheckout" />
 
-    var checkout = client.readers().checkouts().create(
-        merchantCode,
-        readerId,
-        CreateReaderCheckoutRequest.builder()
-            .totalAmount(
-                CreateReaderCheckoutRequestTotalAmount.builder()
-                    .currency("EUR")
-                    .value(1500L)
-                    .build()
-            )
-            .build()
-    );
-    ```
-
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    checkout, err := client.Readers.Checkouts.Create(ctx, merchantCode, readerID, sumup.ReaderCheckoutsCreateParams{
-        TotalAmount: sumup.CreateReaderCheckoutRequestTotalAmount{
-            Currency: "EUR",
-            Value:    1500,
-        },
-    })
-    ```
-
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    checkout = client.readers.checkouts.create(
-        merchant_code,
-        reader_id,
-        total_amount={"currency": "EUR", "value": 1500},
-    )
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    use sumup::resources::readers::checkouts::{CreateRequest, CreateRequestTotalAmount};
-
-    let body = CreateRequest::builder()
-        .total_amount(CreateRequestTotalAmount::builder().currency("EUR").value(1_500).build())
-        .build();
-    let checkout = client.readers().checkouts().create(&merchant_code, &reader_id, body).await?;
-    ```
-
-  </CodeGroupItem>
-  <CodeGroupItem label="PHP">
-    ```php
-    $checkout = $sumup->readers()->checkouts()->create($merchantCode, $readerId, [
-        'total_amount' => ['currency' => 'EUR', 'value' => 1500],
-    ]);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
-
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    checkout = client.readers.checkouts.create(
-      merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
-      reader_id: "READER_ID",
-      body: {
-        total_amount: {currency: "EUR", value: 1500}
-      }
-    )
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
+A `201` response means the reader checkout was accepted. Save `data.client_transaction_id` to match the payment with the [transaction result](#receive-transaction-results).
 
 Important notes:
 
@@ -274,24 +168,9 @@ Important notes:
 - After the checkout is accepted, the system has 60 seconds to start the payment on the target device. During this time, any other checkout for the same device will be rejected.
 - To attribute payments to your integration, include `app_id` and `key` in the optional `affiliate` object. See [Affiliate Keys](/resources/authorization/affiliate-keys/#example-usage).
 
-Read the [Create Checkout API endpoint documentation](/api/readers/create-checkout) for details on the API request, examples, and parameter descriptions.
-
 ### Receive Transaction Results
 
-Because the checkout is asynchronous, the API response only confirms that the checkout was accepted—not that the payment succeeded. To receive the final result, pass a `return_url` when creating the checkout. SumUp sends an HTTPS `POST` request to that URL once the transaction reaches a final state.
-
-```bash
-curl -X POST \
-  https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/checkout \
-  -H "Authorization: Bearer $SUMUP_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-        "total_amount": {"currency": "EUR", "value": 1500},
-        "return_url": "https://example.com/sumup/webhook"
-      }'
-```
-
-The `return_url` must use HTTPS and be publicly reachable.
+If you supplied a `return_url` when you created the checkout, SumUp sends an HTTPS `POST` request to that URL when the transaction finishes. Wait for a successful payment result before marking the order as paid.
 
 #### Webhook Payload
 
@@ -327,66 +206,11 @@ Do not display `failure_reason` directly to customers. Choose an appropriate cus
 
 ### Terminate Transaction
 
-Stops the current transaction on the target device.
-This process is asynchronous, and the actual termination may take some time to be performed on the device.
+Request termination of the current transaction on the reader. The reader can take some time to stop the transaction.
 
-<CodeGroup title="Terminate Transaction">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl -X POST \
-      https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/terminate \
-      -H "Authorization: Bearer $SUMUP_API_KEY"
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    await client.readers.checkouts.terminate(merchantCode, readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    await client.Readers.Checkouts.TerminateAsync(merchantCode, readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    client.readers().checkouts().terminate(merchantCode, readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    err := client.Readers.Checkouts.Terminate(ctx, merchantCode, readerID)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    client.readers.checkouts.terminate(merchant_code, reader_id)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    client.readers().checkouts().terminate(&merchant_code, &reader_id).await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="PHP">
-    ```php
-    $sumup->readers()->checkouts()->terminate($merchantCode, $readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
+<ApiExample coordinate="api:CreateReaderTerminate" response={false} />
 
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    client.readers.checkouts.terminate(
-      merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
-      reader_id: "READER_ID"
-    )
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
+A `202 Accepted` response means SumUp sent the termination request to the reader.
 
 Important notes:
 
@@ -394,8 +218,6 @@ Important notes:
 - This action is only possible if the device is waiting for cardholder action: waiting for card, waiting for PIN, etc.
   There is no confirmation of the termination.
 - If a transaction is successfully terminated and `return_url` has been provided on Checkout, the transaction status is sent as `failed` to the provided URL. See [Receive Transaction Results](#receive-transaction-results).
-
-Read the [Terminate Checkout API endpoint documentation](/api/readers/terminate-checkout) for details on the API request, examples, and parameter descriptions.
 
 ### Reader Settings (Menu Lock)
 
@@ -407,147 +229,15 @@ Menu lock applies to Solo readers running firmware **3.3.44.0 or higher**. Solo 
 
 Send a `PATCH` request to enable or disable menu lock and set the passcode. The reader must be online. A `200` response means the reader applied the update.
 
-The SDK examples use an authenticated client and the merchant code and reader ID from pairing. In Go, import `github.com/sumup/sumup-go/secret` for the passcode value.
+To enable menu lock, replace the example passcode with your own four-digit passcode.
 
-<CodeGroup title="Update Reader Settings">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl -X PATCH \
-      https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/settings \
-      -H "Authorization: Bearer $SUMUP_API_KEY" \
-      -H 'Content-Type: application/json' \
-      -d '{
-            "menu_lock": {
-              "enabled": true,
-              "passcode": "1234"
-            }
-          }'
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    const settings = await client.readers.settings.update(merchantCode, readerId, {
-      menu_lock: {
-        enabled: true,
-        passcode: "1234",
-      },
-    });
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    var settings = await client.Readers.Settings.UpdateAsync(
-        merchantCode,
-        readerId,
-        new UpdateReaderSettingsRequest
-        {
-            MenuLock = new UpdateReaderSettingsRequestMenuLock
-            {
-                Enabled = true,
-                Passcode = "1234",
-            },
-        });
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    import com.sumup.sdk.models.readers.settings.UpdateReaderSettingsRequest;
-    import com.sumup.sdk.models.readers.settings.UpdateReaderSettingsRequestMenuLock;
-
-    var settings = client.readers().settings().update(
-        merchantCode,
-        readerId,
-        UpdateReaderSettingsRequest.builder()
-            .menuLock(UpdateReaderSettingsRequestMenuLock.builder()
-                .enabled(true)
-                .passcode("1234")
-                .build())
-            .build()
-    );
-    ```
-
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    settings, err := client.Readers.Settings.Update(ctx, merchantCode, readerID, sumup.ReaderSettingsUpdateParams{
-        MenuLock: sumup.UpdateReaderSettingsRequestMenuLock{
-            Enabled:  new(true),
-            Passcode: new(secret.New("1234")),
-        },
-    })
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    settings = client.readers.settings.update(
-        merchant_code,
-        reader_id,
-        menu_lock={
-            "enabled": True,
-            "passcode": "1234",
-        },
-    )
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    let settings = client.readers().settings().update(
-        &merchant_code,
-        &reader_id,
-        sumup::resources::readers::settings::UpdateRequest::builder()
-            .menu_lock(
-                sumup::resources::readers::settings::UpdateRequestMenuLock::builder()
-                    .enabled(true)
-                    .passcode(sumup::secret::Secret::new("1234"))
-                    .build(),
-            )
-            .build(),
-    ).await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="PHP">
-    ```php
-    $settings = $sumup->readers()->settings()->update($merchantCode, $readerId, [
-        'menu_lock' => [
-            'enabled' => true,
-            'passcode' => '1234',
-        ],
-    ]);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
-
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    settings = client.readers.settings.update(
-      merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
-      reader_id: "READER_ID",
-      body: {menu_lock: {enabled: true, passcode: "1234"}}
-    )
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
-
-Example response:
-
-```json
-{
-  "data": {
-    "status": "applied",
-    "menu_lock": {
-      "enabled": true,
-      "passcode": "1234"
-    }
-  }
-}
-```
+<ApiExample coordinate="api:UpdateReaderSettings" />
 
 The `menu_lock` object in the response contains only the fields you sent.
 
-`menu_lock` is required and must include at least one of `enabled` or `passcode`. Omitted fields keep their current values. `passcode` is a 4-digit numeric string, for example `"1234"`. When you enable menu lock on a reader that does not already have a passcode, include `passcode` in that same request.
+Include at least one of the following fields in `menu_lock`. Omitted fields keep their current values. If the reader has no passcode, set one in the same request that enables menu lock.
+
+<ApiFields coordinate="api:UpdateReaderSettings" fields={["menu_lock.enabled", "menu_lock.passcode"]} />
 
 If the reader is offline, the update is rejected with `422` and error type `READER_OFFLINE`. If the reader does not acknowledge the update in time, the response is `504` with error type `READER_ACTION_TIMEOUT`. If the reader cannot apply the update, the response is `422` with error type `READER_ACTION_FAILED`.
 
@@ -555,76 +245,7 @@ If the reader is offline, the update is rejected with `422` and error type `READ
 
 Retrieve the menu lock settings for a reader.
 
-<CodeGroup title="Get Reader Settings">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl \
-      https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers/$READER_ID/settings \
-      -H "Authorization: Bearer $SUMUP_API_KEY"
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    const settings = await client.readers.settings.get(merchantCode, readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    var settings = await client.Readers.Settings.GetAsync(merchantCode, readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    var settings = client.readers().settings().get(merchantCode, readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    settings, err := client.Readers.Settings.Get(ctx, merchantCode, readerID)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    settings = client.readers.settings.get(merchant_code, reader_id)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    let settings = client.readers().settings().get(&merchant_code, &reader_id).await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="PHP">
-    ```php
-    $settings = $sumup->readers()->settings()->get($merchantCode, $readerId);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
-
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    settings = client.readers.settings.get(
-      merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"),
-      reader_id: "READER_ID"
-    )
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
-
-Example response:
-
-```json
-{
-  "data": {
-    "menu_lock": {
-      "enabled": true,
-      "passcode": "1234"
-    }
-  }
-}
-```
+<ApiExample coordinate="api:GetReaderSettings" />
 
 When the reader is online, the response is the settings reported by the device. When the reader is offline, the response is the last saved menu lock, which can differ from the configuration currently on the device. If the reader is offline and no settings have been saved, the response is `404`.
 
@@ -634,58 +255,9 @@ On the Solo reader, when menu lock is enabled, opening the menu prompts for the 
 
 ### List Connected Readers
 
-List all readers connected to your merchant account.
+List the readers for your merchant account. Use the reader's `id` to identify it in later requests.
 
-<CodeGroup title="List Connected Readers">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl https://api.sumup.com/v0.1/merchants/$SUMUP_MERCHANT_CODE/readers \
-      -H "Authorization: Bearer $SUMUP_API_KEY"
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    const readers = await client.readers.list(merchantCode)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    var readers = await client.Readers.ListAsync(merchantCode);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    var readers = client.readers().list(merchantCode);
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    readers, err := client.Readers.List(ctx, merchantCode)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    readers = client.readers.list(merchant_code)
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    let readers = client.readers().list(&merchant_code).await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
-
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    readers = client.readers.list(merchant_code: ENV.fetch("SUMUP_MERCHANT_CODE"))
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
-
-Read the [List API endpoint documentation](/api/readers/list) for details on the API request, examples, and parameter descriptions.
+<ApiExample coordinate="api:ListReaders" response={["items.id", "items.name", "items.status"]} />
 
 ### Check Reader Pairing
 

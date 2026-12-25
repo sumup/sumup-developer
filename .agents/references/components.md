@@ -55,3 +55,13 @@ Keep content work within the existing component set where possible. Adding a mis
 The portal also publishes documentation as Markdown. Check [the component mappings](../../src/lib/markdownComponents.ts) when adding or changing a component: essential prose, links, examples, and results must survive conversion. Steps and tabs preserve their authored children; interactive diagrams use shared data to provide a textual sequence.
 
 After website content changes, use the validation matrix in [AGENTS.md](../../AGENTS.md). Preview changed tab, step, or interactive behavior in the browser when relevant. Browser rendering and a successful build do not prove that an API example works against the payment service.
+
+## API reference in guides
+
+Use Nimbus coordinates when a guide should follow the OpenAPI definition. The three global components use the same operation IDs as the API reference and render in Markdown. Check the [component preview](../../src/content/docs/component-preview.mdx) for examples.
+
+- `ApiOperations` takes a literal array of operation coordinates in `coordinates` and lists the methods and paths.
+- `ApiFields` takes a `coordinate` for a request body, parameter group, response or object. Use `fields` to select paths within it.
+- `ApiExample` takes an operation `coordinate`. Omit `samples` for all languages. Set `response` to a list of example fields or `false` to omit the response.
+
+Use literal values so Nimbus can generate Markdown and validate the references at build time. Keep task-specific examples when they need different request values. For an individual field, link by coordinate, for example `[Hosted Checkout setting](api.ref:api:CreateCheckout.hosted_checkout.enabled)`. Check the resolved link in both HTML and Markdown.

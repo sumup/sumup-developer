@@ -1,0 +1,55 @@
+---
+import {
+  exampleResponse,
+  exampleSamples,
+  getApiCoordinate,
+  operationHref,
+  operationOf,
+  sampleLang,
+} from "@cloudflare/nimbus-docs/runtime";
+import Code from "@components/Code/Code.astro";
+import CodeGroup from "@components/Code/CodeGroup.astro";
+import CodeGroupItem from "@components/Code/CodeGroupItem.astro";
+
+interface Props {
+  coordinate: string;
+  samples?: string[];
+  response?: string[] | false;
+}
+
+const operation = operationOf(
+  await getApiCoordinate(Astro, Astro.props.coordinate),
+);
+const href = operationHref(operation, import.meta.env.BASE_URL);
+const samples = exampleSamples(operation, Astro.props.samples);
+const response = exampleResponse(operation, Astro.props.response);
+---
+
+<p>
+  <a href={href}>{operation.title}</a>{" "}
+  <code>
+    {operation.method} {operation.path}
+  </code>
+  {operation.deprecated && " (deprecated)"}
+</p>
+{samples.length > 1 ? (
+  <CodeGroup title={operation.title}>
+    {samples.map((sample) => (
+      <CodeGroupItem label={sample.label}>
+        <Code code={sample.source} lang={sampleLang(sample.lang)} />
+      </CodeGroupItem>
+    ))}
+  </CodeGroup>
+) : (
+  samples[0] && (
+    <Code code={samples[0].source} lang={sampleLang(samples[0].lang)} />
+  )
+)}
+{response && (
+  <>
+    <p>
+      Response <code>{response.status}</code>
+    </p>
+    <Code code={response.source} lang={response.lang} />
+  </>
+)}

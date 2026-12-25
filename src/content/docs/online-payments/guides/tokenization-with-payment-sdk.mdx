@@ -363,67 +363,9 @@ If the previous operation is successful, and the card is stored with the **Save 
 }
 ```
 
-At any time, you can fetch the list of tokenized cards of a customer by
-requesting them via [the list payment instruments](/api/customers/list-payment-instruments) endpoint.
+To list a customer's saved cards, use the same `customer_id` you supplied when you created the customer. In the cURL example, replace `<token>` with your secret API key.
 
-<CodeGroup title="Processing Request with Payment Widget">
-  <CodeGroupItem label="cURL">
-    ```bash
-    curl -X GET \
-      "https://api.sumup.com/v0.1/customers/${CUSTOMER_ID}/payment-instruments" \
-      -H "Authorization: Bearer $SUMUP_API_KEY" \
-      -H "Content-Type: application/json;charset=UTF-8"
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="JavaScript">
-    ```ts
-    const instruments = await client.customers.listPaymentInstruments("MYCUSTOMERID-123");
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label=".NET">
-    ```csharp
-    var instruments = await client.Customers.ListPaymentInstrumentsAsync("MYCUSTOMERID-123");
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Java">
-    ```java
-    var instruments = client.customers().listPaymentInstruments("MYCUSTOMERID-123");
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Go">
-    ```go
-    instruments, err := client.Customers.ListPaymentInstruments(ctx, "MYCUSTOMERID-123")
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Python">
-    ```py
-    instruments = client.customers.list_payment_instruments("MYCUSTOMERID-123")
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Rust">
-    ```rust
-    let instruments = client
-        .customers()
-        .list_payment_instruments("MYCUSTOMERID-123")
-        .await?;
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="PHP">
-    ```php
-    $instruments = $sumup->customers()->listPaymentInstruments('MYCUSTOMERID-123');
-    ```
-  </CodeGroupItem>
-  <CodeGroupItem label="Ruby">
-    ```ruby
-    require "sumup"
-
-    client = SumUp::Client.new(api_key: ENV.fetch("SUMUP_API_KEY"))
-
-    instruments = client.customers.list_payment_instruments(customer_id: "MYCUSTOMERID-123")
-    ```
-
-  </CodeGroupItem>
-</CodeGroup>
+<ApiExample coordinate="api:ListPaymentInstruments" response={["token", "active", "card.last_4_digits"]} />
 
 ## Retrieving Tokenized Card
 

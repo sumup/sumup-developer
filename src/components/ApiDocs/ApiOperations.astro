@@ -1,0 +1,29 @@
+---
+import {
+  getApiCoordinate,
+  operationHref,
+  operationOf,
+} from "@cloudflare/nimbus-docs/runtime";
+import EndpointList from "./EndpointList.astro";
+
+interface Props {
+  coordinates: string[];
+}
+
+const operations = await Promise.all(
+  Astro.props.coordinates.map(async (coordinate) => {
+    const operation = operationOf(await getApiCoordinate(Astro, coordinate));
+    return {
+      label: operation.title,
+      href: operationHref(operation, import.meta.env.BASE_URL),
+      method: operation.method,
+      path: operation.path,
+      deprecated: operation.deprecated,
+    };
+  }),
+);
+---
+
+<div data-prose="off">
+  <EndpointList operations={operations} />
+</div>
