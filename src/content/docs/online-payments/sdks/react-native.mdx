@@ -11,7 +11,7 @@ import Image from "@components/content/Image.astro";
 
 Use the React Native Checkout SDK to accept payments on iOS and Android. Your server creates the checkout. The SDK displays a payment sheet and handles any 3D Secure challenge.
 
-This guide covers the `alpha` release with `checkout()` and `saveCard()`. If you use `0.0.0-alpha.4`, replace the separate initialization and presentation calls when you upgrade. The API can change between alpha releases.
+This guide covers the first beta (`0.1.0-beta.1`). The API can change between beta releases. If you upgrade from an alpha, replace separate initialization and presentation calls with `checkout()` or `saveCard()`. Check `result.status` to handle the outcome.
 
 <Image alt="Payment sheet in a React Native app" src="/img/guides/react_native_payment_sheet.png" width="40%" />
 
@@ -43,7 +43,7 @@ To receive payment updates on your server, include [`return_url`](api.ref:api:Cr
 1. Install the SDK and its native dependencies in your app.
 
 ```bash
-npm install @sumup/react-native-checkout@alpha @react-native-community/netinfo@12 react-native-safe-area-context@5 react-native-webview@17
+npm install @sumup/react-native-checkout@beta @react-native-community/netinfo@12 react-native-safe-area-context@5 react-native-webview@17
 ```
 
 2. For iOS, install the pods from your app's `ios` directory.
@@ -123,7 +123,9 @@ Select **Pay** to open the sheet. Use `result.status` to decide how to continue.
 
 On your server, verify that the checkout status is `PAID` and that the merchant code, amount, and currency match the order. Use [online payment webhooks](/online-payments/webhooks/) to update pending orders. Check the existing order again when the app restarts.
 
-To preload the sheet, call `prepareCheckout({ checkoutId })` from `useSumUp()`. When the result has `status: "ready"`, call its `present()` method once. Preparing another sheet invalidates the previous session.
+Use `dismiss()` from `useSumUp()` to cancel setup, discard a prepared sheet, or close the active sheet. Before submission, the pending call returns `canceled`. During processing, it returns `unconfirmed`. Closing the sheet does not reverse a payment.
+
+To preload the sheet, call `prepareCheckout({ checkoutId })` from `useSumUp()`. When the result has `status: "ready"`, call its `present()` method once. Preparing another sheet invalidates the previous session. Call `session.dismiss()` to dismiss only that session.
 
 ## Optional integrations
 
