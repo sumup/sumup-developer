@@ -1,0 +1,89 @@
+---
+import type { ApiOperationPage } from "@cloudflare/nimbus-docs/api";
+import MarkdownContent from "@components/MarkdownContent.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  alternatives: ApiOperationPage["auth"];
+}
+
+const { alternatives } = Astro.props;
+// The same scheme can appear in alternatives with different required scopes.
+const schemes = new Map(
+  alternatives.flat().map((scheme) => [scheme.scheme, scheme]),
+);
+---
+
+<section class="authorization">
+  <SectionHeading as="h2">Authorization</SectionHeading>
+  <p>
+    {alternatives.some((alternative) => alternative.length === 0)
+      ? "Authentication is optional."
+      : alternatives.length > 1
+        ? "Use one of the following alternatives."
+        : "Authentication is required."}
+  </p>
+  <ul>
+    {alternatives.map((alternative) => (
+      <li>
+        {alternative.length === 0
+          ? "No authentication"
+          : alternative.map((scheme, i) => (
+              <>
+                {i > 0 && " and "}
+                <code>{scheme.label ?? scheme.scheme}</code>
+                {scheme.httpScheme && <span> ({scheme.httpScheme})</span>}
+                {scheme.headerName && (
+                  <>
+                    {" "}
+                    in the {scheme.in ?? "header"}{" "}
+                    <code>{scheme.headerName}</code>
+                  </>
+                )}
+                {scheme.scopes.length > 0 && (
+                  <>
+                    {" "}
+                    with {scheme.scopes.length === 1 ? "scope" : "scopes"}{" "}
+                    {scheme.scopes.map((scope) => (
+                      <code>{scope}</code>
+                    ))}
+                  </>
+                )}
+              </>
+            ))}
+      </li>
+    ))}
+  </ul>
+  {Array.from(
+    schemes.values(),
+    (scheme) =>
+      (scheme.descriptionHtml || scheme.description) && (
+        <details>
+          <summary>About {scheme.label ?? scheme.scheme}</summary>
+          {scheme.descriptionHtml ? (
+            <MarkdownContent set:html={scheme.descriptionHtml} />
+          ) : (
+            <p>{scheme.description}</p>
+          )}
+        </details>
+      ),
+  )}
+  <a href="/resources/authorization/">Authorization guide</a>
+</section>
+<style>
+  p,
+  ul,
+  details {
+    margin-block: var(--cui-spacings-byte);
+  }
+  ul {
+    padding-inline-start: var(--cui-spacings-giga);
+  }
+  code + code {
+    margin-inline-start: var(--cui-spacings-byte);
+  }
+  summary {
+    cursor: pointer;
+    font-weight: var(--cui-font-weight-semibold);
+  }
+</style>
