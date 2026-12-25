@@ -1,210 +1,183 @@
 ---
 title: React Native Checkout SDK
-description: Create checkouts on your server and show a payment sheet in your React Native app using a public merchant key.
+description: Collect card and wallet payments in a React Native app and verify the result on your server.
 sidebar:
   order: 107
   hidden: true
 ---
 
 import Callout from "@components/content/Callout";
+import Image from "@components/content/Image.astro";
 
-import Image from '@components/content/Image.astro';
+Use the React Native Checkout SDK to accept payments on iOS and Android. Your server creates the checkout. The SDK displays a payment sheet and handles any 3D Secure challenge.
 
-The React Native Checkout SDK displays a payment sheet in your mobile app. Your server creates the checkout; the app uses a public merchant key to collect payment details and present the sheet.
+This guide covers the `alpha` release with `checkout()` and `saveCard()`. If you use `0.0.0-alpha.4`, replace the separate initialization and presentation calls when you upgrade. The API can change between alpha releases.
 
-This guide uses the alpha release `@sumup/react-native-checkout@0.0.0-alpha.4`. Its API can change between releases.
-
-<Image alt="Challenge screen" src="/img/guides/react_native_payment_sheet.png" width="40%" />
+<Image alt="Payment sheet in a React Native app" src="/img/guides/react_native_payment_sheet.png" width="40%" />
 
 ## Integration
 
-### Before You Begin
+### Before you begin
 
-Before you start, you need:
+- Get a [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) and its public API key from [Developer Settings](https://me.sumup.com/settings/api-keys). The key starts with `sup_pk_`.
+- Use React Native 0.89 and React 19.3 with a native build. Target Android API level 24 or later or iOS 15.1 or later.
+- Set up a server that can create and retrieve checkouts. Use a [secret API key](/resources/authorization/api-keys/) for your own merchant or [OAuth](/resources/authorization/oauth/) for other merchants.
 
-- A [sandbox merchant account](/online-payments/#getting-a-sandbox-merchant-account) and the [online test cards](/online-payments/testing/).
-- A backend that creates checkouts for your orders and keeps secret API keys or OAuth client secrets on the server. Use an [API key](/resources/authorization/api-keys/) for your own merchant or [OAuth](/resources/authorization/oauth/) when other merchants connect to your app.
-- Your merchant's public key, beginning with `sup_pk_`, from [Developer Settings](https://me.sumup.com/settings/api-keys).
-- A React Native app with access to its native iOS and Android projects.
-
-<Callout type="caution" title="Keep secret credentials on your server">
-Use the public merchant key in `SumUpProvider`. Never put a secret key beginning with `sup_sk_` or an OAuth client secret in your app, including build-time environment variables bundled with the app.
+<Callout type="caution" title="Keep credentials on your server">
+  Only pass the public API key to the app. Keep secret API keys, access tokens, and OAuth client secrets out of the app bundle.
 </Callout>
 
-### Create a Checkout
+### Create a checkout
 
-Create a checkout on your server using the amount, currency, and merchant from the stored order. Use a unique `checkout_reference` for each payment attempt and replace the example redirect URL with your own. For cURL, replace `<token>` with your secret API key or OAuth access token.
+1. On your server, look up the order's amount, currency, and merchant code.
+2. Create a checkout for that merchant with a unique `checkout_reference`. Replace the example redirect URL with your own. For cURL, replace `<token>` with your secret API key or OAuth access token.
 
 <ApiExample coordinate="api:CreateCheckout" response={["id", "status"]} />
 
-Return only the checkout ID and other non-secret order details to the app. Pass the response’s `id` as `checkoutId` when you initialize the payment sheet.
+3. Store the checkout ID with the order. Return the response's `id` to the app as `checkoutId`.
 
 To receive payment updates on your server, include [`return_url`](api.ref:api:CreateCheckout.return_url) in the checkout request.
 
 ## Set up SDK
 
-Install the published SDK and its WebView dependency:
+1. Install the SDK and its native dependencies in your app.
 
 ```bash
-npm install @sumup/react-native-checkout@0.0.0-alpha.4 react-native-webview
+npm install @sumup/react-native-checkout@alpha @react-native-community/netinfo@12 react-native-safe-area-context@5 react-native-webview@17
 ```
 
-For iOS, install the native modules:
+2. For iOS, install the pods from your app's `ios` directory.
 
 ```bash
-cd ios
-pod install
+bundle exec pod install
 ```
 
-The examples below set `language: "en"`. To detect the device language instead, install `react-native-localization` and omit `language`. The SDK supports `en` and `sv`.
+3. Rebuild the app. The SDK uses the device locale and system fonts. You can remove SDK-specific font linking and `react-native-localization` setup from earlier versions.
 
-Wrap your payment screen in `SumUpProvider`. Replace the public-key placeholder with the public key for the merchant that owns the checkout:
+## Provide payment details
+
+Wrap the payment screen in `SumUpProvider`. Pass the public API key for the merchant that owns the checkout. Implement `verifyOrder` in your app to retrieve the order status from your server.
 
 ```tsx
-import { SumUpProvider } from "@sumup/react-native-checkout";
-import { PaymentScreen } from "./PaymentScreen";
+import { useState } from "react";
+import { Alert, Button } from "react-native";
+import { SumUpProvider, useSumUp } from "@sumup/react-native-checkout";
 
-type AppProps = { checkoutId: string };
+type Props = {
+  publicKey: string;
+  checkoutId: string;
+  verifyOrder: (id: string) => Promise<"paid" | "pending" | "failed">;
+};
 
-export default function App({ checkoutId }: AppProps) {
+export function PaymentScreen({ publicKey, ...order }: Props) {
   return (
-    <SumUpProvider publicKey="sup_pk_YOUR_PUBLIC_KEY">
-      <PaymentScreen checkoutId={checkoutId} />
+    <SumUpProvider publicKey={publicKey}>
+      <PayButton key={order.checkoutId} {...order} />
     </SumUpProvider>
   );
 }
-```
 
-Obtain a fresh `checkoutId` from your backend for the order being paid. Do not reuse a checkout from a completed order.
-
-## Provide Payment Details
-
-Create `PaymentScreen.tsx` with the following component. It initializes the sheet with the checkout ID from your server and enables the payment button only after initialization succeeds:
-
-```tsx
-import { useEffect, useState } from "react";
-import { Alert, Button, View } from "react-native";
-import { useSumUp } from "@sumup/react-native-checkout";
-
-type PaymentScreenProps = { checkoutId: string };
-
-export function PaymentScreen({ checkoutId }: PaymentScreenProps) {
-  const { initPaymentSheet, presentPaymentSheet } = useSumUp();
-  const [ready, setReady] = useState(false);
-  const [presenting, setPresenting] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setReady(false);
-
-    async function initialize() {
-      try {
-        const { error } = await initPaymentSheet({ checkoutId, language: "en" });
-        if (!active) return;
-        if (error) {
-          Alert.alert("Could not prepare payment", error.status === "failure" ? error.message : "Cancelled");
-          return;
-        }
-        setReady(true);
-      } catch {
-        if (active) Alert.alert("Could not prepare payment", "Please try again.");
-      }
-    }
-
-    void initialize();
-    return () => { active = false; };
-  }, [checkoutId, initPaymentSheet]);
+function PayButton({ checkoutId, verifyOrder }: Omit<Props, "publicKey">) {
+  const { checkout, isLoading, isPresenting } = useSumUp();
+  const [submitted, setSubmitted] = useState(false);
 
   async function pay() {
-    setPresenting(true);
+    const result = await checkout({ checkoutId });
+    if (result.status === "canceled") return;
+    if (result.status === "failed") {
+      Alert.alert("Checkout unavailable", result.error.message);
+      return;
+    }
+
+    setSubmitted(true);
     try {
-      const { error } = await presentPaymentSheet();
-      if (error) {
-        if (error.status === "failure") Alert.alert("Payment failed", error.message);
-        return;
-      }
-      setReady(false);
-      Alert.alert("Payment submitted", "Check your order status for confirmation.");
+      const status = await verifyOrder(result.checkoutId);
+      if (status === "paid") Alert.alert("Payment confirmed");
+      if (status === "pending") Alert.alert("Checking payment status");
+      if (status === "failed") setSubmitted(false);
     } catch {
-      Alert.alert("Payment result unavailable", "Check your order status before trying another payment.");
-    } finally {
-      setPresenting(false);
+      Alert.alert("Check the order status before trying again");
     }
   }
 
   return (
-    <View>
-      <Button title="Pay" disabled={!ready || presenting} onPress={pay} />
-    </View>
+    <Button
+      title="Pay"
+      disabled={isLoading || isPresenting || submitted}
+      onPress={pay}
+    />
   );
 }
 ```
 
-## Show Payment Sheet
+## Show payment sheet
 
-Run the app, open your payment screen with a fresh sandbox checkout, and select **Pay**. Enter an [online test card](/online-payments/testing/) and complete any authentication challenge.
+Select **Pay** to open the sheet. Use `result.status` to decide how to continue.
 
-The sheet can complete, fail, or be cancelled. The example handles both returned SDK errors and rejected promises. Your backend must retrieve the checkout and verify its final status before marking the order paid. See [online payment webhooks](/online-payments/webhooks/) for server notifications.
+| Status        | What to do                                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `success`     | Verify the order on your server before you fulfill it.                                                                           |
+| `unconfirmed` | Keep payment disabled while your server checks the original checkout. A payment can still complete after a timeout or dismissal. |
+| `canceled`    | Return to the order. There is no outstanding submission in this session.                                                         |
+| `failed`      | Inspect `result.error.code`. For example, `BUSY` means that another sheet is opening or visible.                                 |
 
-## Optional Integrations
+On your server, verify that the checkout status is `PAID` and that the merchant code, amount, and currency match the order. Use [online payment webhooks](/online-payments/webhooks/) to update pending orders. Check the existing order again when the app restarts.
 
-### Save a Card for Future Usage
+To preload the sheet, call `prepareCheckout({ checkoutId })` from `useSumUp()`. When the result has `status: "ready"`, call its `present()` method once. Preparing another sheet invalidates the previous session.
 
-To save a card, create a customer and a checkout with `purpose: "SETUP_RECURRING_PAYMENT"` and that customer's `customer_id` on your server. Follow the [saved-card guide](/online-payments/guides/tokenization-with-payment-sdk/) for the backend flow and permission requirements.
+## Optional integrations
 
-Use `initSaveCardSheet` and `presentSaveCardSheet` from `useSumUp()` in a component under `SumUpProvider`:
+### Save a card for future usage
+
+Follow the [saved-card guide](/online-payments/guides/tokenization-with-payment-sdk/) for permissions and customer setup. During a payment, pass the matching `customerId` to `checkout()` so the customer can choose to save their card.
+
+To save a card separately, create a checkout with `purpose: "SETUP_RECURRING_PAYMENT"` and the customer's `customer_id` on your server. Inside a component under `SumUpProvider`, use the checkout ID to open the save-card sheet.
 
 ```tsx
-const { initSaveCardSheet, presentSaveCardSheet } = useSumUp();
+const { saveCard } = useSumUp();
 
-async function saveCard(checkoutId: string, customerId: string) {
-  const initialized = await initSaveCardSheet({ checkoutId, customerId, language: "en" });
-  if (initialized.error) return;
-
-  const result = await presentSaveCardSheet();
-  if (result.error) return;
-  // Ask your backend to retrieve the saved payment instrument for this customer.
+async function save(checkoutId: string) {
+  return saveCard({ checkoutId });
 }
 ```
 
-Handle returned errors and rejected promises as in the payment example. Keep saved-card tokens and subsequent payment requests on your server.
+Handle the result as in the payment example. Keep saved payment tokens and subsequent charges on your server.
 
 ### Use Google Pay
 
-Enable Google Pay in your app's `AndroidManifest.xml`, inside `<application>`:
+Complete [Google's Android setup](https://developers.google.com/pay/api/android/guides/setup). The SDK includes the wallet manifest entry. Use a standard React Native activity or a host that implements AndroidX `ActivityResultRegistryOwner`.
 
-```xml
-<meta-data
-  android:name="com.google.android.gms.wallet.api.enabled"
-  android:value="true" />
-```
-
-Pass the Google Pay option when initializing the sheet:
+Pass the test environment to `checkout()` during development.
 
 ```tsx
-await initPaymentSheet({
-  checkoutId,
-  language: "en",
-  googlePay: { isProductionEnvironment: false },
-});
+const result = await checkout({ checkoutId, googlePay: { environment: "test" } });
 ```
 
-Keep the test environment enabled while developing. Complete [Google's Android setup](https://developers.google.com/pay/api/android/guides/setup) before enabling production payments.
+Switch to `"production"` only after Google approves your integration.
 
 ### Use Apple Pay
 
-#### Register for an Apple Merchant ID
+#### Register for an Apple merchant ID
 
-Register an Apple merchant identifier, configure your app's Apple Pay capability and certificates, and select that identifier in Xcode. Follow [Apple's Apple Pay setup](https://developer.apple.com/documentation/passkit/setting-up-apple-pay).
+Follow [Apple's Apple Pay setup](https://developer.apple.com/documentation/passkit/setting-up-apple-pay) to register an identifier and configure the certificates. In Xcode, enable Apple Pay and select that identifier.
 
-Pass the matching identifier when initializing the sheet:
+Pass the same identifier to `checkout()` in your app.
 
 ```tsx
-await initPaymentSheet({
+const result = await checkout({
   checkoutId,
-  language: "en",
   applePay: { merchantIdentifier: "merchant.com.example.app" },
 });
 ```
 
-Test on a supported device with the merchant and wallet configuration you will use. Confirm the final checkout status on your server for wallet payments as well as card payments.
+## Test your integration
+
+1. Use [online test cards](/online-payments/testing/) to test a successful payment, a decline, and a 3D Secure challenge.
+2. Close the sheet before submitting. Check that the app returns to the order.
+3. Interrupt the network after submission. Verify that the app checks the original checkout before offering another payment.
+4. Test each wallet on a supported device. Inspect `walletStatus` from `useSumUp()` if a wallet is unavailable. Verify payment on your server even if the wallet shows a confirmation.
+
+## Next steps
+
+- [Handle payment responses](/online-payments/guides/response-handling/)
+- [Receive checkout updates with webhooks](/online-payments/webhooks/)
