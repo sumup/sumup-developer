@@ -27,6 +27,12 @@ This guide covers the first beta (`0.1.0-beta.1`). The API can change between be
   Only pass the public API key to the app. Keep secret API keys, access tokens, and OAuth client secrets out of the app bundle.
 </Callout>
 
+### Protect payment data
+
+The payment sheet handles card numbers and security codes in your app's JavaScript runtime and sends them directly to SumUp over HTTPS. Review the [PCI DSS requirements for processing a checkout](/api/checkouts/process/) with your security team. Exclude payment screens and network bodies from session recordings, analytics, crash reports, and logs.
+
+When you submit a payment or save a card, the SDK sends the device locale, time zone offset, and screen dimensions when available. SumUp uses these details for fraud prevention and authentication. The SDK does not create a persistent device identifier. Account for this data in your app's privacy disclosures.
+
 ### Create a checkout
 
 1. On your server, look up the order's amount, currency, and merchant code.
@@ -122,6 +128,8 @@ Select **Pay** to open the sheet. Use `result.status` to decide how to continue.
 | `failed`      | Inspect `result.error.code`. For example, `BUSY` means that another sheet is opening or visible.                                 |
 
 On your server, verify that the checkout status is `PAID` and that the merchant code, amount, and currency match the order. Use [online payment webhooks](/online-payments/webhooks/) to update pending orders. Check the existing order again when the app restarts.
+
+The SDK requests an embedded [3D Secure challenge](/online-payments/3ds/). If the issuer requires an external browser, the challenge cannot load, or the five-minute limit expires, the SDK returns `unconfirmed`. Check the original checkout on your server before offering another payment.
 
 Use `dismiss()` from `useSumUp()` to cancel setup, discard a prepared sheet, or close the active sheet. Before submission, the pending call returns `canceled`. During processing, it returns `unconfirmed`. Closing the sheet does not reverse a payment.
 
