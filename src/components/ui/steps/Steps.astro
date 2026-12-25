@@ -7,7 +7,6 @@ interface Props extends HTMLAttributes<"div"> {
 }
 
 const { start, class: className, ...attributes } = Astro.props;
-// Match Nimbus 0.19's list semantics while keeping the portal's styling.
 const content = await Astro.slots.render("default");
 const firstStep = content.search(
   /<li\b(?:[^>"']|"[^"]*"|'[^']*')*\sdata-step\b/,
@@ -15,18 +14,25 @@ const firstStep = content.search(
 const stepMode = firstStep !== -1;
 const lead = stepMode ? content.slice(0, firstStep) : "";
 const steps = stepMode ? content.slice(firstStep) : content;
+// A Markdown list starting at 3 renders as <ol start="3">.
+const listStart = stepMode
+  ? undefined
+  : steps.match(/^\s*<ol\b[^>]*\sstart="(-?\d+)"/)?.[1];
+const counterStart = start ?? listStart;
 ---
 
 <div
   data-steps
   class:list={["steps", className]}
-  style={start !== undefined ? `--steps-start: ${start};` : undefined}
+  style={
+    counterStart !== undefined ? `--steps-start: ${counterStart};` : undefined
+  }
   {...attributes}
 >
   {lead.trim() && <div class="steps-intro" set:html={lead} />}
   {stepMode ? (
     // eslint-disable-next-line astro/jsx-a11y/no-redundant-roles -- Safari needs the explicit role when list-style is none.
-    <ol role="list" set:html={steps} />
+    <ol start={start} role="list" set:html={steps} />
   ) : (
     <Fragment set:html={steps} />
   )}

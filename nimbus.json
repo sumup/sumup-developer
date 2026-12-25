@@ -15,9 +15,9 @@
     {
       "slug": "aside",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:26777a6258c37d878cfe49d9cc65712f662a8a907b61e9707e846cd4ec7bd06e",
+      "hash": "sha256:8a4046b8f6e0ca8d56a252faca2870c2a191013c993891155bcc7001f4554e32",
       "files": ["src/components/nimbus/Aside.astro"],
       "modified": true
     },
@@ -43,11 +43,23 @@
       "modified": true
     },
     {
+      "slug": "dialog",
+      "type": "registry:ui",
+      "version": "0.21.1",
+      "source": "https://nimbus-docs.com/registry",
+      "hash": "sha256:5368abaad4de1235da4628b9ce0ae6492575c281fbde39c3ebb83671e4b6ea9e",
+      "files": [
+        "src/components/nimbus/dialog-close.client.ts",
+        "src/components/nimbus/dialog.client.ts"
+      ],
+      "modified": true
+    },
+    {
       "slug": "image-zoom",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:8f91c38e1fc92fcbc31592ea676b56801ff29cd7511344c0e0b71d4114e49afc",
+      "hash": "sha256:52ca763f3411d9a0f1ff61bba78dda1566d03bde18fc791a3fa811a8e2888703",
       "files": [
         "src/components/nimbus/ImageZoom.astro",
         "src/components/nimbus/image-zoom.client.ts"
@@ -57,9 +69,9 @@
     {
       "slug": "page-actions",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:af34554fe25dec546c8e1411d985e48d52659744f9a03ead9a3b282ea130a4c1",
+      "hash": "sha256:20d15a7341cd65193c30398994ae905c15e41ef1adce1dc3ad89e851374be252",
       "files": [
         "src/components/nimbus/PageActions.astro",
         "src/components/nimbus/page-actions.client.ts"
@@ -69,30 +81,31 @@
     {
       "slug": "pagination",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:4774f88a71e134759faf409114f5d8efdbfa6dd963214815a990667cdf3771c3",
+      "hash": "sha256:54f9a55d82de56f1ed306b220ad42c6dba7068766e90b6b524564fd77f16a0b3",
       "files": ["src/components/nimbus/Pagination.astro"],
       "modified": true
     },
     {
       "slug": "search",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:ea9577cc06f36161ca078503c326a72edbe4187f2d95bee637371d7669e1daf4",
+      "hash": "sha256:3d0caf9613c5440b863000cbf02768499afa436ce85287f8e4b07191f06c2a32",
       "files": [
         "src/components/nimbus/SearchDialog.astro",
-        "src/components/nimbus/search.client.ts"
+        "src/components/nimbus/search.client.ts",
+        "src/components/nimbus/providers/pagefind.ts"
       ],
       "modified": true
     },
     {
       "slug": "sidebar",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:58119c898b74a0973a8adc7ea58f8340db416fda29a787c994634f0c06fbf236",
+      "hash": "sha256:5e8e17a56324f6b009552cf18c11b7b395b12f73c887fb6e57d1da0e4f42cd1d",
       "files": [
         "src/components/nimbus/Sidebar.astro",
         "src/components/nimbus/SidebarGroup.astro",
@@ -105,9 +118,9 @@
     {
       "slug": "steps",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:b33ee61af7d30717b505bc09370e477cb230e16ae0f93713595188fdcb44eb11",
+      "hash": "sha256:27c664cfd660d51a0e810b67a138926b505aaeca364dc4d3b9a6787e38615714",
       "files": [
         "src/components/ui/steps/Step.astro",
         "src/components/ui/steps/Steps.astro",
@@ -132,9 +145,9 @@
     {
       "slug": "toc",
       "type": "registry:ui",
-      "version": "0.19.0",
+      "version": "0.21.1",
       "source": "https://nimbus-docs.com/registry",
-      "hash": "sha256:24cc5204fb08639efd8fbd485b376e55759e0a6b7066ccb69d41f0d73b819d50",
+      "hash": "sha256:8486a2d7d9297a0d68b7a4fe90440ac5017cefd4da7faf977a72bade53d6a58f",
       "files": [
         "src/components/nimbus/TableOfContents.astro",
         "src/components/nimbus/table-of-contents.client.ts"

@@ -1,4 +1,6 @@
 ---
+import { shortcutLabel } from "@cloudflare/nimbus-docs/client";
+import { shortcuts } from "./shortcuts";
 import type { SidebarItem } from "@cloudflare/nimbus-docs/types";
 import MobileNavigation from "./MobileNavigation.astro";
 import { primaryNavigation as navigation } from "@lib/navigation";
@@ -55,14 +57,19 @@ const activeSection = pathname.startsWith("/api")
       <button
         class="search-trigger"
         type="button"
+        data-slot="search-trigger"
         data-search-trigger
         aria-label="Search documentation"
-        aria-keyshortcuts="Control+K"
+        data-nb-shortcut-for={shortcuts.search}
       >
         <Search size="24" aria-hidden="true" />
         <span>Search</span>
-        <kbd>
-          <span data-shortcut-key>Ctrl</span>K
+        <kbd
+          aria-hidden="true"
+          dir="ltr"
+          data-nb-shortcut-hint={shortcuts.search}
+        >
+          {shortcutLabel(shortcuts.search)}
         </kbd>
       </button>
       <a
@@ -107,13 +114,6 @@ const activeSection = pathname.startsWith("/api")
 />
 
 <script>
-  const applyShortcutLabel = () => {
-    const isApple = /Mac|iPhone|iPad/.test(navigator.platform);
-    document
-      .querySelectorAll<HTMLElement>("[data-shortcut-key]")
-      .forEach((label) => (label.textContent = isApple ? "⌘" : "Ctrl"));
-  };
-
   document
     .querySelectorAll<HTMLElement>("[data-theme-toggle]")
     .forEach((button) => {
@@ -131,7 +131,6 @@ const activeSection = pathname.startsWith("/api")
       });
     });
 
-  applyShortcutLabel();
   window.__applyPortalTheme?.();
 </script>
 

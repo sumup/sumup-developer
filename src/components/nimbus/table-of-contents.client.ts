@@ -15,6 +15,7 @@ export function initTableOfContents(root: HTMLElement) {
         .map((link) => link.dataset.tocLink)
         .filter((slug): slug is string => Boolean(slug))
     : Array.from(select?.options ?? [])
+        .filter((option) => !option.dataset.href)
         .map((option) => option.value)
         .filter((slug) => slug !== "_top");
   const headings = slugs
@@ -24,7 +25,7 @@ export function initTableOfContents(root: HTMLElement) {
         heading.element !== null,
     );
 
-  if (headings.length === 0) {
+  if (headings.length === 0 && !select) {
     return () => {};
   }
 
@@ -97,6 +98,11 @@ export function initTableOfContents(root: HTMLElement) {
   select?.addEventListener(
     "change",
     () => {
+      const href = select.selectedOptions[0]?.dataset.href;
+      if (href) {
+        window.location.assign(href);
+        return;
+      }
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
         .matches
         ? "auto"

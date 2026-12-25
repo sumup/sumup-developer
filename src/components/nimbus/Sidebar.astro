@@ -1,4 +1,5 @@
 ---
+import { shortcuts } from "./shortcuts";
 import type { SidebarItem } from "@cloudflare/nimbus-docs/types";
 import SidebarGroup from "./SidebarGroup.astro";
 import SidebarLink from "./SidebarLink.astro";
@@ -30,6 +31,7 @@ const {
       placeholder="Filter API navigation"
       aria-label="Filter API navigation"
       data-sidebar-filter
+      data-nb-shortcut-for={shortcuts.filterSidebar}
     />
   </label>
 )}

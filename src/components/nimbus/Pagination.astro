@@ -1,4 +1,5 @@
 ---
+import { shortcuts } from "./shortcuts";
 import type { PrevNext } from "@cloudflare/nimbus-docs/types";
 import { ArrowLeft, ArrowRight } from "@sumup-oss/icons";
 
@@ -10,10 +11,15 @@ const { prev, next } = Astro.props;
   <nav
     class="pagination"
     aria-label="Previous and next pages"
+    data-page-navigation
     data-pagefind-ignore
   >
     {prev && (
-      <a href={prev.href} rel="prev">
+      <a
+        href={prev.href}
+        rel="prev"
+        data-nb-shortcut-for={shortcuts.previousPage}
+      >
         <ArrowLeft aria-hidden="true" />
         <span>
           <span class="direction">Previous</span>
@@ -22,7 +28,7 @@ const { prev, next } = Astro.props;
       </a>
     )}
     {next && (
-      <a href={next.href} rel="next">
+      <a href={next.href} rel="next" data-nb-shortcut-for={shortcuts.nextPage}>
         <span>
           <span class="direction">Next</span>
           {next.label}
