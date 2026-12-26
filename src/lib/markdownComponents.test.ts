@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import catalog from "../data/merchant-permissions.json" with { type: "json" };
 import { expect, it } from "vitest";
 import { renderEntryAsMarkdown } from "@cloudflare/nimbus-docs/runtime";
 import { markdownToMdast } from "satteri";
@@ -203,5 +204,25 @@ it("publishes each server SDK guide and package in Markdown", () => {
   for (const { label, href, packageName } of serverSdks) {
     expect(markdown).toContain(`[${label}](${href})`);
     expect(markdown).toContain("`" + packageName + "`");
+  }
+});
+
+it("publishes every imported permission in the matching Markdown table", () => {
+  for (const kind of ["assignable", "inherited"]) {
+    const markdown = convert(`<PermissionTable kind="${kind}" />`);
+    for (const permission of catalog) {
+      const row = `| \`${permission.name}\` |`;
+      const renderedRow = markdown
+        .split("\n")
+        .find((line) => line.startsWith(row));
+      if (permission.assignable === (kind === "assignable")) {
+        expect(renderedRow).toBeDefined();
+        for (const grant of permission.granted_by) {
+          expect(markdown).toContain(`\`${grant}\``);
+        }
+      } else {
+        expect(renderedRow).toBeUndefined();
+      }
+    }
   }
 });
