@@ -157,7 +157,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     assert.equal(contract.status, 200);
     assert.deepEqual(
       await contract.json(),
-      JSON.parse(await readFile("openapi.json", "utf8")),
+      JSON.parse(await readFile("openapi31.json", "utf8")),
     );
   });
 
@@ -262,6 +262,22 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
       assert.equal(response.status, 301);
       assert.equal(response.headers.get("location"), url);
     }
+  });
+
+  it("redirects retired core schema pages to their tag sections", async () => {
+    const response = await fetchWorker("/api/schemas/Checkout/", {
+      redirect: "manual",
+    });
+    assert.equal(response.status, 301);
+    const target = new URL(
+      response.headers.get("location"),
+      "https://developer.sumup.com",
+    );
+    assert.equal(target.pathname, "/api/tags/checkouts/");
+    assert.equal(target.hash, "#checkouts-object-checkout");
+    const tag = await fetchWorker(target.pathname);
+    assert.equal(tag.status, 200);
+    assert.match(await tag.text(), /id="checkouts-object-checkout"/);
   });
 
   it("redirects the retired contact page to SumUp", async () => {

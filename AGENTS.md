@@ -2,7 +2,7 @@
 
 ## Project Structure & Organization
 
-The portal uses Astro with Nimbus. Application source sits in `src/`, with `pages/` for route entry points, `content/` for MDX docs, `layouts/` and `components/` for repository-owned UI (React, Astro, and Circuit UI), and `utils/`/`lib/` for shared logic. Assets live in `src/assets` and `public/`. Cloudflare build output goes to `.cloudflare/output/v1/`. Configuration resides in `astro.config.ts`, `nimbus.json`, and `cloudflare.config.ts`; adjust them when adding new content types or deployment targets. The API reference reads `openapi.json`. The OpenAPI files in the repository root are synchronized from upstream. Do not edit them directly.
+The portal uses Astro with Nimbus. Application source sits in `src/`, with `pages/` for route entry points, `content/` for MDX docs, `layouts/` and `components/` for repository-owned UI (React, Astro, and Circuit UI), and `utils/`/`lib/` for shared logic. Assets live in `src/assets` and `public/`. Cloudflare build output goes to `.cloudflare/output/v1/`. Configuration resides in `astro.config.ts`, `nimbus.json`, and `cloudflare.config.ts`; adjust them when adding new content types or deployment targets. The API reference reads `openapi31.json`. The OpenAPI files in the repository root are synchronized from upstream. Do not edit them directly.
 
 Use Node.js 24.x and the npm version pinned in `package.json`. Install locked dependencies with `npm ci`. The primary branch is `main`.
 
