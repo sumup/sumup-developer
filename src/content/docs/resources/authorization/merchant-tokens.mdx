@@ -1,20 +1,20 @@
 ---
 title: Create merchant tokens
-description: Create short-lived tokens scoped to a merchant account and selected actions, using your app's own authentication.
+description: Create short-lived tokens on your backend for in-person payments or embedded widgets on one merchant account.
 sidebar:
   label: Merchant tokens
   order: 5
 ---
 
-Merchant tokens give your application short-lived access to a specific SumUp merchant account for selected actions. Users sign in through your application's own authentication. Your backend checks their access, creates a token, and returns it to your app.
+Merchant tokens give your application short-lived access to a specific SumUp merchant account for selected actions or embedded widgets. Users sign in through your application's own authentication. Your backend checks their access, creates a token, and returns it to your app.
 
-Each token is limited to one merchant account and the actions you request. It cannot grant more permissions than the identity that creates it. Keep your backend credentials on your server and give your app only the merchant token.
+Create each token for one merchant account. Check what the user can do for that account before you request a token. Keep your backend credentials on your server and give your app only the merchant token.
 
 ## Current support
 
-Currently, the only supported action is `checkout`, for accepting in-person payments with a SumUp SDK that supports merchant tokens. The examples in this guide use that action.
+Use the `checkout` action to accept in-person payments with a SumUp SDK that supports merchant tokens. For the SumUp Embed preview, [authorize embedded widgets](#authorize-embedded-widgets) instead.
 
-Use merchant tokens only with integrations that explicitly document support for them. Available actions and integration support determine what a token can be used for.
+Use merchant tokens only with integrations that explicitly document support for them.
 
 ## Before you begin
 
@@ -31,15 +31,15 @@ Keep your API key or OAuth credentials on your backend. Only return the merchant
 
 1. The user signs in to your application.
 2. Your app requests a merchant token from your backend.
-3. Your backend verifies the user's session and checks that they can perform the requested actions for the selected merchant account.
-4. Your backend requests a token from SumUp for that account and the allowed actions. In the example below, the action is `checkout`.
-5. Your backend returns the token to your app over HTTPS. Your app passes its `access_token` to the integration using its documented merchant-token authentication flow.
+3. Your backend verifies the user's session and checks their access to the requested actions or widgets for the selected merchant account.
+4. Your backend requests a token from SumUp for that account and the allowed actions or widgets.
+5. Your backend returns the token to your app over HTTPS. Your app passes the token to the integration using its documented authentication flow.
 
-The user signs in to your application; your backend's credentials authorize the request to SumUp. For integrations serving other merchants, use OAuth to obtain their authorization before creating merchant tokens for their accounts.
+For integrations serving other merchants, use OAuth to obtain their authorization before creating merchant tokens for their accounts.
 
 ## Create a token on your backend
 
-Call `POST https://api.sumup.com/v0.1/merchants/{merchant_code}/tokens` with `actions` set to `["checkout"]`.
+For checkout, call `POST https://api.sumup.com/v0.1/merchants/{merchant_code}/tokens` with `actions` set to `["checkout"]`.
 
 For this backend request, set `SUMUP_ACCESS_TOKEN` in your server environment to your API key or OAuth access token. Set `SUMUP_MERCHANT_CODE` to the account the token should grant access to. Install your chosen [server SDK](/tools/sdks/) before using its example. The Go SDK reads its credential from `SUMUP_API_KEY`; set that variable to your backend credential instead, and pass the authorized merchant code to `createMerchantToken`.
 
@@ -258,21 +258,93 @@ Keep the requested actions under backend control and request only those needed f
 
 ## Use and replace the token
 
-Pass `access_token` to the integration's documented merchant-token authentication flow. For the `checkout` example, follow the supported SDK's reader setup and checkout instructions to accept a payment.
+For checkout, pass `access_token` to the integration's documented merchant-token authentication flow. Follow the supported SDK's reader setup and checkout instructions to accept a payment.
 
 Tokens expire 15 minutes after creation. Use `expires_in` to track the remaining lifetime. When a new token is needed, request one through your backend and repeat the user and merchant access checks.
 
 When a user signs out or switches merchant accounts, stop reusing the previous account's token and follow the integration's logout or account-switching instructions. Request a token for the newly selected account only after checking access again.
 
+## Authorize embedded widgets
+
+If you have access to the SumUp Embed preview, call `POST https://api.sumup.com/v0.1/merchants/{merchant_code}/tokens` on your backend. Send either `embed` or `actions` in a request.
+
+Choose the merchant account and widgets on your backend after checking the signed-in user's access. Use an origin from your own configuration. This request lets a user browse sales and open a sale on `https://dashboard.example.com`.
+
+```json
+{
+  "embed": {
+    "origin": "https://dashboard.example.com",
+    "widgets": {
+      "sales": { "enabled": true }
+    }
+  }
+}
+```
+
+Set `origin` to the exact origin of the page that embeds the widgets. Include the scheme, host, and any non-default port. Omit the path and trailing slash. Use HTTPS. For local development, you can use HTTP on a loopback address, such as `http://localhost:3000`.
+
+Each widget checks the origin of the page that embeds it against the signed token. If you embed the widget on another site, it rejects the token. Use a separate token for each origin.
+
+Enable at least one widget. Omitted widgets and entries with `enabled` set to `false` are disabled.
+
+| Widget                | What the widget shows or allows                                                        |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `sales`               | Browse and search sales and open a sale from the list.                                 |
+| `sale_details`        | Open a sale directly by ID.                                                            |
+| `payment_details`     | Inspect a payment directly or from a sale. This can include refunds.                   |
+| `payouts`             | View payouts.                                                                          |
+| `readers`             | View readers. This can include pairing and managing readers.                           |
+| `card_reader_payment` | Start, check, and stop reader payments. This also allows pairing and managing readers. |
+
+**Check the full API access before returning a token.** SumUp grants API scopes for the enabled widgets based on your backend credential. Anyone with the token can call the API directly from another origin. For example, `sale_details` uses `sales.read`, which also allows listing sales.
+
+If your credential allows refunds, enable `payment_details` only for users who can issue refunds. Apply the same check to reader administration. Hiding a button in your app does not restrict API access.
+
+Balance and notification banner widgets display data you provide. They don't need a merchant token.
+
+### Return the complete response
+
+Return the full JSON response to your app over HTTPS with `Cache-Control: no-store`. The Embed SDK uses the merchant code, origin, widget settings, and expiry alongside the token.
+
+```json
+{
+  "access_token": "MERCHANT_TOKEN",
+  "token_type": "Bearer",
+  "expires_in": 899,
+  "merchant_code": "MERCHANT_CODE",
+  "embed": {
+    "origin": "https://dashboard.example.com",
+    "widgets": {
+      "sales": { "enabled": true }
+    }
+  }
+}
+```
+
+In your app, set `fetchClientToken` to a function that calls your backend. Replace `/api/sumup/client-token` with your own endpoint.
+
+```js
+async function fetchClientToken() {
+  const response = await fetch("/api/sumup/client-token", {
+    method: "POST",
+    cache: "no-store",
+  });
+  if (!response.ok) throw response;
+  return response.json();
+}
+```
+
+Widgets on the same Embed instance share one token in memory. The SDK calls your backend again when a widget needs a fresh token. Check the user's access on every request. After a `401`, the SDK can retry a read once. It never automatically repeats a payment, refund, or reader change. A `403` means you need to check access.
+
 ## Troubleshoot token creation
 
-| HTTP status | What to check                                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `400`       | Send a JSON body with a non-empty `actions` array. Use only `checkout`, once. Unsupported or duplicate actions are rejected. |
-| `401`       | Check the backend's API key or OAuth access token. Missing, invalid, or expired credentials cannot create a merchant token.  |
-| `403`       | Check that the authenticated identity can create tokens for the merchant account in the request path.                        |
+| HTTP status | What to check                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `400`       | Send either `actions` set to `["checkout"]` or `embed` with an exact origin and at least one enabled widget.                |
+| `401`       | Check the backend's API key or OAuth access token. Missing, invalid, or expired credentials cannot create a merchant token. |
+| `403`       | Check that the identity can create tokens for the merchant account and has access to each requested widget.                 |
 
-A successful token response confirms token creation. To verify the complete integration, authenticate a supported SDK with the returned token and follow the [in-person payment testing guide](/terminal-payments/testing/).
+A successful token response confirms token creation. For checkout, verify the integration with the [in-person payment testing guide](/terminal-payments/testing/). For Embed, load an enabled widget on the authorized page. Check that the same token fails on a page with a different origin.
 
 ## Next steps
 
