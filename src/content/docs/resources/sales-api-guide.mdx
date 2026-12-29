@@ -128,7 +128,7 @@ A paid sale can still be refunded or charged back, so `PAID` does not mean the m
 
 ### Handle Line Items
 
-A sale can contain different kinds of lines. Use the shared fields described in the [Sale schema](/api/schemas/Sale/) to display and process a line.
+A sale can contain different kinds of lines. Use the shared fields described in the [Sale object](/api/tags/sales/#sales-object-sale) to display and process a line.
 
 Treat item types as extensible. New types or feature names can be added, so handle values your integration does not recognize without failing the entire sale. Read optional feature data only when it is present.
 
@@ -136,13 +136,13 @@ Treat item types as extensible. New types or feature names can be added, so hand
 
 Merchant-charged fees, such as shipping or service charges, are represented as sale lines. They contribute to the sale total. Payment processing costs are separate from those sale charges.
 
-See the [Sale schema](/api/schemas/Sale/) for the line and feature details.
+See the [Sale object](/api/tags/sales/#sales-object-sale) for the line and feature details.
 
 ### Account for Discounts and Tax
 
 Each line has two sets of totals. `total_net_amount` and `total_gross_amount` exclude discounts and modifiers. Their `_final` counterparts include them, and `taxes_final` matches the final totals. For reconciliation, use the sale-level `price.net_amount` and `price.gross_amount`, which are already final after cart-level discounts.
 
-Use the sale’s tax mode and the tax breakdown in the response when reconciling tax. The [Sale schema](/api/schemas/Sale/) describes the relevant fields.
+Use the sale’s tax mode and the tax breakdown in the response when reconciling tax. The [Sale object](/api/tags/sales/#sales-object-sale) describes the relevant fields.
 
 ## Work with Amounts and Payments
 
@@ -154,7 +154,7 @@ Store amounts as integers or decimals, not floats. Return-like lines can have ne
 
 ### Reconcile Sale Totals with Payments
 
-A sale total and a payment amount may not be equal. The search response describes its total as excluding tips, while payment amounts include tips. Check the [Sale schema](/api/schemas/Sale/) and [Sale Payment schema](/api/schemas/SalePayment/) for the current fields; do not infer a tip amount from the difference unless the response provides the information needed.
+A sale total and a payment amount may not be equal. The search response describes its total as excluding tips, while payment amounts include tips. Check the [Sale object](/api/tags/sales/#sales-object-sale) and its [payments](/api/tags/sales/#Sale.payments). Do not infer a tip amount from the difference unless the response provides the information needed.
 
 The payment `reference` is the reference stored for that payment. It is often a SumUp transaction code, but not always:
 

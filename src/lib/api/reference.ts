@@ -2,6 +2,12 @@ import slugify from "@sindresorhus/slugify";
 import source from "../../../openapi31.json";
 import { getSdkCodeSamples } from "./codeSamples";
 import operationPaths from "./operationPaths.json";
+import {
+  prepareCoreObjects,
+  coreObjectMarkdown,
+  type CoreObject,
+} from "./coreObjects";
+import type { JsonValue } from "@cloudflare/nimbus-docs/api";
 
 type Operation = {
   operationId: string;
@@ -37,6 +43,11 @@ const guideLinks = (text: string) =>
       "https://developer.sumup.com/resources/$1",
     );
 
+export type TagOverviewSource = {
+  description: string;
+  coreObjects: CoreObject[];
+};
+
 // API descriptions use CommonMark rather than the MDX guide pipeline.
 export const apiDescription = (source: string) =>
   guideLinks(source).replace(
@@ -53,9 +64,12 @@ export const apiDescription = (source: string) =>
   );
 
 /** Enrich a copy for Nimbus; synchronized contracts and samples stay untouched. */
-export function createApiReference() {
+export async function createApiReference() {
   const spec = structuredClone(source);
   const operations: Record<string, string> = {};
+  const tagOverviews: Record<string, TagOverviewSource> = {};
+  const coreNames: Record<string, string[]> = {};
+  const coreTargets: Record<string, { href: string; title: string }> = {};
   const legacyLinks: Record<string, string> = {
     introduction: "/api/",
     sdks: "/tools/sdks/",
@@ -75,7 +89,7 @@ export function createApiReference() {
   );
   // Nimbus shares the operation/schema coordinate namespace, even with schema
   // pages disabled. Alias colliding schemas in this private projection only.
-  const schemas = spec.components.schemas as Record<string, unknown>;
+  const schemas = spec.components.schemas as Record<string, { title?: string }>;
   const aliases = new Map<string, string>();
   for (const name of Object.keys(schemas)) {
     if (!operationIds.has(name)) continue;
@@ -146,6 +160,8 @@ export function createApiReference() {
     legacyLinks[tagSlug] = `/api/tags/${tagSlug}/`;
     const notes = [tag.description];
     if ("x-beta" in tag && tag["x-beta"]) notes.push("**Beta.**");
+    const description = apiDescription(notes.filter(Boolean).join("\n\n"));
+    const coreObjects: string[] = [];
     if ("x-core-objects" in tag) {
       const objects = tag["x-core-objects"] as { $ref: string }[];
       notes.push(
@@ -155,22 +171,44 @@ export function createApiReference() {
               .split("/")
               .pop()!;
             const originalName = object.$ref.split("/").pop()!;
-            legacyLinks[`${tagSlug}-object-${slugify(originalName)}`] =
-              `/api/schemas/${name}/`;
-            return `- [${name}](/api/schemas/${name}/)`;
+            coreObjects.push(name);
+            const anchor = `${tagSlug}-object-${slugify(originalName)}`;
+            const href = `/api/tags/${tagSlug}/#${anchor}`;
+            const title = schemas[name]?.title ?? originalName;
+            coreTargets[name] = { href, title };
+            legacyLinks[anchor] = href;
+            return `- [${title}](${href})`;
           })
           .join("\n")}`,
       );
     }
+    tagOverviews[`/api/tags/${tagSlug}/`] = {
+      description,
+      coreObjects: [],
+    };
+    coreNames[`/api/tags/${tagSlug}/`] = coreObjects;
     tag.description = notes.filter(Boolean).join("\n\n");
   }
   spec.info.description = `${spec.info.description.replaceAll("https://developer.sumup.com/api/authentication", "/resources/authorization/")}\n\n**Getting started:** [Authorization](/resources/authorization/), [SDKs](/tools/sdks/), [CLI](/tools/cli/), and [API errors](/resources/errors/).\n\n[Download the OpenAPI specification](/openapi.json).`;
+  const preparedSpec = rewriteReferences(spec) as typeof spec;
+  const objects = await prepareCoreObjects(
+    preparedSpec as unknown as Record<string, JsonValue>,
+    coreTargets,
+  );
+  for (const tag of preparedSpec.tags) {
+    const href = `/api/tags/${slugify(tag.name)}/`;
+    const coreObjects = coreNames[href].map((name) => objects[name]);
+    tagOverviews[href].coreObjects = coreObjects;
+    if (coreObjects.length)
+      tag.description += `\n\n${coreObjects.map(coreObjectMarkdown).join("\n\n")}`;
+  }
   return {
-    spec: rewriteReferences(spec) as typeof spec,
+    spec: preparedSpec,
     operations,
+    tagOverviews,
     legacyLinks,
   };
 }
 
 // Share the projection across API pages instead of rebuilding it for each one.
-export const apiReference = createApiReference();
+export const apiReference = await createApiReference();

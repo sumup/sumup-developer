@@ -1,0 +1,32 @@
+<div class="endpoint-filter">
+  <label hidden>
+    <span class="visually-hidden">Filter endpoints on this page</span>
+    <input
+      type="search"
+      data-api-endpoint-filter
+      placeholder="Filter endpoints on this page"
+    />
+  </label>
+  <p role="status" data-api-endpoint-status></p>
+</div>
+
+<style>
+  .endpoint-filter input {
+    width: 100%;
+    max-width: 32rem;
+    padding: var(--cui-spacings-byte) var(--cui-spacings-kilo);
+    border: 1px solid var(--cui-border-normal);
+    border-radius: var(--cui-border-radius-byte);
+    background: var(--cui-bg-normal);
+    color: var(--cui-fg-normal);
+    font: inherit;
+  }
+  [data-api-endpoint-status] {
+    color: var(--cui-fg-subtle);
+    font-size: var(--cui-body-s-font-size);
+    margin-top: var(--cui-spacings-byte);
+  }
+  [data-api-endpoint-status]:empty {
+    display: none;
+  }
+</style>

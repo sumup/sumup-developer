@@ -1,0 +1,82 @@
+---
+import type { ApiSectionPage } from "@cloudflare/nimbus-docs/api";
+import { renderMarkdown } from "@cloudflare/nimbus-docs/markdown";
+import type { TagOverviewSource as TagOverview } from "@lib/api/reference";
+import MarkdownContent from "@components/MarkdownContent.astro";
+import LRGrid from "./LRGrid.astro";
+import EndpointList from "./EndpointList.astro";
+import EndpointFilter from "./EndpointFilter.astro";
+import Schema from "./Schema.astro";
+import Example from "./Example.astro";
+
+interface Props {
+  page: ApiSectionPage;
+  overview: TagOverview;
+}
+const { page, overview } = Astro.props;
+---
+
+<div class="tag-overview" data-api-tag-overview>
+  <MarkdownContent
+    data-api-tag-description
+    set:html={renderMarkdown(overview.description)}
+  />
+  <div>
+    <EndpointFilter />
+    <EndpointList operations={page.operations} />
+  </div>
+  {overview.coreObjects.map((object) => (
+    <section
+      id={object.href.split("#")[1]}
+      class="core-object"
+      data-api-core-object={object.coordinate}
+    >
+      <LRGrid>
+        <div>
+          <h2>
+            <a href={object.href}>{object.title}</a>
+          </h2>
+          {object.descriptionHtml && (
+            <MarkdownContent set:html={object.descriptionHtml} />
+          )}
+          <Schema
+            title="Fields"
+            fields={object.fields}
+            union={object.union}
+            truncated={object.truncated}
+          />
+        </div>
+        <div data-api-core-example>
+          <Example example={object.example} title={`${object.title} example`} />
+        </div>
+      </LRGrid>
+    </section>
+  ))}
+</div>
+
+<style>
+  .tag-overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cui-spacings-exa);
+  }
+  .core-object {
+    scroll-margin-top: var(--portal-header-height);
+    padding-top: var(--cui-spacings-tera);
+    border-top: 1px solid var(--cui-border-divider);
+  }
+  [data-api-core-example] {
+    min-width: 0;
+  }
+  @media (min-width: 76.001rem) {
+    [data-api-core-example] {
+      align-self: start;
+      position: sticky;
+      top: calc(var(--portal-header-height) + var(--cui-spacings-giga));
+    }
+  }
+  h2 {
+    margin-bottom: var(--cui-spacings-mega);
+    font-size: var(--cui-headline-m-font-size);
+  }
+</style>

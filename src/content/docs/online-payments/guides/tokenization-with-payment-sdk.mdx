@@ -36,7 +36,7 @@ Zero-amount card tokenization is available only to merchants based in Europe or 
 
 ## Creating Customer
 
-Create a customer on your server. Replace `MYCUSTOMERID-123` with the customer's ID from your system. The [Customer schema](/api/schemas/Customer/) requires only `customer_id`.
+Create a customer on your server. Replace `MYCUSTOMERID-123` with the customer's ID from your system. The [Customer object](/api/tags/customers/#customers-object-customer) requires only `customer_id`.
 
 For cURL, set `SUMUP_API_KEY` to your secret API key. For the SDK examples, [set up a server-side client](/tools/sdks/) first.
 
@@ -134,7 +134,7 @@ The API returns `201 Created` and the customer details. Use the same `customer_i
 
 ### Optional personal details
 
-If you need to include [personal details](/api/schemas/PersonalDetails/), add `personal_details` to the same request. For example, use this request body instead of the one above to include an email address, date of birth, and address.
+If you need to include [personal details](/api/tags/customers/#Customer.personal_details), add `personal_details` to the same request. For example, use this request body instead of the one above to include an email address, date of birth, and address.
 
 ```json
 {
