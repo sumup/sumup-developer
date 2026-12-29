@@ -1,7 +1,7 @@
 ---
 import type { ApiSectionPage } from "@cloudflare/nimbus-docs/api";
 import { renderMarkdown } from "@cloudflare/nimbus-docs/markdown";
-import type { TagOverviewSource as TagOverview } from "@lib/api/reference";
+import type { TagOverview } from "@lib/api/tagOverview";
 import MarkdownContent from "@components/MarkdownContent.astro";
 import LRGrid from "./LRGrid.astro";
 import EndpointList from "./EndpointList.astro";
@@ -25,6 +25,21 @@ const { page, overview } = Astro.props;
     <EndpointFilter />
     <EndpointList operations={page.operations} />
   </div>
+  {overview.events.length > 0 && (
+    <section>
+      <h2>Events</h2>
+      <ul>
+        {overview.events.map((event) => (
+          <li>
+            <a href={event.href}>
+              <code>{event.path}</code>
+            </a>{" "}
+            {event.description}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
   {overview.coreObjects.map((object) => (
     <section
       id={object.href.split("#")[1]}

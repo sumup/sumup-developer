@@ -61,7 +61,7 @@ const responseId = `api-sample-responses-${encodeURIComponent(coordinate)}`;
         data-nb-choice={SAMPLE_LANGUAGE_STORAGE_KEY}
         data-nb-choice-param="lang"
         data-api-samples
-        aria-label="Request samples"
+        aria-label={method ? "Request samples" : title}
       >
         <header class="sample-header request-header">
           <div class="request-title">

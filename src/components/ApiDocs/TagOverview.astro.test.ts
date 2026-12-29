@@ -10,6 +10,7 @@ import {
 import { JSDOM } from "jsdom";
 import { beforeAll, expect, it } from "vitest";
 import { apiReference } from "../../lib/api/reference";
+import { getTagOverview } from "../../lib/api/tagOverview";
 import TagOverview from "./TagOverview.astro";
 
 let model: ApiModel;
@@ -31,7 +32,12 @@ beforeAll(async () => {
 async function renderTag(name: string) {
   const page = getApiPageProps(model, `tags.${name}`);
   if (page.kind !== "section") throw new Error("Expected a tag page");
-  const overview = apiReference.tagOverviews[page.href];
+  const root = getApiPageProps(model, "api");
+  if (root.kind !== "api") throw new Error("Expected the API index");
+  const overview = getTagOverview(
+    apiReference.tagOverviews[page.href],
+    root.index.webhooks,
+  );
   const html = await container.renderToString(TagOverview, {
     props: { page, overview },
   });

@@ -1,5 +1,6 @@
 ---
 import {
+  getApiRoot,
   getApiRoute,
   getApiStaticPaths,
 } from "@cloudflare/nimbus-docs/runtime";
@@ -8,6 +9,8 @@ import ApiDocs from "@components/ApiDocs/ApiDocs.astro";
 import LegacyLinks from "@components/ApiDocs/LegacyLinks.astro";
 import { apiReference } from "@lib/api/reference";
 import { API_HOME_CHUNK_SIZE, apiSidebar } from "@lib/api/presentation";
+import { getTagOverview } from "@lib/api/tagOverview";
+
 export const prerender = true;
 export const getStaticPaths = getApiStaticPaths("api", {
   homeChunkSize: API_HOME_CHUNK_SIZE,
@@ -17,11 +20,24 @@ const result = await getApiRoute(Astro, "api", {
   homeChunkSize: API_HOME_CHUNK_SIZE,
 });
 if (result instanceof Response) return result;
-const { page, nav, collection, version, coordinate, home } = result;
+const { nav, collection, version, coordinate, home } = result;
+const page =
+  result.page.kind === "operation" && result.page.isWebhook
+    ? {
+        ...result.page,
+        samples: apiReference.webhookSamples[result.page.path] ?? [],
+      }
+    : result.page;
 const part = home && home.part.number > 1 ? home.part : undefined;
 const pathname = new URL(page.href, Astro.url).pathname;
-const tagOverview =
-  page.kind === "section" ? apiReference.tagOverviews[page.href] : undefined;
+const tagSource =
+  page.kind === "section" && apiReference.tagOverviews[page.href];
+const tagOverview = tagSource
+  ? getTagOverview(
+      tagSource,
+      (await getApiRoot(Astro, { collection, version }))?.index.webhooks ?? [],
+    )
+  : undefined;
 ---
 
 <DocsLayout

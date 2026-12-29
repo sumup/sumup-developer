@@ -7,7 +7,7 @@ import {
   coreObjectMarkdown,
   type CoreObject,
 } from "./coreObjects";
-import type { JsonValue } from "@cloudflare/nimbus-docs/api";
+import type { ApiCodeSampleView, JsonValue } from "@cloudflare/nimbus-docs/api";
 
 type Operation = {
   operationId: string;
@@ -46,6 +46,7 @@ const guideLinks = (text: string) =>
 export type TagOverviewSource = {
   description: string;
   coreObjects: CoreObject[];
+  events: { name: string; description: string }[];
 };
 
 // API descriptions use CommonMark rather than the MDX guide pipeline.
@@ -182,15 +183,60 @@ export async function createApiReference() {
           .join("\n")}`,
       );
     }
+    const events = Object.entries(spec.webhooks).flatMap(([name, path]) =>
+      Object.entries(path).flatMap(([method, value]) => {
+        const operation = value as Pick<Operation, "tags" | "description">;
+        return methods.has(method) && operation.tags.includes(tag.name)
+          ? [{ name, description: operation.description ?? "" }]
+          : [];
+      }),
+    );
     tagOverviews[`/api/tags/${tagSlug}/`] = {
       description,
       coreObjects: [],
+      events,
     };
     coreNames[`/api/tags/${tagSlug}/`] = coreObjects;
+    if (events.length) {
+      notes.push(
+        `**Events:**\n\n${events
+          .map(
+            (event) =>
+              `- [\`${event.name}\`](/api/webhooks/${event.name}/)\n\n${event.description
+                .split("\n")
+                .map((line) => `  ${line}`)
+                .join("\n")}`,
+          )
+          .join("\n\n")}`,
+      );
+    }
     tag.description = notes.filter(Boolean).join("\n\n");
   }
   spec.info.description = `${spec.info.description.replaceAll("https://developer.sumup.com/api/authentication", "/resources/authorization/")}\n\n**Getting started:** [Authorization](/resources/authorization/), [SDKs](/tools/sdks/), [CLI](/tools/cli/), and [API errors](/resources/errors/).\n\n[Download the OpenAPI specification](/openapi.json).`;
   const preparedSpec = rewriteReferences(spec) as typeof spec;
+  // Nimbus ignores x-codeSamples on webhooks. HTML uses the SDK selector,
+  // while Markdown includes the same handlers with the first payload example.
+  const webhookSamples: Record<string, ApiCodeSampleView[]> = {};
+  for (const [eventType, { post }] of Object.entries(preparedSpec.webhooks)) {
+    const samples = getSdkCodeSamples(post.operationId, { eventType });
+    webhookSamples[eventType] = samples;
+    const { examples } = post.requestBody.content["application/json"];
+    const payload: { description?: string; value: unknown } | undefined =
+      Object.values(examples)[0];
+    if (!payload || !samples.length) continue;
+    payload.description = [
+      payload.description,
+      // As with core objects, indentation preserves blank lines inside code.
+      ...samples.map(
+        ({ label, source }) =>
+          `**Event handler (${label})**\n\n${source.trimEnd().replace(/^/gm, "    ")}`,
+      ),
+      "**Event payload**",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  }
+
   const objects = await prepareCoreObjects(
     preparedSpec as unknown as Record<string, JsonValue>,
     coreTargets,
@@ -206,6 +252,7 @@ export async function createApiReference() {
     spec: preparedSpec,
     operations,
     tagOverviews,
+    webhookSamples,
     legacyLinks,
   };
 }

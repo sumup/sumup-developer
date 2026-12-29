@@ -11,7 +11,12 @@ import typescript from "../../codesamples/typescript.json";
 
 type Catalog = {
   language: string;
-  samples: { operationId: string; example?: string; sample: string }[];
+  samples: {
+    operationId: string;
+    example?: string;
+    eventType?: string;
+    sample: string;
+  }[];
 };
 const catalogs: readonly [string, Catalog][] = [
   ["CLI", cli],
@@ -25,19 +30,20 @@ const catalogs: readonly [string, Catalog][] = [
   ["Ruby", ruby],
 ];
 
-/** Select SDK-owned examples; named variants may not exist in every catalog. */
+/** Named examples and webhook handlers may roll out one SDK at a time. */
 export function getSdkCodeSamples(
   operationId: string,
-  example?: string,
+  { example, eventType }: { example?: string; eventType?: string } = {},
 ): ApiCodeSampleView[] {
   return catalogs.flatMap(([label, catalog]) => {
     const sample = catalog.samples.find(
       (sample) =>
         sample.operationId === operationId &&
+        sample.eventType === eventType &&
         (!example || sample.example === example),
     );
     if (!sample) {
-      if (example) return [];
+      if (example || eventType) return [];
       throw new Error(`Missing ${label} sample for ${operationId}`);
     }
     return [

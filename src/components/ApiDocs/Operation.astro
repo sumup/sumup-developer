@@ -12,6 +12,12 @@ interface Props {
   page: ApiOperationPage;
 }
 const { page } = Astro.props;
+const bodyTitle = page.isWebhook ? "Event payload" : "Body parameters";
+const webhookExample = page.isWebhook
+  ? (page.requestExamples?.[0] ??
+    page.example ??
+    page.additionalBodies?.find((body) => body.example)?.example)
+  : undefined;
 const bodyExists =
   page.body.length > 0 ||
   page.bodyUnion ||
@@ -72,7 +78,7 @@ const bodyExists =
     {bodyExists && (
       <Schema
         fields={page.body}
-        title="Body parameters"
+        title={bodyTitle}
         union={page.bodyUnion}
         mediaType={page.bodyMediaType}
         required={page.bodyRequired}
@@ -80,33 +86,38 @@ const bodyExists =
         truncated={page.bodyTruncated}
       />
     )}
-    {page.requestExamples && page.requestExamples.length > 0 && (
-      <section>
-        <SectionHeading as="h2">Request examples</SectionHeading>
-        <Tabs>
-          {page.requestExamples.map((example) => (
-            <TabItem label={example.label}>
-              {example.description && <p>{example.description}</p>}
-              <Example example={example} title={example.label} />
-            </TabItem>
-          ))}
-        </Tabs>
-      </section>
-    )}
-    {!page.samples.length && !page.requestExamples?.length && page.example && (
-      <Example example={page.example} title="Request example" />
-    )}
+    {!page.isWebhook &&
+      page.requestExamples &&
+      page.requestExamples.length > 0 && (
+        <section>
+          <SectionHeading as="h2">Request examples</SectionHeading>
+          <Tabs>
+            {page.requestExamples.map((example) => (
+              <TabItem label={example.label}>
+                {example.description && <p>{example.description}</p>}
+                <Example example={example} title={example.label} />
+              </TabItem>
+            ))}
+          </Tabs>
+        </section>
+      )}
+    {!page.isWebhook &&
+      !page.samples.length &&
+      !page.requestExamples?.length &&
+      page.example && (
+        <Example example={page.example} title="Request example" />
+      )}
     {page.additionalBodies?.map((body) => (
       <Schema
         fields={body.fields}
-        title="Body parameters"
+        title={bodyTitle}
         anchor={body.anchor}
         union={body.union}
         mediaType={body.mediaType}
         required={page.bodyRequired}
         truncated={body.truncated}
       >
-        {body.example && <Example example={body.example} />}
+        {body.example && !page.isWebhook && <Example example={body.example} />}
       </Schema>
     ))}
     <section class="responses" data-api-responses>
@@ -152,11 +163,12 @@ const bodyExists =
   </div>
   <div class="examples">
     <div class="example-stack">
+      {webhookExample && <Example example={webhookExample} />}
       <CodeSamples
         samples={page.samples}
-        responses={page.responses}
-        method={page.method}
-        title={page.title}
+        responses={page.isWebhook ? [] : page.responses}
+        method={page.isWebhook ? undefined : page.method}
+        title={page.isWebhook ? "Event handler" : page.title}
         coordinate={page.coordinate}
       />
     </div>

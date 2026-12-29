@@ -124,7 +124,12 @@ cite this API need Nimbus 0.21 or later to read the new format.
 vendored SDK samples without changing either source. Established operation
 URLs are recorded in `src/lib/api/operationPaths.json`. The projection adds
 access requirements to agent Markdown and converts MDX callouts to CommonMark
-blockquotes. Nimbus shares one operation/schema coordinate namespace, so it
+blockquotes. Tag pages list events from the contract's `webhooks`, grouped by
+their operation tags, with descriptions and links to Nimbus's webhook pages.
+The sidebar nests those pages in an Events group under each associated tag.
+Opening an event expands its tag and Events group; there is no global Webhooks
+group in the sidebar.
+Nimbus shares one operation/schema coordinate namespace, so it
 aliases the colliding `ProcessCheckout` schema to `ProcessCheckoutSchema`
 and updates its references in memory. `/openapi.json` publishes the original
 contract, and `/api/openapi.json` permanently redirects to it. The postbuild
@@ -141,7 +146,8 @@ and page actions as the guides. No separate API theme or Tailwind setup is neede
 Resource pages show core object schemas beside JSON examples. Dedicated schema
 pages are disabled.
 `src/lib/api/coreObjects.ts` uses a private Nimbus model to prepare the schema
-fields and generate JSON examples. This model does not publish routes.
+fields and generate JSON examples. This model does not publish routes. The route
+uses `src/lib/api/tagOverview.ts` to pair event descriptions with links from the Nimbus API index.
 Each resource group in the sidebar lists its core objects before the operations.
 For example, `Checkout object` links to the Checkout section on the Checkouts page.
 Markdown includes the core object fields and JSON examples inline.

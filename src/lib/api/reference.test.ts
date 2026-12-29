@@ -6,6 +6,7 @@ import {
   getApiPageSlugs,
   renderApiPageMarkdown,
   type ApiModel,
+  type ApiCodeSampleView,
   type JsonValue,
 } from "@cloudflare/nimbus-docs/api";
 import { markdownToMdast } from "satteri";
@@ -36,12 +37,14 @@ const operations = Object.values(
 let model: ApiModel;
 let legacyLinks: Record<string, string>;
 let tagOverviews: Record<string, TagOverviewSource>;
+let webhookSamples: Record<string, ApiCodeSampleView[]>;
 
 beforeAll(async () => {
   const original = JSON.stringify(source);
   const reference = await createApiReference();
   legacyLinks = reference.legacyLinks;
   tagOverviews = reference.tagOverviews;
+  webhookSamples = reference.webhookSamples;
   model = await buildApiModel({
     collection: "api",
     spec: reference.spec as unknown as Record<string, JsonValue>,
@@ -167,5 +170,118 @@ it("resolves legacy operation and object bookmarks to published pages", () => {
       pages.has(href.split("#")[0]),
       `Missing legacy bookmark target ${href}`,
     ).toBe(true);
+  }
+});
+
+const webhooks = Object.entries(source.webhooks).map(([name, path]) => ({
+  name,
+  operation: path.post,
+}));
+
+it("uses OpenAPI 3.1 without changing the source contract", async () => {
+  expect(source.openapi).toBe("3.1.0");
+  expect((await createApiReference()).spec.webhooks).toMatchObject(
+    source.webhooks,
+  );
+});
+
+it.each(webhooks)(
+  "publishes $name on its tags and webhook detail page",
+  ({ name, operation }) => {
+    const href = `/api/webhooks/${name}/`;
+    for (const tag of source.tags) {
+      const page = getApiPageProps(model, `tags.${tag.name}`);
+      const markdown = renderApiPageMarkdown(page);
+      if (operation.tags.includes(tag.name)) {
+        expect(page.descriptionHtml).toContain("<strong>Events:</strong>");
+        expect(page.descriptionHtml).toContain(`<code>${name}</code>`);
+        expect(page.descriptionHtml).toContain(`href="${href}"`);
+        expect(markdown).toContain(`[\`${name}\`](${href})`);
+        expect(markdown).toContain(operation.description);
+      } else {
+        expect(page.descriptionHtml).not.toContain(`href="${href}"`);
+      }
+    }
+    const route = getApiPageSlugs(model).find(
+      ({ slug }) => slug === `webhooks/${name}`,
+    );
+    expect(route).toBeDefined();
+    const page = getApiPageProps(model, route!.coordinate);
+    expect(page.kind).toBe("operation");
+    if (page.kind !== "operation") throw new Error("Expected a webhook page");
+    expect(page.isWebhook).toBe(true);
+    expect(webhookSamples[page.path][0].source).toBe(
+      `sdk_request("${operation.operationId}");`,
+    );
+    expect(page.href).toBe(href);
+    expect(page.body.map(({ name }) => name)).toContain("type");
+    expect(page.body.map(({ name }) => name)).toEqual([
+      "id",
+      "type",
+      "created_at",
+      "object",
+    ]);
+    expect(page.body.find(({ name }) => name === "id")).toMatchObject({
+      type: "string",
+      required: true,
+    });
+    expect(
+      page.body
+        .find(({ name }) => name === "object")
+        ?.children.map(({ name }) => name),
+    ).toEqual(["id", "type", "url"]);
+    expect(page.requestExamples?.length).toBeGreaterThan(0);
+    const markdown = renderApiPageMarkdown(page);
+    expect(markdown).toContain(name);
+    const blocks = markdownToMdast(markdown).children.filter(
+      (node) => node.type === "code",
+    );
+    expect(blocks.map((block) => block.value)).toContain(
+      webhookSamples[page.path][0].source,
+    );
+    const sidebar = apiSidebar(
+      getApiNav(model, page.coordinate).items,
+      tagOverviews,
+    );
+    expect(sidebar.some((item) => item.label === "Webhooks")).toBe(false);
+    for (const tag of operation.tags) {
+      const group = sidebar.find((item) => item.label === tag);
+      expect(group?.type).toBe("group");
+      if (group?.type !== "group") throw new Error("Expected a tag group");
+      expect(group.collapsed).toBe(false);
+      const events = group.children.find((item) => item.label === "Events");
+      expect(events?.type).toBe("group");
+      if (events?.type !== "group") throw new Error("Expected an Events group");
+      expect(events.collapsed).toBe(false);
+      expect(events.children).toContainEqual(
+        expect.objectContaining({
+          type: "link",
+          label: name,
+          href: page.href,
+          isCurrent: true,
+        }),
+      );
+    }
+  },
+);
+
+it("omits event sections on tags without webhooks", () => {
+  for (const tag of source.tags.filter(
+    ({ name }) =>
+      !webhooks.some(({ operation }) => operation.tags.includes(name)),
+  )) {
+    const page = getApiPageProps(model, `tags.${tag.name}`);
+    expect(page.descriptionHtml).not.toContain("<strong>Events:</strong>");
+    expect(renderApiPageMarkdown(page)).not.toContain("**Events:**");
+    const sidebar = apiSidebar(
+      getApiNav(model, page.coordinate).items,
+      tagOverviews,
+    );
+    const group = sidebar.find((item) => item.label === tag.name);
+    if (group?.type === "group") {
+      expect(group.children.some((item) => item.label === "Events")).toBe(
+        false,
+      );
+    }
   }
 });
