@@ -157,7 +157,7 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     assert.equal(contract.status, 200);
     assert.deepEqual(
       await contract.json(),
-      JSON.parse(await readFile("openapi.json", "utf8")),
+      JSON.parse(await readFile("openapi31.json", "utf8")),
     );
   });
 

@@ -7,7 +7,7 @@ import {
   type ApiModel,
   type JsonValue,
 } from "@cloudflare/nimbus-docs/api";
-import source from "../../../openapi.json";
+import source from "../../../openapi31.json";
 import operationPaths from "./operationPaths.json";
 import { createApiReference } from "./reference";
 
