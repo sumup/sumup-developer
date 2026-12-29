@@ -243,6 +243,32 @@ describe("built documentation Worker", { timeout: 60_000 }, () => {
     }
   });
 
+  it("serves the Web Bot Auth directory without a redirect", async () => {
+    const response = await fetchWorker(
+      "/.well-known/http-message-signatures-directory",
+      { redirect: "manual" },
+    );
+    assert.equal(response.status, 200);
+    assert.equal(
+      response.headers.get("content-type"),
+      "application/http-message-signatures-directory+json",
+    );
+    assert.equal(response.headers.get("cache-control"), "no-store");
+
+    const { keys } = await response.json();
+    assert(Array.isArray(keys));
+    for (const key of keys) {
+      assert.equal(key.kty, "OKP");
+      assert.equal(key.crv, "Ed25519");
+      assert.match(key.x, /^[A-Za-z0-9_-]{43}$/);
+      assert(!("d" in key));
+    }
+    if (keys.length > 0) {
+      assert(response.headers.has("signature-input"));
+      assert(response.headers.has("signature"));
+    }
+  });
+
   it("redirects discovery files to their canonical URLs", async () => {
     for (const [path, url] of [
       [

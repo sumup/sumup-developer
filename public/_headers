@@ -69,3 +69,13 @@ https://:version.:subdomain.workers.dev/*
 
 /.well-known/ard.json
   Content-Type: application/ai-catalog+json
+
+# Web Bot Auth
+# https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/#2-host-a-key-directory
+/.well-known/http-message-signatures-directory
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Signature, Signature-Input
+  Content-Type: application/http-message-signatures-directory+json
+  Cache-Control: no-store
+  Signature-Input: sig1=("@authority";req);keyid="mZqIkECSdxOdktXkQZhR9c4-SprR3ZO68mPoUf5Okf8";tag="http-message-signatures-directory";created=1798559880;expires=1806335880
+  Signature: sig1=:VJ0naz7lnxH8YO8K1wezsjPM5mDegjege+ddOY6XYDP1wNnO/ZFsl13jQCvEijDHHuq0boLpNhHmU3QsmMW9AQ==:
