@@ -1,0 +1,25 @@
+---
+title: Reader Action Timeout
+id: reader-action-timeout
+description: Understand the SumUp API Reader Action Timeout response when a reader does not acknowledge a settings or action request in time.
+---
+
+Indicates that Solo Edge sent an action to the reader (for example, a settings update) but did not receive an acknowledgement within the configured timeout.
+
+**Important:** You may retry the request if the operation is idempotent for your integration. If timeouts persist, verify reader connectivity and firmware.
+
+## Common Causes
+
+- The reader is slow to process the action or temporarily unresponsive.
+- Network latency between the reader and Solo Edge delayed the acknowledgement.
+- The reader did not publish an action result to the edge in time.
+
+```json
+{
+  "type": "https://developer.sumup.com/problem/reader-action-timeout",
+  "title": "Reader Action Timeout",
+  "status": 504,
+  "detail": "Timed out waiting for the reader to acknowledge the settings update.",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+}
+```
