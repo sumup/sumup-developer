@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import CheckoutCreatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_checkout_created\ndef handle_event(event: CheckoutCreatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import CheckoutExpiredEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_checkout_expired\ndef handle_event(event: CheckoutExpiredEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import CheckoutFailedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_checkout_failed\ndef handle_event(event: CheckoutFailedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import CheckoutPaidEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_checkout_paid\ndef handle_event(event: CheckoutPaidEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import CheckoutUpdatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_checkout_updated\ndef handle_event(event: CheckoutUpdatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "summary": "Create an Apple Pay session",
@@ -400,6 +435,27 @@
       "sample": "import os\n\nimport sumup\n\nclient = sumup.Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nresult = client.transactions.list(\n    \"MH4H92C7\",\n    transaction_code=\"TEENSK4W2K\",\n    order=\"ascending\",\n    limit=10,\n    users=[\n        \"merchant@example.com\",\n    ],\n    statuses=[\n        \"SUCCESSFUL\",\n        \"REFUNDED\",\n    ],\n    payment_types=[\n        \"ECOM\",\n        \"POS\",\n    ],\n    entry_modes=[\n        \"customer entry\",\n        \"chip\",\n    ],\n    types=[\n        \"PAYMENT\",\n        \"REFUND\",\n    ],\n    changes_since=\"2019-08-28T09:00:00Z\",\n    newest_time=\"2019-08-29T09:00:00Z\",\n    newest_ref=\"090df9bf-93b7-40f1-8181-fbdb236568a1\",\n    oldest_time=\"2019-08-28T09:00:00Z\",\n    oldest_ref=\"090df9bf-93b7-40f1-8181-fbdb236568a1\",\n)\nprint(result)\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import MemberCreatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_member_created\ndef handle_event(event: MemberCreatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import MemberDeletedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_member_deleted\ndef handle_event(event: MemberDeletedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import MemberUpdatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_member_updated\ndef handle_event(event: MemberUpdatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "example": "ProcessBancontact",
@@ -450,6 +506,20 @@
       "sample": "import os\n\nimport sumup\n\nclient = sumup.Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nresult = client.checkouts.process(\n    \"4e425463-3e1b-431d-83fa-1e51c2925e99\",\n    payment_type=\"ideal\",\n    personal_details={\n        \"address\": {\n            \"country\": \"NL\",\n        },\n        \"email\": \"user@example.com\",\n        \"first_name\": \"John\",\n        \"last_name\": \"Doe\",\n    },\n)\nprint(result)\n"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import ReaderCreatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_reader_created\ndef handle_event(event: ReaderCreatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import ReaderDeletedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_reader_deleted\ndef handle_event(event: ReaderDeletedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "example": "FullRefund",
@@ -468,6 +538,41 @@
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "import os\n\nimport sumup\n\nclient = sumup.Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nresult = client.transactions.refund(\n    \"MH4H92C7\",\n    \"4ffb8dfc-7f2b-413d-a497-2ad00766585e\",\n    amount=2442,\n)\nprint(result)\n"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import RoleCreatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_role_created\ndef handle_event(event: RoleCreatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import RoleDeletedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_role_deleted\ndef handle_event(event: RoleDeletedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import RoleUpdatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_role_updated\ndef handle_event(event: RoleUpdatedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import SaleCompletedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_sale_completed\ndef handle_event(event: SaleCompletedEvent) -\u003e None:\n    print(event.id)\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "import os\n\nfrom sumup import Sumup\nfrom sumup.events import SaleUpdatedEvent\n\nclient = Sumup(api_key=os.environ[\"SUMUP_API_KEY\"])\nevents = client.events_handler(os.environ[\"SUMUP_EVENT_SECRET\"], lambda event: None)\n\n\n@events.on_sale_updated\ndef handle_event(event: SaleUpdatedEvent) -\u003e None:\n    print(event.id)\n"
     },
     {
       "id": "SearchSalesV10.date_range",

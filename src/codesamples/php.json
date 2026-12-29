@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\CheckoutCreatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonCheckoutCreated(static function (CheckoutCreatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\CheckoutExpiredEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonCheckoutExpired(static function (CheckoutExpiredEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\CheckoutFailedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonCheckoutFailed(static function (CheckoutFailedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\CheckoutPaidEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonCheckoutPaid(static function (CheckoutPaidEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\CheckoutUpdatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonCheckoutUpdated(static function (CheckoutUpdatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "summary": "Create an Apple Pay session",
@@ -400,6 +435,27 @@
       "sample": "\u003c?php\n\ndeclare(strict_types=1);\n\nrequire __DIR__ . '/vendor/autoload.php';\n\n$sumup = new \\SumUp\\SumUp('sup_sk_your_api_key');\n\n$queryParams = new \\SumUp\\Services\\TransactionsListParams();\n$queryParams-\u003etransactionCode = 'TEENSK4W2K';\n$queryParams-\u003eorder = 'ascending';\n$queryParams-\u003elimit = 10;\n$queryParams-\u003eusersList = [\n    'merchant@example.com',\n];\n$queryParams-\u003estatusesList = [\n    'SUCCESSFUL',\n    'REFUNDED',\n];\n$queryParams-\u003epaymentTypesList = [\n    'ECOM',\n    'POS',\n];\n$queryParams-\u003eentryModesList = [\n    'customer entry',\n    'chip',\n];\n$queryParams-\u003etypesList = [\n    'PAYMENT',\n    'REFUND',\n];\n$queryParams-\u003echangesSince = '2019-08-28T09:00:00Z';\n$queryParams-\u003enewestTime = '2019-08-29T09:00:00Z';\n$queryParams-\u003enewestRef = '090df9bf-93b7-40f1-8181-fbdb236568a1';\n$queryParams-\u003eoldestTime = '2019-08-28T09:00:00Z';\n$queryParams-\u003eoldestRef = '090df9bf-93b7-40f1-8181-fbdb236568a1';\n\n$result = $sumup-\u003etransactions()-\u003elist(\n    'MH4H92C7',\n    $queryParams,\n);\n\nvar_dump($result);\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\MemberCreatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonMemberCreated(static function (MemberCreatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\MemberDeletedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonMemberDeleted(static function (MemberDeletedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\MemberUpdatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonMemberUpdated(static function (MemberUpdatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "example": "ProcessBancontact",
@@ -450,6 +506,20 @@
       "sample": "\u003c?php\n\ndeclare(strict_types=1);\n\nrequire __DIR__ . '/vendor/autoload.php';\n\n$sumup = new \\SumUp\\SumUp('sup_sk_your_api_key');\n\n$body = [\n    'payment_type' =\u003e 'ideal',\n    'personal_details' =\u003e [\n        'address' =\u003e [\n            'country' =\u003e 'NL',\n        ],\n        'email' =\u003e 'user@example.com',\n        'first_name' =\u003e 'John',\n        'last_name' =\u003e 'Doe',\n    ],\n];\n\n$result = $sumup-\u003echeckouts()-\u003eprocess(\n    '4e425463-3e1b-431d-83fa-1e51c2925e99',\n    $body,\n);\n\nvar_dump($result);\n"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\ReaderCreatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonReaderCreated(static function (ReaderCreatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\ReaderDeletedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonReaderDeleted(static function (ReaderDeletedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "example": "FullRefund",
@@ -468,6 +538,41 @@
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "\u003c?php\n\ndeclare(strict_types=1);\n\nrequire __DIR__ . '/vendor/autoload.php';\n\n$sumup = new \\SumUp\\SumUp('sup_sk_your_api_key');\n\n$body = [\n    'amount' =\u003e 2442,\n];\n\n$result = $sumup-\u003etransactions()-\u003erefund(\n    'MH4H92C7',\n    '4ffb8dfc-7f2b-413d-a497-2ad00766585e',\n    $body,\n);\n\nvar_dump($result);\n"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\RoleCreatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonRoleCreated(static function (RoleCreatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\RoleDeletedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonRoleDeleted(static function (RoleDeletedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\RoleUpdatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonRoleUpdated(static function (RoleUpdatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\SaleCompletedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonSaleCompleted(static function (SaleCompletedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "\u003c?php\n\nrequire __DIR__ . '/vendor/autoload.php';\n\nuse SumUp\\Events\\SaleUpdatedEvent;\nuse SumUp\\Events\\EventNotification;\nuse SumUp\\SumUp;\n\n$client = new SumUp();\n$events = $client-\u003eeventsHandler(\n    getenv('SUMUP_EVENT_SECRET'),\n    static function (EventNotification $event): void {}\n);\n\n$events-\u003eonSaleUpdated(static function (SaleUpdatedEvent $event): void {\n    error_log($event-\u003eid);\n});\n"
     },
     {
       "id": "SearchSalesV10.date_range",

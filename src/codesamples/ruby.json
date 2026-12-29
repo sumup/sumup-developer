@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::CheckoutCreatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::CheckoutExpiredEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::CheckoutFailedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::CheckoutPaidEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::CheckoutUpdatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "httpMethod": "PUT",
@@ -314,6 +349,27 @@
       "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.transactions.list(merchant_code: \"MH4H92C7\")\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::MemberCreatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::MemberDeletedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::MemberUpdatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "httpMethod": "PUT",
@@ -354,6 +410,20 @@
       "example": "ProcessiDeal"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::ReaderCreatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::ReaderDeletedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "httpMethod": "POST",
@@ -368,6 +438,41 @@
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nresult = client.transactions.refund(merchant_code: \"MH4H92C7\", transaction_id: \"4ffb8dfc-7f2b-413d-a497-2ad00766585e\", body: {\"amount\" => 2442})\n",
       "example": "PartialRefund"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::RoleCreatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::RoleDeletedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::RoleUpdatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::SaleCompletedEvent::TYPE) do |event|\n  puts event.id\nend\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "require \"sumup\"\n\nclient = SumUp::Client.new(api_key: ENV.fetch(\"SUMUP_API_KEY\"))\nhandler = client.events_handler(\n  secret: ENV.fetch(\"SUMUP_EVENT_SECRET\"),\n  fallback: ->(_event) {}\n)\n\nhandler.on(SumUp::SaleUpdatedEvent::TYPE) do |event|\n  puts event.id\nend\n"
     },
     {
       "id": "SearchSalesV10.date_range",

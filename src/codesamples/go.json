@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnCheckoutCreated(func(ctx context.Context, event *sumup.CheckoutCreatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnCheckoutExpired(func(ctx context.Context, event *sumup.CheckoutExpiredEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnCheckoutFailed(func(ctx context.Context, event *sumup.CheckoutFailedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnCheckoutPaid(func(ctx context.Context, event *sumup.CheckoutPaidEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnCheckoutUpdated(func(ctx context.Context, event *sumup.CheckoutUpdatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "summary": "Create an Apple Pay session",
@@ -400,6 +435,27 @@
       "sample": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc main() {\n\tclient := sumup.NewClient()\n\tresult, err := client.Transactions.List(context.TODO(), \"MH4H92C7\", sumup.TransactionsListParams{\n\t\tTransactionCode: new(\"TEENSK4W2K\"),\n\t\tOrder:           new(sumup.TransactionsListOrder(\"ascending\")),\n\t\tLimit:           new(10),\n\t\tUsers:           []string{\"merchant@example.com\"},\n\t\tStatuses:        []sumup.TransactionsListStatusesItem{\"SUCCESSFUL\", \"REFUNDED\"},\n\t\tPaymentTypes:    []sumup.PaymentType{\"ECOM\", \"POS\"},\n\t\tEntryModes:      []sumup.EntryMode{\"customer entry\", \"chip\"},\n\t\tTypes:           []sumup.TransactionsListTypesItem{\"PAYMENT\", \"REFUND\"},\n\t\tChangesSince:    new(time.Date(2019, time.August, 28, 9, 0, 0, 0, time.UTC)),\n\t\tNewestTime:      new(time.Date(2019, time.August, 29, 9, 0, 0, 0, time.UTC)),\n\t\tNewestRef:       new(\"090df9bf-93b7-40f1-8181-fbdb236568a1\"),\n\t\tOldestTime:      new(time.Date(2019, time.August, 28, 9, 0, 0, 0, time.UTC)),\n\t\tOldestRef:       new(\"090df9bf-93b7-40f1-8181-fbdb236568a1\"),\n\t})\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\n\tfmt.Printf(\"%+v\\n\", result)\n}\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnMemberCreated(func(ctx context.Context, event *sumup.MemberCreatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnMemberDeleted(func(ctx context.Context, event *sumup.MemberDeletedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnMemberUpdated(func(ctx context.Context, event *sumup.MemberUpdatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "example": "ProcessBancontact",
@@ -450,6 +506,20 @@
       "sample": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc main() {\n\tclient := sumup.NewClient()\n\tresult, err := client.Checkouts.Process(context.TODO(), \"4e425463-3e1b-431d-83fa-1e51c2925e99\", sumup.CheckoutsProcessParams{\n\t\tPaymentType: \"ideal\",\n\t\tPersonalDetails: new(sumup.PersonalDetails{\n\t\t\tAddress: new(sumup.AddressLegacy{\n\t\t\t\tCountry: new(\"NL\"),\n\t\t\t}),\n\t\t\tEmail:     new(\"user@example.com\"),\n\t\t\tFirstName: new(\"John\"),\n\t\t\tLastName:  new(\"Doe\"),\n\t\t}),\n\t})\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\n\tfmt.Printf(\"%+v\\n\", result)\n}\n"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnReaderCreated(func(ctx context.Context, event *sumup.ReaderCreatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnReaderDeleted(func(ctx context.Context, event *sumup.ReaderDeletedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "example": "FullRefund",
@@ -468,6 +538,41 @@
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc main() {\n\tclient := sumup.NewClient()\n\tresult, err := client.Transactions.Refund(context.TODO(), \"MH4H92C7\", \"4ffb8dfc-7f2b-413d-a497-2ad00766585e\", sumup.TransactionsRefundParams{\n\t\tAmount: new(2442),\n\t})\n\tif err != nil {\n\t\tpanic(err.Error())\n\t}\n\n\tfmt.Printf(\"%+v\\n\", result)\n}\n"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnRoleCreated(func(ctx context.Context, event *sumup.RoleCreatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnRoleDeleted(func(ctx context.Context, event *sumup.RoleDeletedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnRoleUpdated(func(ctx context.Context, event *sumup.RoleUpdatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnSaleCompleted(func(ctx context.Context, event *sumup.SaleCompletedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "package receiver\n\nimport (\n\t\"context\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/sumup/sumup-go\"\n)\n\nfunc NewEventHandler(client *sumup.Client) (*sumup.EventsHandler, error) {\n\tevents, err := client.EventsHandler(\n\t\tos.Getenv(\"SUMUP_EVENT_SECRET\"),\n\t\tfunc(context.Context, sumup.EventNotification) error { return nil },\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\terr = events.OnSaleUpdated(func(ctx context.Context, event *sumup.SaleUpdatedEvent) error {\n\t\tlog.Println(event.ID)\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn events, nil\n}\n"
     },
     {
       "id": "SearchSalesV10.date_range",

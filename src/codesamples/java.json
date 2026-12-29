@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class CheckoutCreatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onCheckoutCreated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class CheckoutExpiredWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onCheckoutExpired(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class CheckoutFailedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onCheckoutFailed(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class CheckoutPaidWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onCheckoutPaid(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class CheckoutUpdatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onCheckoutUpdated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "summary": "Create an Apple Pay session",
@@ -400,6 +435,27 @@
       "sample": "import com.sumup.sdk.SumUpClient;\n\npublic final class ListTransactionsV21Sample {\n  public static void main(String[] args) throws Exception {\n    var client = new SumUpClient();\n\n    var result = client.transactions().list(\n            \"MH4H92C7\"\n        );\n    System.out.println(result);\n  }\n}\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class MemberCreatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onMemberCreated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class MemberDeletedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onMemberDeleted(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class MemberUpdatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onMemberUpdated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "example": "ProcessBancontact",
@@ -450,6 +506,20 @@
       "sample": "import com.sumup.sdk.SumUpClient;\n\npublic final class ProcessCheckoutProcessiDealSample {\n  public static void main(String[] args) throws Exception {\n    var client = new SumUpClient();\n\n    var result = client.checkouts().process(\n            \"4e425463-3e1b-431d-83fa-1e51c2925e99\",\n            com.sumup.sdk.models.ProcessCheckout.builder()\n                .paymentType(com.sumup.sdk.models.ProcessCheckoutPaymentType.of(\"ideal\"))\n                .personalDetails(com.sumup.sdk.models.PersonalDetails.builder()\n                .address(com.sumup.sdk.models.AddressLegacy.builder()\n                .country(\"NL\")\n                .build())\n                .email(\"user@example.com\")\n                .firstName(\"John\")\n                .lastName(\"Doe\")\n                .build())\n                .build()\n        );\n    System.out.println(result);\n  }\n}\n"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class ReaderCreatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onReaderCreated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class ReaderDeletedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onReaderDeleted(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "example": "FullRefund",
@@ -468,6 +538,41 @@
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "import com.sumup.sdk.SumUpClient;\n\npublic final class RefundTransactionPartialRefundSample {\n  public static void main(String[] args) throws Exception {\n    var client = new SumUpClient();\n\n    var result = client.transactions().refund(\n            \"MH4H92C7\",\n            \"4ffb8dfc-7f2b-413d-a497-2ad00766585e\",\n            com.sumup.sdk.models.RefundTransactionRequest.builder()\n                .amount(2442L)\n                .build()\n        );\n    System.out.println(result);\n  }\n}\n"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class RoleCreatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onRoleCreated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class RoleDeletedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onRoleDeleted(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class RoleUpdatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onRoleUpdated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class SaleCompletedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onSaleCompleted(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "import com.sumup.sdk.SumUpClient;\nimport com.sumup.sdk.events.EventsHandler;\n\npublic final class SaleUpdatedWebhookExample {\n  public static EventsHandler createHandler(SumUpClient client) {\n    var events = client.eventsHandler(System.getenv(\"SUMUP_EVENT_SECRET\"), event -\u003e {});\n    events.onSaleUpdated(event -\u003e System.out.println(event.id()));\n    return events;\n  }\n}\n"
     },
     {
       "id": "SearchSalesV10.date_range",

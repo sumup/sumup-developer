@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_checkout_created(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_checkout_expired(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_checkout_failed(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_checkout_paid(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_checkout_updated(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "summary": "Create an Apple Pay session",
@@ -402,6 +437,27 @@
       "sample": "use sumup::{Authorization, Client};\n#[tokio::main]\nasync fn main() {\n    let client = Client::default()\n        .with_authorization(Authorization::api_key(\"sup_sk_test_...\"));\n    let response = client\n        .transactions()\n        .list(\n            \"MERCHANT_CODE\",\n            sumup::resources::transactions::ListParams::builder().build(),\n        )\n        .await\n        .expect(\"list request failed\");\n    println!(\"{response:#?}\");\n}\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_member_created(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_member_deleted(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_member_updated(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "example": "ProcessBancontact",
@@ -452,6 +508,20 @@
       "sample": "use sumup::{Authorization, Client};\n#[tokio::main]\nasync fn main() {\n    let client = Client::default()\n        .with_authorization(Authorization::api_key(\"sup_sk_test_...\"));\n    let body = sumup::resources::checkouts::ProcessRequest::builder()\n        .payment_type(sumup::resources::checkouts::ProcessRequestPaymentType::Ideal)\n        .personal_details(\n            sumup::resources::common::PersonalDetails::builder()\n                .address(\n                    sumup::resources::common::AddressLegacy::builder()\n                        .country(\"NL\")\n                        .build(),\n                )\n                .email(\"user@example.com\")\n                .first_name(\"John\")\n                .last_name(\"Doe\")\n                .build(),\n        )\n        .build();\n    let response = client\n        .checkouts()\n        .process(\"CHECKOUT_ID\", body)\n        .await\n        .expect(\"process request failed\");\n    println!(\"{response:#?}\");\n}\n"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_reader_created(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_reader_deleted(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "example": "FullRefund",
@@ -470,6 +540,41 @@
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "use sumup::{Authorization, Client};\n#[tokio::main]\nasync fn main() {\n    let client = Client::default()\n        .with_authorization(Authorization::api_key(\"sup_sk_test_...\"));\n    let body = sumup::resources::transactions::RefundRequest::builder()\n        .amount(2442i64)\n        .build();\n    let response = client\n        .transactions()\n        .refund(\"MERCHANT_CODE\", \"TRANSACTION_ID\", Some(body))\n        .await\n        .expect(\"refund request failed\");\n    println!(\"{response:#?}\");\n}\n"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_role_created(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_role_deleted(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_role_updated(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_sale_completed(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "use sumup::Client;\nuse sumup::events::EventsHandler;\n\npub fn event_handler(client: &Client) -> Result<EventsHandler, Box<dyn std::error::Error>> {\n    let secret = std::env::var(\"SUMUP_EVENT_SECRET\")?;\n    let mut events = client.events_handler(secret, |_, _| async {});\n    events.on_sale_updated(|event, _| async move {\n        println!(\"{}\", event.id);\n    })?;\n    Ok(events)\n}\n"
     },
     {
       "id": "SearchSalesV10.date_range",

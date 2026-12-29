@@ -8,6 +8,41 @@
   "openAPIVersion": "1.0.0",
   "samples": [
     {
+      "id": "CheckoutCreatedWebhook",
+      "operationId": "CheckoutCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.created",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class CheckoutCreatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnCheckoutCreated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "CheckoutExpiredWebhook",
+      "operationId": "CheckoutExpiredWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.expired",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class CheckoutExpiredWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnCheckoutExpired((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "CheckoutFailedWebhook",
+      "operationId": "CheckoutFailedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.failed",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class CheckoutFailedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnCheckoutFailed((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "CheckoutPaidWebhook",
+      "operationId": "CheckoutPaidWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.paid",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class CheckoutPaidWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnCheckoutPaid((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "CheckoutUpdatedWebhook",
+      "operationId": "CheckoutUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "checkouts.updated",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class CheckoutUpdatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnCheckoutUpdated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
       "id": "CreateApplePaySession",
       "operationId": "CreateApplePaySession",
       "summary": "Create an Apple Pay session",
@@ -400,6 +435,27 @@
       "sample": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class Program\n{\n    public static async Task Main()\n    {\n        using var client = new SumUpClient();\n        var response = await client.Transactions.ListAsync(\n            \"your-merchant-code\",\n            new TransactionsListOptions\n            {\n                TransactionCode = \"example\",\n                Order = \"example\",\n                Limit = 10,\n                Users = Array.Empty\u003cstring\u003e(),\n                Statuses = Array.Empty\u003cstring\u003e(),\n                PaymentTypes = Array.Empty\u003cPaymentType\u003e(),\n                EntryModes = Array.Empty\u003cEntryMode\u003e(),\n                Types = Array.Empty\u003cstring\u003e(),\n                ChangesSince = DateTimeOffset.Parse(\"2025-01-01T12:00:00Z\"),\n                NewestTime = DateTimeOffset.Parse(\"2025-01-01T12:00:00Z\"),\n                NewestRef = \"example\",\n                OldestTime = DateTimeOffset.Parse(\"2025-01-01T12:00:00Z\"),\n                OldestRef = \"example\",\n            });\n\n        Console.WriteLine(response.StatusCode);\n    }\n}\n"
     },
     {
+      "id": "MemberCreatedWebhook",
+      "operationId": "MemberCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.created",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class MemberCreatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnMemberCreated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "MemberDeletedWebhook",
+      "operationId": "MemberDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.deleted",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class MemberDeletedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnMemberDeleted((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "MemberUpdatedWebhook",
+      "operationId": "MemberUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "members.updated",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class MemberUpdatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnMemberUpdated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
       "id": "ProcessCheckout.ProcessBancontact",
       "operationId": "ProcessCheckout",
       "example": "ProcessBancontact",
@@ -450,6 +506,20 @@
       "sample": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class Program\n{\n    public static async Task Main()\n    {\n        using var client = new SumUpClient();\n        var response = await client.Checkouts.ProcessAsync(\n            \"example-id\",\n            new ProcessCheckout\n            {\n                PaymentType = ProcessCheckoutPaymentType.Ideal,\n                PersonalDetails = new PersonalDetails\n                {\n                    Address = new AddressLegacy\n                    {\n                        Country = \"NL\",\n                    },\n                    Email = \"user@example.com\",\n                    FirstName = \"John\",\n                    LastName = \"Doe\",\n                },\n            });\n\n        Console.WriteLine(response.StatusCode);\n    }\n}\n"
     },
     {
+      "id": "ReaderCreatedWebhook",
+      "operationId": "ReaderCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.created",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class ReaderCreatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnReaderCreated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "ReaderDeletedWebhook",
+      "operationId": "ReaderDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "readers.deleted",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class ReaderDeletedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnReaderDeleted((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
       "id": "RefundTransaction.FullRefund",
       "operationId": "RefundTransaction",
       "example": "FullRefund",
@@ -468,6 +538,41 @@
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
       "sample": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class Program\n{\n    public static async Task Main()\n    {\n        using var client = new SumUpClient();\n        var response = await client.Transactions.RefundAsync(\n            \"your-merchant-code\",\n            \"example-id\",\n            new TransactionsRefundRequest\n            {\n                Amount = 2442,\n            });\n\n        Console.WriteLine(response.StatusCode);\n    }\n}\n"
+    },
+    {
+      "id": "RoleCreatedWebhook",
+      "operationId": "RoleCreatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.created",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class RoleCreatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnRoleCreated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "RoleDeletedWebhook",
+      "operationId": "RoleDeletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.deleted",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class RoleDeletedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnRoleDeleted((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "RoleUpdatedWebhook",
+      "operationId": "RoleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "roles.updated",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class RoleUpdatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnRoleUpdated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "SaleCompletedWebhook",
+      "operationId": "SaleCompletedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.completed",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class SaleCompletedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnSaleCompleted((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
+    },
+    {
+      "id": "SaleUpdatedWebhook",
+      "operationId": "SaleUpdatedWebhook",
+      "httpMethod": "POST",
+      "eventType": "sales.updated",
+      "sample": "using System;\nusing System.Threading.Tasks;\nusing SumUp;\n\npublic static class SaleUpdatedWebhookExample\n{\n    public static EventsHandler CreateHandler(SumUpClient client)\n    {\n        var secret = Environment.GetEnvironmentVariable(\"SUMUP_EVENT_SECRET\")\n            ?? throw new InvalidOperationException(\"Set SUMUP_EVENT_SECRET.\");\n        var events = client.CreateEventsHandler(secret, (_, _) =\u003e Task.CompletedTask);\n        events.OnSaleUpdated((notification, _) =\u003e\n        {\n            Console.WriteLine(notification.Id);\n            return Task.CompletedTask;\n        });\n        return events;\n    }\n}\n"
     },
     {
       "id": "SearchSalesV10.date_range",
