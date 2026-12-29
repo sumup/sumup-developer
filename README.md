@@ -143,7 +143,8 @@ citation coordinates; our components own the HTML, styles, and presentation.
 API pages use the same `DocsLayout`, navigation, search, mobile menu, theme,
 and page actions as the guides. No separate API theme or Tailwind setup is needed.
 
-Resource pages show core object schemas beside JSON examples. Dedicated schema
+Tag overviews put the description beside Endpoints and Events tabs, followed by
+core object schemas on the left and JSON examples on the right. Dedicated schema
 pages are disabled.
 `src/lib/api/coreObjects.ts` uses a private Nimbus model to prepare the schema
 fields and generate JSON examples. This model does not publish routes. The route

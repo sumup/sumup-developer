@@ -3,6 +3,7 @@ import type { ApiSectionPage } from "@cloudflare/nimbus-docs/api";
 import { renderMarkdown } from "@cloudflare/nimbus-docs/markdown";
 import type { TagOverview } from "@lib/api/tagOverview";
 import MarkdownContent from "@components/MarkdownContent.astro";
+import { Tabs, TabItem } from "@components/nimbus";
 import LRGrid from "./LRGrid.astro";
 import EndpointList from "./EndpointList.astro";
 import EndpointFilter from "./EndpointFilter.astro";
@@ -17,29 +18,33 @@ const { page, overview } = Astro.props;
 ---
 
 <div class="tag-overview" data-api-tag-overview>
-  <MarkdownContent
-    data-api-tag-description
-    set:html={renderMarkdown(overview.description)}
-  />
-  <div>
-    <EndpointFilter />
-    <EndpointList operations={page.operations} />
-  </div>
-  {overview.events.length > 0 && (
-    <section>
-      <h2>Events</h2>
-      <ul>
-        {overview.events.map((event) => (
-          <li>
-            <a href={event.href}>
-              <code>{event.path}</code>
-            </a>{" "}
-            {event.description}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <LRGrid>
+    <MarkdownContent
+      data-api-tag-description
+      set:html={renderMarkdown(overview.description)}
+    />
+    <div class="tag-lists">
+      <Tabs aria-label={`${page.title} endpoints and events`}>
+        <TabItem label="Endpoints">
+          <h2 class="visually-hidden">Endpoints</h2>
+          <EndpointFilter />
+          {page.operations.length > 0 ? (
+            <EndpointList operations={page.operations} compact />
+          ) : (
+            <p>No endpoints for this tag.</p>
+          )}
+        </TabItem>
+        <TabItem label="Events">
+          <h2 class="visually-hidden">Events</h2>
+          {overview.events.length > 0 ? (
+            <EndpointList operations={overview.events} compact />
+          ) : (
+            <p>No events for this tag.</p>
+          )}
+        </TabItem>
+      </Tabs>
+    </div>
+  </LRGrid>
   {overview.coreObjects.map((object) => (
     <section
       id={object.href.split("#")[1]}
@@ -74,6 +79,12 @@ const { page, overview } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--cui-spacings-exa);
+  }
+  .tag-lists {
+    min-width: 0;
+  }
+  .tag-lists :global(.tabs) {
+    margin-top: 0;
   }
   .core-object {
     scroll-margin-top: var(--portal-header-height);

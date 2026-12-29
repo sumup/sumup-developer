@@ -5,29 +5,41 @@ import MarkdownContent from "@components/MarkdownContent.astro";
 import MethodStatus from "./MethodStatus.astro";
 interface Props {
   operations: ApiOperationRef[];
+  compact?: boolean;
 }
-const { operations } = Astro.props;
+const { operations, compact = false } = Astro.props;
 ---
 
-<ul class="endpoints">
-  {operations.map((operation) => (
-    <li data-api-endpoint>
-      <a href={operation.href}>
-        <strong>{operation.label}</strong>
-        <span class="endpoint-signature">
-          <MethodStatus method={operation.method} />
-          <code>{operation.path}</code>
-        </span>
-        {operation.deprecated && <small>Deprecated</small>}
-      </a>
-      {operation.description && (
-        <MarkdownContent
-          class="description"
-          set:html={renderMarkdown(operation.description)}
-        />
-      )}
-    </li>
-  ))}
+<ul class:list={["endpoints", { compact }]}>
+  {operations.map((operation) => {
+    const event = compact && operation.webhook;
+    return (
+      <li data-api-endpoint={event ? undefined : ""}>
+        <a href={operation.href}>
+          {event ? (
+            <strong>
+              <code>{operation.path}</code>
+            </strong>
+          ) : (
+            <>
+              <strong>{operation.label}</strong>
+              <span class="endpoint-signature">
+                <MethodStatus method={operation.method} />
+                <code>{operation.path}</code>
+              </span>
+            </>
+          )}
+          {operation.deprecated && <small>Deprecated</small>}
+        </a>
+        {(!compact || event) && operation.description && (
+          <MarkdownContent
+            class="description"
+            set:html={renderMarkdown(operation.description)}
+          />
+        )}
+      </li>
+    );
+  })}
 </ul>
 <style>
   .endpoints {
@@ -38,6 +50,9 @@ const { operations } = Astro.props;
   li {
     padding-block: var(--cui-spacings-kilo);
     border-bottom: 1px solid var(--cui-border-divider);
+  }
+  .compact li {
+    padding-block: var(--cui-spacings-byte);
   }
   a {
     display: flex;

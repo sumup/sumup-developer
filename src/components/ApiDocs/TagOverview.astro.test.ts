@@ -44,6 +44,42 @@ async function renderTag(name: string) {
   return { dom: new JSDOM(html), page, overview };
 }
 
+it("separates tag prose from compact endpoints and described events", async () => {
+  const { dom, page, overview } = await renderTag("Checkouts");
+  const doc = dom.window.document;
+  const description = doc.querySelector("[data-api-tag-description]")!;
+  expect(description.textContent).toContain(
+    "Checkouts represent online payment sessions",
+  );
+  expect(description.textContent).not.toContain("Events:");
+  expect(description.textContent).not.toContain("Objects:");
+  const panels = doc.querySelectorAll("[data-nb-tabs-content]");
+  expect(
+    [...panels].map((panel) => panel.getAttribute("data-nb-tab-label")),
+  ).toEqual(["Endpoints", "Events"]);
+  const endpoints = panels[0];
+  expect(endpoints.querySelectorAll("[data-api-endpoint]")).toHaveLength(
+    page.operations.length,
+  );
+  expect(endpoints.querySelector(".description")).toBeNull();
+  for (const operation of page.operations) {
+    expect(endpoints.textContent).toContain(operation.label);
+    expect(endpoints.textContent).toContain(operation.path);
+  }
+  for (const event of overview.events) {
+    expect(
+      panels[1].querySelector(`a[href="${event.href}"] code`)?.textContent,
+    ).toBe(event.path);
+    expect(panels[1].textContent).toContain(event.description);
+  }
+  expect(panels[1].querySelector("[data-http-method]")).toBeNull();
+  expect(panels[1].querySelector("[data-api-endpoint]")).toBeNull();
+  const grids = doc.querySelectorAll(".lr-grid");
+  expect(grids[0].children).toHaveLength(2);
+  expect(grids[0].children[0]).toBe(description);
+  dom.window.close();
+});
+
 it("renders every core object beneath the overview with prepared fields", async () => {
   const { dom, overview } = await renderTag("Sales");
   const doc = dom.window.document;
@@ -75,6 +111,15 @@ it("renders every core object beneath the overview with prepared fields", async 
   }
   const ids = [...doc.querySelectorAll("[id]")].map((node) => node.id);
   expect(new Set(ids).size).toBe(ids.length);
+  dom.window.close();
+});
+
+it("keeps both tabs and an explicit empty state when a tag has no events", async () => {
+  const { dom } = await renderTag("Customers");
+  const events = dom.window.document.querySelector(
+    '[data-nb-tab-label="Events"]',
+  );
+  expect(events?.textContent).toContain("No events for this tag.");
   dom.window.close();
 });
 
