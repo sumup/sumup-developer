@@ -1,35 +1,38 @@
 ---
-title: Signed webhooks
-description: Receive signed event notifications from SumUp, verify webhook signatures, and test your integration with a checkout payment.
+title: Events
+description: Use signed webhooks to keep your application in sync with your SumUp account.
 sidebar:
   order: 60
 ---
 
-Signed webhooks notify your application about changes to checkouts, sales, members, readers, and roles in your SumUp account. This guide uses `checkouts.paid` to show how to receive and verify a payment notification.
+An event records a change in your SumUp account. For example, SumUp sends `checkouts.paid` when a checkout reaches `PAID` status.
 
-Create an event destination to choose [which events to receive](#events) and where SumUp sends them. If you use `return_url` on individual checkouts, see [checkout status callbacks](/online-payments/webhooks/). Those callbacks use a different payload and do not include the event destination signature.
+Create an event destination to choose [which event types to receive](#event-types) and where SumUp sends them. Each webhook is a signed HTTP POST request to your HTTPS endpoint.
 
 ## Before you begin
 
 - Choose a [sandbox merchant account](/online-payments/testing/#setting-up-a-sandbox-merchant-account) for testing.
 - Deploy an endpoint that accepts HTTP POST requests at a public HTTPS URL, such as `https://example.com/events`. Use port 443. SumUp rejects localhost and private network addresses.
-- Install a [SumUp SDK](/tools/sdks/) with event handlers. To retrieve the checkout in the examples, use a [secret API key](/resources/authorization/api-keys/) or an [OAuth access token](/resources/authorization/oauth/) for the same merchant account.
+- Install a [SumUp SDK](/tools/sdks/) with event handlers or [verify signatures manually](#verify-signatures-manually).
+- To retrieve the checkout in the examples, use a [secret API key](/resources/authorization/api-keys/) or an [OAuth access token](/resources/authorization/oauth/) for the same merchant account.
 
 ## Create an event destination
 
 1. In the SumUp Dashboard, open [Event destinations](https://me.sumup.com/settings/event-destinations) for your sandbox merchant account.
 2. Select **Create event destination**.
 3. Enter a **Name**, **URL**, and **Description**. Use the HTTPS URL of your endpoint.
-4. Under **Events**, select `checkouts.paid`.
+4. Under **Events**, select the event types you need. For this example, select `checkouts.paid`.
 5. Select **Create**.
 6. Copy the signing secret from the confirmation screen and store it on your server as `SUMUP_EVENT_SECRET`.
 
-Each destination has its own signing secret. Use it to verify deliveries. Use your API credentials to retrieve resources. The subscription applies to the merchant account, so you can omit `return_url` when creating checkouts.
+Use the destination's signing secret to verify deliveries and your API credentials to retrieve resources.
+
+The subscription applies to the merchant account, so you can omit `return_url` when creating checkouts. If you use `return_url`, see [checkout status callbacks](/online-payments/webhooks/). Those callbacks use a different payload and do not include the event destination signature.
 
 ## Receive and verify events
 
 1. Read the raw request body and the complete `X-SumUp-Webhook-Signature` header. Parsing and reformatting the JSON before verification can invalidate the signature.
-2. Pass both values to the SDK's event handler. It checks the signature and timestamp before calling your code.
+2. Pass the raw body and signature header to the SDK's event handler. It verifies the signature and timestamp before calling your code.
 3. Process the verified event or save it in a durable queue. Record the event ID so a second delivery cannot repeat the same action.
 4. Return an empty `204 No Content` response as soon as processing or storage succeeds. Acknowledge and ignore event types you don't handle.
 
@@ -298,17 +301,11 @@ If you queue events, verify them when they arrive. Checking the timestamp again 
 
 If no event arrives, check the merchant account, subscription, and endpoint URL. If verification fails, check the destination's signing secret, the original body bytes, and your server clock.
 
-## Events
+## Event types
 
-Select the event types your application needs in the destination settings.
+To see which event types are available, open [Event destinations](https://me.sumup.com/settings/event-destinations) in the SumUp Dashboard. When you create or edit a destination, you can search for event types under **Events**.
 
-| Resource  | Event types                                                                                         |
-| --------- | --------------------------------------------------------------------------------------------------- |
-| Checkouts | `checkouts.created`, `checkouts.updated`, `checkouts.paid`, `checkouts.failed`, `checkouts.expired` |
-| Sales     | `sales.completed`, `sales.updated`                                                                  |
-| Members   | `members.created`, `members.updated`, `members.deleted`                                             |
-| Readers   | `readers.created`, `readers.deleted`                                                                |
-| Roles     | `roles.created`, `roles.updated`, `roles.deleted`                                                   |
+Use the `type` field in the payload to decide how to handle each event. For example, when you receive `checkouts.paid`, [retrieve the checkout](/api/checkouts/get) and [check its status](/online-payments/guides/response-handling/) before updating the order.
 
 ## Retries
 
@@ -327,7 +324,7 @@ The base delay starts at 5 seconds and doubles up to 10 minutes. SumUp varies ea
 
 SumUp can deliver the same event more than once, and events can arrive out of order. Use the event `id` to recognize duplicates across retries and manual redeliveries. The signature and signing timestamp can change on each attempt.
 
-If a delivery fails permanently, use the API to check the current state of the resource. For example, [retrieve the checkout](/api/checkouts/get) and [check its status](/online-payments/guides/response-handling/) before updating the order.
+If a delivery fails permanently, use the API to check the current state of the resource.
 
 ## Identify SumUp webhook requests
 
