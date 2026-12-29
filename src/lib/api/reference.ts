@@ -1,5 +1,5 @@
 import slugify from "@sindresorhus/slugify";
-import source from "../../../openapi.json";
+import source from "../../../openapi31.json";
 import { getSdkCodeSamples } from "./codeSamples";
 import operationPaths from "./operationPaths.json";
 
