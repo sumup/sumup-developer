@@ -1,5 +1,6 @@
 ---
 import type { ApiUnionView } from "@cloudflare/nimbus-docs/api";
+import MarkdownContent from "@components/MarkdownContent.astro";
 import Schema from "./Schema.astro";
 interface Props {
   union: ApiUnionView;
@@ -25,9 +26,23 @@ const variants = union.mapping?.length
     <details>
       <summary>
         {variant.value !== undefined ? `${variant.value}: ` : ""}
-        {variant.label}
+        {variant.title ?? variant.label}
       </summary>
       <div class="variant">
+        {variant.descriptionHtml ? (
+          <MarkdownContent set:html={variant.descriptionHtml} />
+        ) : (
+          variant.description && <p>{variant.description}</p>
+        )}
+        {variant.enum && variant.enum.length > 0 && (
+          <p>
+            Options:{" "}
+            {variant.enum.map((value) => (
+              <code>{JSON.stringify(value)}</code>
+            ))}
+          </p>
+        )}
+        {variant.union && <Astro.self union={variant.union} />}
         {variant.href && <a href={variant.href}>View {variant.label} schema</a>}
         {variant.fields && <Schema fields={variant.fields} nested />}
       </div>
@@ -38,6 +53,9 @@ const variants = union.mapping?.length
   p {
     margin-block: var(--cui-spacings-kilo);
     font-size: var(--cui-body-s-font-size);
+  }
+  code + code {
+    margin-inline-start: var(--cui-spacings-byte);
   }
   details {
     margin-block: var(--cui-spacings-byte);

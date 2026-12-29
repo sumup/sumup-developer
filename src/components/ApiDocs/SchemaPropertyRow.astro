@@ -70,6 +70,7 @@ const omitted = field.childCount - field.children.length;
   {isExpandable(field) && (
     <details class="attributes">
       <summary>
+        <span class="visually-hidden">{field.name}: </span>
         {field.union
           ? `${field.union.variants.length} variants`
           : `Show ${field.childCount} ${field.childCount === 1 ? "property" : "properties"}`}
