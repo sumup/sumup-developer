@@ -149,6 +149,7 @@ it.each([
   { query: "?lang=PYTHON", saved: "bash", expected: "python" },
   { query: "?lang=missing", saved: "python", expected: "python" },
   { query: "", saved: "python", expected: "python" },
+  { query: "?other=keep#field", saved: "python", expected: "python" },
   { query: "", saved: "missing", expected: "curl" },
   { query: "", saved: "", expected: "curl", blocked: true },
 ])(
@@ -168,7 +169,11 @@ it.each([
       },
     });
     const doc = dom.window.document;
-    expect(doc.querySelector("[data-api-samples-restored]")).not.toBeNull();
+    if (query === "?other=keep#field") {
+      expect(dom.window.location.search).toBe("?other=keep&lang=python");
+      expect(dom.window.location.hash).toBe("#field");
+    }
+    expect(doc.querySelector("[data-nb-choice-restored]")).not.toBeNull();
     expect(
       doc.querySelectorAll("[data-api-sample]:not([hidden])"),
     ).toHaveLength(1);

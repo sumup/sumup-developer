@@ -1,5 +1,7 @@
 ---
 import "@components/Code/code-samples.css";
+import { choiceStateScript } from "@cloudflare/nimbus-docs/runtime";
+import { SAMPLE_LANGUAGE_STORAGE_KEY } from "@components/Code/samples";
 import type { ApiOperationPage } from "@cloudflare/nimbus-docs/api";
 import { Select } from "@sumup-oss/circuit-ui";
 import MethodStatus from "./MethodStatus.astro";
@@ -56,6 +58,8 @@ const responseId = `api-sample-responses-${encodeURIComponent(coordinate)}`;
     {samples.length > 0 && (
       <section
         class="request-samples"
+        data-nb-choice={SAMPLE_LANGUAGE_STORAGE_KEY}
+        data-nb-choice-param="lang"
         data-api-samples
         aria-label="Request samples"
       >
@@ -75,6 +79,7 @@ const responseId = `api-sample-responses-${encodeURIComponent(coordinate)}`;
                   defaultValue={samples[0].id}
                   disabled
                   data-api-sample-select
+                  data-nb-choice-select
                 />
               </div>
             ) : (
@@ -88,6 +93,8 @@ const responseId = `api-sample-responses-${encodeURIComponent(coordinate)}`;
             <div
               data-api-sample={sample.id}
               data-api-language={sample.lang}
+              data-nb-choice-panel={sample.id}
+              data-nb-choice-kind={sample.lang}
               hidden={i !== 0}
             >
               <Code
@@ -97,36 +104,9 @@ const responseId = `api-sample-responses-${encodeURIComponent(coordinate)}`;
             </div>
           ))}
         </div>
-        <script is:inline data-api-samples-restore>
-          // Restore the preferred sample while parsing, before deferred scripts
-          // or the first paint. Inactive samples are already hidden by the HTML.
-          (() => {
-            const root = document.currentScript.parentElement;
-            const panels = [...root.querySelectorAll("[data-api-sample]")];
-            const find = (value) =>
-              panels.find((panel) => panel.dataset.apiSample === value) ??
-              panels.find(
-                (panel) =>
-                  panel.dataset.apiLanguage.toLowerCase() ===
-                  value.toLowerCase(),
-              );
-            let saved = "";
-            try {
-              saved = localStorage.getItem("nb-api-code-rail__lang") ?? "";
-            } catch {
-              // Storage is optional; the URL or default sample still works.
-            }
-            const linked =
-              new URL(location.href).searchParams.get("lang") ?? "";
-            const selected = find(linked) ?? find(saved) ?? panels[0];
-            for (const panel of panels) panel.hidden = panel !== selected;
-            const select = root.querySelector("[data-api-sample-select]");
-            if (select) select.value = selected.dataset.apiSample;
-            root.setAttribute("data-api-samples-restored", "");
-          })();
-        </script>
       </section>
     )}
+    {samples.length > 0 && <script is:inline set:html={choiceStateScript} />}
     {examples.length > 0 && (
       <section
         class="response-samples"

@@ -71,7 +71,6 @@ it("synchronizes language changes from another tab and removes listeners on tear
 it("keeps the pre-paint selection when the deferred controller attaches", () => {
   localStorage.setItem("nb-api-code-rail__lang", "bash");
   const root = samples((root) => {
-    root.setAttribute("data-api-samples-restored", "");
     root.querySelector<HTMLSelectElement>("select")!.value = "python-2";
     root.querySelectorAll<HTMLElement>("[data-api-sample]").forEach((panel) => {
       panel.hidden = panel.dataset.apiSample !== "python-2";
