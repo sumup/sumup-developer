@@ -2,14 +2,18 @@ import { beforeAll, expect, it, vi } from "vitest";
 import {
   buildApiModel,
   getApiPageProps,
+  getApiNav,
   getApiPageSlugs,
   renderApiPageMarkdown,
   type ApiModel,
   type JsonValue,
 } from "@cloudflare/nimbus-docs/api";
+import { markdownToMdast } from "satteri";
 import source from "../../../openapi31.json";
 import operationPaths from "./operationPaths.json";
 import { createApiReference } from "./reference";
+import { apiSidebar } from "./presentation";
+import type { TagOverviewSource } from "./reference";
 
 vi.mock("./codeSamples", () => ({
   getSdkCodeSamples: (operationId: string) => [
@@ -31,16 +35,18 @@ const operations = Object.values(
   );
 let model: ApiModel;
 let legacyLinks: Record<string, string>;
+let tagOverviews: Record<string, TagOverviewSource>;
 
 beforeAll(async () => {
   const original = JSON.stringify(source);
-  const reference = createApiReference();
+  const reference = await createApiReference();
   legacyLinks = reference.legacyLinks;
+  tagOverviews = reference.tagOverviews;
   model = await buildApiModel({
     collection: "api",
     spec: reference.spec as unknown as Record<string, JsonValue>,
     requireOperationId: true,
-    schemaPages: true,
+    schemaPages: false,
     routes: {
       convention: "resource-action-v2",
       operations: reference.operations,
@@ -68,14 +74,14 @@ it("keeps established operation URLs and passes SDK samples through to Nimbus", 
   }
 });
 
-it("keeps the operation and its colliding schema independently addressable", () => {
-  expect(getApiPageProps(model, "ProcessCheckout").kind).toBe("operation");
-  const schema = getApiPageProps(model, "ProcessCheckoutSchema");
-  expect(schema.kind).toBe("schema");
-  if (schema.kind !== "schema") throw new Error("Expected a schema page");
-  expect(schema.fields.some((field) => field.name === "payment_type")).toBe(
-    true,
-  );
+it("keeps colliding schema names usable without publishing schema pages", () => {
+  const page = getApiPageProps(model, "ProcessCheckout");
+  expect(page.kind).toBe("operation");
+  if (page.kind !== "operation") throw new Error("Expected an operation page");
+  expect(page.body.some((field) => field.name === "payment_type")).toBe(true);
+  expect(
+    getApiPageSlugs(model).some(({ slug }) => slug.startsWith("schemas/")),
+  ).toBe(false);
 });
 
 it("retains callouts, access requirements, beta status and object links in agent Markdown", () => {
@@ -104,13 +110,52 @@ it("retains callouts, access requirements, beta status and object links in agent
   }
   const members = renderApiPageMarkdown(getApiPageProps(model, "tags.Members"));
   expect(members).toContain("**Beta.**");
-  expect(members).toContain("/api/schemas/Member/");
+  expect(members).toContain("/api/tags/members/#members-object-member");
+});
+
+it("preserves the Sales example as a code block in the long tag description", () => {
+  const page = getApiPageProps(model, "tags.Sales");
+  const markdown = renderApiPageMarkdown(page);
+  const examples = markdownToMdast(markdown)
+    .children.filter((node) => node.type === "code")
+    .map((node) => node.value);
+  const [sale] = tagOverviews["/api/tags/sales/"].coreObjects;
+  expect(examples).toContain(JSON.stringify(sale.example.value, null, 2));
+});
+
+it("links to inline objects before the operations in each resource group", () => {
+  const page = getApiPageProps(model, "tags.Checkouts");
+  const sidebar = apiSidebar(
+    getApiNav(model, page.coordinate).items,
+    tagOverviews,
+  );
+  for (const [resource, title, href] of [
+    [
+      "Checkouts",
+      "Checkout object",
+      "/api/tags/checkouts/#checkouts-object-checkout",
+    ],
+    [
+      "Payouts",
+      "Financial Payouts object",
+      "/api/tags/payouts/#payouts-object-financial-payouts",
+    ],
+  ]) {
+    const group = sidebar.find((item) => item.label === resource);
+    if (group?.type !== "group")
+      throw new Error("Missing resource group: " + resource);
+    expect(group.children[0]).toMatchObject({
+      type: "link",
+      label: title,
+      href,
+    });
+  }
 });
 
 it("resolves legacy operation and object bookmarks to published pages", () => {
   expect(legacyLinks["checkouts-create"]).toBe("/api/checkouts/create/");
   expect(legacyLinks["checkouts-object-checkout"]).toBe(
-    "/api/schemas/Checkout/",
+    "/api/tags/checkouts/#checkouts-object-checkout",
   );
   const pages = new Set(
     getApiPageSlugs(model).map(({ slug }) => `/api/${slug ? slug + "/" : ""}`),
@@ -118,8 +163,9 @@ it("resolves legacy operation and object bookmarks to published pages", () => {
   for (const href of Object.values(legacyLinks).filter((href) =>
     href.startsWith("/api/"),
   )) {
-    expect(pages.has(href), `Missing legacy bookmark target ${href}`).toBe(
-      true,
-    );
+    expect(
+      pages.has(href.split("#")[0]),
+      `Missing legacy bookmark target ${href}`,
+    ).toBe(true);
   }
 });
