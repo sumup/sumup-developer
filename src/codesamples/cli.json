@@ -3,7 +3,7 @@
   "language": "bash",
   "sdk": {
     "module": "github.com/sumup/sumup-cli",
-    "version": "v0.11.0"
+    "version": "v0.12.0"
   },
   "openAPIVersion": "1.0.0",
   "samples": [
@@ -14,7 +14,7 @@
       "description": "Creates an Apple Pay merchant session for the specified checkout.\n\nUse this endpoint after the customer selects Apple Pay and before calling\n`ApplePaySession.completeMerchantValidation(...)` in the browser.\nSumUp validates the merchant session request and returns the Apple Pay\nsession object that your frontend should pass to Apple's JavaScript API.",
       "httpMethod": "PUT",
       "path": "/v0.2/checkouts/{checkout_id}/apple-pay-session",
-      "sample": "sumup checkouts create-apple-pay-session '4e425463-3e1b-431d-83fa-1e51c2925e99' \\\n  --body '{\"context\":\"example.com\",\"target\":\"https://apple-pay-gateway-cert.apple.com/paymentservices/startSession\"}'\n"
+      "sample": "sumup checkouts create-apple-pay-session '4e425463-3e1b-431d-83fa-1e51c2925e99' \\\n  --context 'example.com' \\\n  --target 'https://apple-pay-gateway-cert.apple.com/paymentservices/startSession'\n"
     },
     {
       "id": "CreateCheckout.Checkout",
@@ -24,7 +24,7 @@
       "description": "Standard request body for creating a checkout",
       "httpMethod": "POST",
       "path": "/v0.1/checkouts",
-      "sample": "sumup checkouts create \\\n  --body '{\"amount\":10.1,\"checkout_reference\":\"f00a8f74-b05d-4605-bd73-2a901bae5802\",\"currency\":\"EUR\",\"description\":\"Purchase\",\"merchant_code\":\"MH4H92C7\",\"redirect_url\":\"https://sumup.com\",\"valid_until\":\"2030-12-31T23:59:59Z\"}'\n"
+      "sample": "sumup checkouts create \\\n  --amount '10.1' \\\n  --checkout-reference 'f00a8f74-b05d-4605-bd73-2a901bae5802' \\\n  --currency 'EUR' \\\n  --description 'Purchase' \\\n  --merchant-code 'MH4H92C7' \\\n  --redirect-url 'https://sumup.com' \\\n  --valid-until '2030-12-31T23:59:59Z'\n"
     },
     {
       "id": "CreateCheckout.Checkout3DS",
@@ -34,7 +34,7 @@
       "description": "Create a 3DS checkout",
       "httpMethod": "POST",
       "path": "/v0.1/checkouts",
-      "sample": "sumup checkouts create \\\n  --body '{\"amount\":10.1,\"checkout_reference\":\"f00a8f74-b05d-4605-bd73-2a901bae5802\",\"currency\":\"EUR\",\"customer_id\":\"831ff8d4cd5958ab5670\",\"description\":\"Purchase\",\"merchant_code\":\"MH4H92C7\",\"redirect_url\":\"https://mysite.com/completed_purchase\",\"return_url\":\"http://example.com/\"}'\n"
+      "sample": "sumup checkouts create \\\n  --amount '10.1' \\\n  --checkout-reference 'f00a8f74-b05d-4605-bd73-2a901bae5802' \\\n  --currency 'EUR' \\\n  --customer-id '831ff8d4cd5958ab5670' \\\n  --description 'Purchase' \\\n  --merchant-code 'MH4H92C7' \\\n  --redirect-url 'https://mysite.com/completed_purchase' \\\n  --return-url 'http://example.com/'\n"
     },
     {
       "id": "CreateCheckout.CheckoutAPM",
@@ -44,7 +44,7 @@
       "description": "Create an Alternative Payment Method checkout",
       "httpMethod": "POST",
       "path": "/v0.1/checkouts",
-      "sample": "sumup checkouts create \\\n  --body '{\"amount\":10.1,\"checkout_reference\":\"f00a8f74-b05d-4605-bd73-2a901bae5802\",\"currency\":\"EUR\",\"merchant_code\":\"MH4H92C7\",\"redirect_url\":\"https://mysite.com/completed_purchase\"}'\n"
+      "sample": "sumup checkouts create \\\n  --amount '10.1' \\\n  --checkout-reference 'f00a8f74-b05d-4605-bd73-2a901bae5802' \\\n  --currency 'EUR' \\\n  --merchant-code 'MH4H92C7' \\\n  --redirect-url 'https://mysite.com/completed_purchase'\n"
     },
     {
       "id": "CreateCheckout.HostedCheckout",
@@ -64,7 +64,7 @@
       "description": "Create a checkout to collect consent and save a card through the Payment Widget.",
       "httpMethod": "POST",
       "path": "/v0.1/checkouts",
-      "sample": "sumup checkouts create \\\n  --body '{\"amount\":1,\"checkout_reference\":\"save-card-123\",\"currency\":\"EUR\",\"customer_id\":\"831ff8d4cd5958ab5670\",\"description\":\"Save a card for future payments\",\"merchant_code\":\"MCXXXXXX\",\"purpose\":\"SETUP_RECURRING_PAYMENT\"}'\n"
+      "sample": "sumup checkouts create \\\n  --amount '1' \\\n  --checkout-reference 'save-card-123' \\\n  --currency 'EUR' \\\n  --customer-id '831ff8d4cd5958ab5670' \\\n  --description 'Save a card for future payments' \\\n  --merchant-code 'MCXXXXXX' \\\n  --purpose 'SETUP_RECURRING_PAYMENT'\n"
     },
     {
       "id": "CreateCustomer",
@@ -91,7 +91,7 @@
       "description": "Adds a member to the merchant account with the specified roles.\n\nBy default, sends an invitation email to the provided address. The recipient must accept the invitation to join the account.\nWhen `is_managed_user` is `true`, creates a managed user with the provided password and optional nickname and assigns the roles directly, without sending an invitation.",
       "httpMethod": "POST",
       "path": "/v0.1/merchants/{merchant_code}/members",
-      "sample": "sumup members create \\\n  --merchant-code 'MK10CL2A' \\\n  --body '{\"email\":\"karl.berg@example.com\",\"roles\":[\"role_employee\"]}'\n"
+      "sample": "sumup members create \\\n  --merchant-code 'MK10CL2A' \\\n  --email 'karl.berg@example.com' \\\n  --roles 'role_employee'\n"
     },
     {
       "id": "CreateMerchantRole",
@@ -109,7 +109,7 @@
       "description": "Creates a short-lived token for the merchant account identified by `merchant_code` and the requested actions.\n\nCall this endpoint from your backend using a [supported authentication method](https://developer.sumup.com/api/authentication). You must have access to the merchant account. Before returning the token, check that the user signed in to your application is allowed to accept payments for that account.\n\nPass the returned `access_token` to the SDK. The token expires 15 minutes after creation; use `expires_in` for its remaining lifetime. To continue after it expires, create a new token through this endpoint.",
       "httpMethod": "POST",
       "path": "/v0.1/merchants/{merchant_code}/tokens",
-      "sample": "sumup tokens create \\\n  --merchant-code 'MC0X0ABC' \\\n  --body '{\"actions\":[\"checkout\"]}'\n"
+      "sample": "sumup tokens create \\\n  --merchant-code 'MC0X0ABC' \\\n  --actions 'checkout'\n"
     },
     {
       "id": "CreateReader",
@@ -467,7 +467,7 @@
       "description": "Refunds a transaction identified by its SumUp transaction ID. Omit the request body to request a full refund, or provide `amount` for a partial refund in the transaction's currency.\n\nRetrieve the transaction afterwards to inspect its refunded amount and refund events. The transaction must be eligible for a refund; see the error responses for invalid amounts, permissions, and processing failures.",
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
-      "sample": "sumup transactions refund '4ffb8dfc-7f2b-413d-a497-2ad00766585e' \\\n  --merchant-code 'MH4H92C7' \\\n  --body '{\"amount\":2442}' \\\n  --force\n"
+      "sample": "sumup transactions refund '4ffb8dfc-7f2b-413d-a497-2ad00766585e' \\\n  --merchant-code 'MH4H92C7' \\\n  --amount '2442' \\\n  --force\n"
     },
     {
       "id": "SearchSalesV10.date_range",
@@ -477,7 +477,7 @@
       "description": "Returns a paginated list of `SaleSearchItem` rows matching filter criteria. Results are\nsorted **newest first** by **sale close date**.\n\nFilters from different categories stack with **logical AND**; multiple values in one array\nfield stack with **logical OR**. Results cover the merchant’s **last two years** of sales\n(narrow further with `start_date` / `end_date`). Pagination tokens are not interchangeable\nwith `GET /sales`.",
       "httpMethod": "POST",
       "path": "/v1.0/merchants/{merchant_code}/sales/search",
-      "sample": "sumup sales search \\\n  --merchant-code 'MCZM9TGQ' \\\n  --body '{\"end_date\":\"2026-06-02T23:59:59Z\",\"pagination_limit\":10,\"sales_channels\":[\"POS\"],\"start_date\":\"2026-06-01T00:00:00Z\"}'\n"
+      "sample": "sumup sales search \\\n  --merchant-code 'MCZM9TGQ' \\\n  --end-date '2026-06-02T23:59:59Z' \\\n  --pagination-limit '10' \\\n  --sales-channels 'POS' \\\n  --start-date '2026-06-01T00:00:00Z'\n"
     },
     {
       "id": "UpdateCheckout",
@@ -486,7 +486,7 @@
       "description": "Updates the amount, currency, description, reference, expiration, or customer associated with an existing checkout. Only the supplied fields are updated.\n\nThis request changes the checkout details; it does not charge a payment instrument. Process the checkout separately to attempt a payment.",
       "httpMethod": "PATCH",
       "path": "/v0.1/checkouts/{checkout_id}",
-      "sample": "sumup checkouts update '4e425463-3e1b-431d-83fa-1e51c2925e99' \\\n  --body '{\"amount\":12.5,\"checkout_reference\":\"f00a8f74-b05d-4605-bd73-2a901bae5802\",\"currency\":\"EUR\",\"customer_id\":\"831ff8d4cd5958ab5670\",\"description\":\"Updated purchase\",\"valid_until\":\"2030-12-31T23:59:59Z\"}'\n"
+      "sample": "sumup checkouts update '4e425463-3e1b-431d-83fa-1e51c2925e99' \\\n  --amount '12.5' \\\n  --checkout-reference 'f00a8f74-b05d-4605-bd73-2a901bae5802' \\\n  --currency 'EUR' \\\n  --customer-id '831ff8d4cd5958ab5670' \\\n  --description 'Updated purchase' \\\n  --valid-until '2030-12-31T23:59:59Z'\n"
     },
     {
       "id": "UpdateCustomer",
@@ -504,7 +504,7 @@
       "description": "Updates a merchant member and returns the updated member.\n\nProviding `roles` replaces the member's assigned roles and can grant or revoke access. Providing `metadata` replaces the entire metadata object.\nFor managed users, `user.nickname` changes the display name and `user.password` replaces the password. Updating the password also enables the managed user account.",
       "httpMethod": "PUT",
       "path": "/v0.1/merchants/{merchant_code}/members/{member_id}",
-      "sample": "sumup members update 'mem_WZsm7QTPhVrompscmPhoGTXXcrd58fr9MOhP' \\\n  --merchant-code 'MK10CL2A' \\\n  --body '{\"roles\":[\"role_manager\"]}'\n"
+      "sample": "sumup members update 'mem_WZsm7QTPhVrompscmPhoGTXXcrd58fr9MOhP' \\\n  --merchant-code 'MK10CL2A' \\\n  --roles 'role_manager'\n"
     },
     {
       "id": "UpdateMerchantRole",
@@ -513,7 +513,7 @@
       "description": "Updates a custom role's name, description, or permissions and returns the updated role.\n\nProviding `permissions` replaces the role's permission list and changes the access granted to members assigned to that role. Omitted fields remain unchanged.",
       "httpMethod": "PATCH",
       "path": "/v0.1/merchants/{merchant_code}/roles/{role_id}",
-      "sample": "sumup roles update 'role_WZsm7QTPhVrompscmPhoGTXXcrd58fr9MOhP' \\\n  --merchant-code 'MK10CL2A' \\\n  --body '{\"name\":\"Senior Shop Manager III\",\"permissions\":[\"catalog_edit\",\"taxes_access\",\"members_edit\"]}'\n"
+      "sample": "sumup roles update 'role_WZsm7QTPhVrompscmPhoGTXXcrd58fr9MOhP' \\\n  --merchant-code 'MK10CL2A' \\\n  --name 'Senior Shop Manager III' \\\n  --permissions 'catalog_edit' \\\n  --permissions 'taxes_access' \\\n  --permissions 'members_edit'\n"
     },
     {
       "id": "UpdateReader",
