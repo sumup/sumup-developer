@@ -1,0 +1,145 @@
+---
+title: "Receive signed webhooks with event destinations"
+tags: ["API", "Webhooks"]
+publishedDate: 2026-12-30
+---
+
+You can now receive signed webhooks for changes to checkouts, sales, readers, members, and roles. In the SumUp Dashboard, choose which events to send to each HTTPS endpoint.
+
+For example, subscribe to `checkouts.paid` once for your merchant account to receive payment notifications without setting `return_url` on each checkout. Existing [checkout status callbacks](/online-payments/webhooks/) continue to work.
+
+[Create an event destination](/resources/events/#create-an-event-destination) and use its signing secret with your [SumUp SDK](/tools/sdks/) client. In these examples, `body` is the raw request body and `signature` is the full `X-SumUp-Webhook-Signature` header value. The SDK verifies the signature before your callback logs the checkout ID.
+
+<CodeGroup title="Handle checkouts.paid">
+  <CodeGroupItem label="JavaScript">
+
+```js
+const events = client.eventsHandler(secret, () => {});
+events.on("checkouts.paid", (event) => {
+  console.info("Checkout paid", event.object.id);
+});
+
+await events.handle(body, signature);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="TypeScript">
+
+```ts
+import type { CheckoutPaidEvent } from "@sumup/sdk";
+
+const events = client.eventsHandler(secret, () => {});
+events.on("checkouts.paid", (event: CheckoutPaidEvent) => {
+  console.info("Checkout paid", event.object.id);
+});
+
+await events.handle(body, signature);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Go">
+
+```go
+fallback := func(context.Context, sumup.EventNotification) error {
+    return nil
+}
+events, err := client.EventsHandler(secret, fallback)
+if err != nil {
+    return err
+}
+err = events.OnCheckoutPaid(func(_ context.Context, event *sumup.CheckoutPaidEvent) error {
+    log.Println("Checkout paid", event.Object.ID)
+    return nil
+})
+if err != nil {
+    return err
+}
+
+return events.Handle(ctx, body, signature)
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Python">
+
+```py
+from sumup.events import CheckoutPaidEvent
+
+events = client.events_handler(secret, lambda _: None)
+
+@events.on_checkout_paid
+def checkout_paid(event: CheckoutPaidEvent) -> None:
+    print("Checkout paid", event.object.id)
+
+events.handle(body, signature)
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Java">
+
+```java
+var events = client.eventsHandler(secret, event -> {});
+events.onCheckoutPaid(event -> {
+    System.out.println("Checkout paid " + event.object().id());
+});
+
+events.handle(body, signature);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="PHP">
+
+```php
+use SumUp\Events\CheckoutPaidEvent;
+use SumUp\Events\EventNotification;
+
+$fallback = static function (EventNotification $event): void {};
+$events = $client->eventsHandler($secret, $fallback);
+$events->onCheckoutPaid(static function (CheckoutPaidEvent $event): void {
+    error_log('Checkout paid ' . $event->object->id);
+});
+
+$events->handle($body, $signature);
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Rust">
+
+```rust
+let mut events = client.events_handler(secret, |_, _| async {});
+events.on_checkout_paid(|event, _| async move {
+    println!("Checkout paid {}", event.object.id);
+})?;
+
+events.handle(body, signature).await?;
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label="Ruby">
+
+```ruby
+events = client.events_handler(secret: secret, fallback: ->(_) {})
+events.on(SumUp::CheckoutPaidEvent::TYPE) do |event|
+  puts "Checkout paid #{event.object.id}"
+end
+
+events.handle(body, signature: signature)
+```
+
+  </CodeGroupItem>
+  <CodeGroupItem label=".NET">
+
+```csharp
+var events = client.CreateEventsHandler(secret, (_, _) => Task.CompletedTask);
+events.OnCheckoutPaid((notification, _) =>
+{
+    Console.WriteLine($"Checkout paid {notification.ObjectValue.Id}");
+    return Task.CompletedTask;
+});
+
+await events.HandleAsync(body, signature);
+```
+
+  </CodeGroupItem>
+</CodeGroup>
+
+[Test a signed webhook locally with the SumUp CLI](/resources/events/testing/) or see [how to receive and verify events](/resources/events/#receive-and-verify-events).
