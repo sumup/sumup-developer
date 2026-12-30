@@ -2,12 +2,40 @@
 title: Events
 description: Use signed webhooks to keep your application in sync with your SumUp account.
 sidebar:
+  label: Overview
   order: 60
 ---
 
 An event records a change in your SumUp account. For example, SumUp sends `checkouts.paid` when a checkout reaches `PAID` status.
 
-Create an event destination to choose [which event types to receive](#event-types) and where SumUp sends them. Each webhook is a signed HTTP POST request to your HTTPS endpoint.
+An event destination specifies which events you want to receive and where to send them. SumUp delivers each notification as a signed HTTP POST request to your HTTPS endpoint.
+
+To try events before deploying an endpoint, [test events locally with the SumUp CLI](/resources/events/testing/).
+
+## Event payload
+
+A `checkouts.paid` notification contains a reference to the checkout.
+
+```json
+{
+  "id": "event_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "type": "checkouts.paid",
+  "created_at": "2026-10-15T12:00:00Z",
+  "object": {
+    "id": "e552de3b-1777-4c91-bdb8-756967678572",
+    "type": "checkout",
+    "url": "https://api.sumup.com/v0.1/checkouts/e552de3b-1777-4c91-bdb8-756967678572"
+  }
+}
+```
+
+Use `id` to identify the event and `object.id` to find the checkout. Fetching the resource returns its current state. It may have changed since the event occurred, and deleted resources may no longer be available.
+
+## Event types
+
+Open the **Events** tab on a resource in the [API reference](/api/) to see when each event occurs. For example, see [Checkouts](/api/tags/checkouts/) or [Members](/api/tags/members/). You can also search for event types when you create or edit a destination in the SumUp Dashboard.
+
+Use `type` to decide how to handle each event. For `checkouts.paid`, [retrieve the checkout](/api/checkouts/get) and [check its status](/online-payments/guides/response-handling/) before updating the order.
 
 ## Before you begin
 
@@ -37,25 +65,6 @@ The subscription applies to the merchant account, so you can omit `return_url` w
 4. Return an empty `204 No Content` response as soon as processing or storage succeeds. Acknowledge and ignore event types you don't handle.
 
 Return `400` for an invalid signature or malformed payload. If a temporary failure prevents you from processing or storing an event, return `500` so SumUp can [retry the delivery](#retries).
-
-### Event payload
-
-A `checkouts.paid` notification contains a reference to the checkout.
-
-```json
-{
-  "id": "event_01ARZ3NDEKTSV4RRFFQ69G5FAV",
-  "type": "checkouts.paid",
-  "created_at": "2026-10-15T12:00:00Z",
-  "object": {
-    "id": "e552de3b-1777-4c91-bdb8-756967678572",
-    "type": "checkout",
-    "url": "https://api.sumup.com/v0.1/checkouts/e552de3b-1777-4c91-bdb8-756967678572"
-  }
-}
-```
-
-Use `id` to identify the event and `object.id` to find the checkout. Fetching the resource returns its current state. It may have changed since the event occurred, and deleted resources may no longer be available.
 
 ### SDK examples
 
@@ -299,13 +308,7 @@ If you queue events, verify them when they arrive. Checking the timestamp again 
 3. Check your application logs for `Checkout paid` followed by the event ID and the checkout ID you saved.
 4. In the SumUp Dashboard, open the destination and check that the delivery succeeded. Your endpoint should have returned `204`.
 
-If no event arrives, check the merchant account, subscription, and endpoint URL. If verification fails, check the destination's signing secret, the original body bytes, and your server clock.
-
-## Event types
-
-To see which event types are available, open [Event destinations](https://me.sumup.com/settings/event-destinations) in the SumUp Dashboard. When you create or edit a destination, you can search for event types under **Events**.
-
-Use the `type` field in the payload to decide how to handle each event. For example, when you receive `checkouts.paid`, [retrieve the checkout](/api/checkouts/get) and [check its status](/online-payments/guides/response-handling/) before updating the order.
+If you don't see a successful delivery, [troubleshoot the webhook](/resources/events/troubleshooting/).
 
 ## Retries
 
@@ -328,12 +331,9 @@ If a delivery fails permanently, use the API to check the current state of the r
 
 ## Identify SumUp webhook requests
 
-SumUp Webhooks sends JSON notifications by HTTPS POST to endpoints that merchants register as event destinations. The service sends requests when subscribed events occur and [retries failed deliveries](#retries). It does not crawl websites.
+SumUp Webhooks only sends notifications to registered destinations. It does not crawl websites. See [how to identify webhook requests in your firewall logs](/resources/events/troubleshooting/#my-firewall-blocks-webhooks).
 
-Look for this `User-Agent` in your server or firewall logs.
+## Next steps
 
-```http
-User-Agent: SumUp-Webhooks/1.0 (+https://developer.sumup.com/)
-```
-
-Anyone can set this header. Always [verify the signature](#receive-and-verify-events) before processing a notification. If a firewall returns `403`, SumUp won't retry that delivery.
+- [Test events locally](/resources/events/testing/) with the SumUp CLI.
+- [Troubleshoot event deliveries](/resources/events/troubleshooting/) using your application logs and the SumUp Dashboard.
