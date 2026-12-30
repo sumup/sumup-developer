@@ -56,12 +56,6 @@ const { chunk, grouped } = Astro.props;
       <EndpointList operations={chunk.operations.operations} />
     </section>
   )}
-  {chunk.webhooks && (
-    <section data-api-endpoint-group>
-      <h2 id={chunk.webhooks.anchor}>Webhooks</h2>
-      <EndpointList operations={chunk.webhooks.operations} />
-    </section>
-  )}
 </div>
 <style>
   .api-index {
