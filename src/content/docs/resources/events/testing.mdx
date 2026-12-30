@@ -1,0 +1,81 @@
+---
+title: Test events locally
+description: Send a signed example to a local webhook receiver and listen for events from your sandbox merchant account with the SumUp CLI.
+sidebar:
+  order: 2
+---
+
+Use the SumUp CLI to test your receiver before you deploy it. Start with an example to check your signature verification. Use a sandbox payment to test code that retrieves a real checkout.
+
+## Before you begin
+
+- [Install the SumUp CLI](/tools/cli/#install-the-cli). Run `sumup events --help` and check that it lists `trigger`, `generate-secret`, and `listen`.
+- For the example receiver, install [Go](https://go.dev/doc/install) 1.25 or later. You can also use your own receiver.
+
+You don't need an API key or an event destination to send an example.
+
+## 1. Inspect an example
+
+List the event types in your CLI version and print an example payment event.
+
+```bash
+sumup events types
+sumup events trigger checkouts.paid
+```
+
+The second command prints a [checkout event](/resources/events/#event-payload) with a new event ID and timestamp. The checkout ID and URL are examples. The command doesn't create a payment or send anything to your event destinations.
+
+## 2. Start a local receiver
+
+Generate a signing secret for this terminal session. Keep it separate from your destination's signing secret.
+
+```bash
+export SUMUP_CLI_EVENT_SECRET="$(sumup events generate-secret)"
+```
+
+Start the [Go SDK example](https://github.com/sumup/sumup-go/tree/v0.23.0/example/events) in the background in the same terminal. Pass the local secret to the receiver as `SUMUP_EVENT_SECRET`.
+
+```bash
+SUMUP_EVENT_SECRET="$SUMUP_CLI_EVENT_SECRET" go run github.com/sumup/sumup-go/example/events@v0.23.0 &
+```
+
+Wait for `Listening on http://localhost:8080/events`. If you use your own receiver, start it with the same secret and substitute its URL below. Skip resource lookups for example data.
+
+## 3. Forward a signed example
+
+Send the example directly to your local receiver.
+
+```bash
+sumup events trigger checkouts.paid --forward-to http://localhost:8080/events
+```
+
+The CLI signs the request body and sends the signature in `X-SumUp-Webhook-Signature`. The example receiver verifies it and returns `204`.
+
+```text
+Forwarded event (HTTP 204).
+```
+
+The Go example logs `unhandled event` with the event ID and `checkouts.paid`. This is expected because its fallback handler logs events without a registered callback.
+
+To stop the background receiver, run `fg` in the same terminal and press **Ctrl+C**.
+
+## 4. Test with a sandbox payment
+
+Use a live event to test the [SDK examples that retrieve the checkout](/resources/events/#sdk-examples).
+
+1. [Configure the CLI](/tools/cli/#configure-authentication) with a secret API key for your [sandbox merchant account](/online-payments/testing/#setting-up-a-sandbox-merchant-account). Set `SUMUP_MERCHANT_CODE` to the same account's merchant code.
+2. Start your receiver with the local signing secret and sandbox API key.
+3. Listen for new payments and forward them to your receiver.
+
+   ```bash
+   sumup events listen --events checkouts.paid --forward-to http://localhost:8080/events
+   ```
+
+4. Wait for `Listening for live events`. In another terminal or your application, [create a checkout](/api/checkouts/create) and pay with a [test card](/online-payments/testing/#test-successful-payments).
+5. Match `object.id` in the CLI output to the checkout ID. Check your receiver's logs and the HTTP status in the terminal. Press **Ctrl+C** to stop listening.
+
+Omit `--forward-to` to print events without running a receiver. The stream only includes events that occur while you're connected. It doesn't replay missed events or retry failed local requests.
+
+## Next steps
+
+[Create an event destination](/resources/events/#create-an-event-destination) to test delivery to a public HTTPS endpoint. Configure that receiver with the destination's signing secret from the SumUp Dashboard.

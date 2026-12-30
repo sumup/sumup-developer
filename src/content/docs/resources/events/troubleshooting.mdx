@@ -1,0 +1,50 @@
+---
+title: Troubleshoot event deliveries
+description: Diagnose missing events, signature errors, failed webhook deliveries, and duplicate notifications.
+sidebar:
+  label: Troubleshooting
+  order: 3
+---
+
+Start with the merchant account, event type, and time of the expected change. For a registered destination, open [Event destinations](https://me.sumup.com/settings/event-destinations) in the SumUp Dashboard. Select the destination and inspect its delivery attempts.
+
+## I didn't receive an event
+
+- **No delivery appears.** Check that the destination is active, belongs to the correct merchant account, and subscribes to the expected [event type](/resources/events/#event-types). For `checkouts.paid`, confirm that the checkout reached `PAID` after you subscribed.
+- **A delivery appears, but my application has no record of it.** Compare the destination URL with your route. Check the HTTP response and your proxy or firewall logs for the same time.
+- **The CLI didn't print an event.** Confirm the merchant code and event filter. Start listening before you perform the sandbox action. [Local examples](/resources/events/testing/) go directly to the URL you specify and never appear in the live stream or Dashboard.
+
+## Signature verification fails
+
+1. Confirm which request you received. A [checkout status callback](/online-payments/webhooks/) uses `return_url` and has no event destination signature.
+2. For a destination, use its own signing secret. For local forwarding, the receiver's `SUMUP_EVENT_SECRET` must match the CLI's `SUMUP_CLI_EVENT_SECRET`.
+3. Pass the original request bytes and the complete `X-SumUp-Webhook-Signature` header to the [verifier](/resources/events/#receive-and-verify-events). Check whether middleware parsed or reformatted the JSON first.
+4. Synchronize the server clock. Verify the timestamp when the request arrives, before you queue the event.
+
+## My endpoint returns an error
+
+Check the most recent attempt. If processing takes too long, verify the signature, save the event in a durable queue, and return `204`. Process the queued event separately.
+
+SumUp [retries temporary failures](/resources/events/#retries). A redirect stops delivery, so configure the final HTTPS URL. A `410 Gone` response deactivates the destination. Correct the response before you reactivate it.
+
+## My firewall blocks webhooks
+
+SumUp Webhooks sends HTTPS POST requests to registered event destinations. It doesn't crawl websites. Look for this header in your firewall logs.
+
+```http
+User-Agent: SumUp-Webhooks/1.0 (+https://developer.sumup.com/)
+```
+
+A `403 Forbidden` response stops retries for that delivery. Check which rule blocked the request. Anyone can set the user agent, so always [verify the signature](/resources/events/#receive-and-verify-events).
+
+## I received the same event twice
+
+Compare the event IDs. Retries and redeliveries keep the same `id`, even when the signature changes. Record the ID with the work you perform and acknowledge duplicates with a `2xx` response. Different events can refer to the same `object.id`.
+
+## Events arrived out of order or I missed an update
+
+Retrieve the resource through its API to reconcile your records with its current state. For example, [retrieve a checkout](/api/checkouts/get) using `object.id` and check its status before fulfilling an order. A deleted resource might no longer be available.
+
+## Still stuck?
+
+[Contact SumUp](https://www.sumup.com/contact/) with the event type, event ID if available, approximate time in UTC, and HTTP status. Keep API keys, signing secrets, and signature headers out of the report.

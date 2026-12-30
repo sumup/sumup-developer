@@ -31,7 +31,7 @@ This is the lowest-effort way to launch an online checkout while keeping payment
 1. Create a checkout and set `hosted_checkout.enabled` to `true`.
 2. Store the returned checkout `id` and `hosted_checkout_url`.
 3. Redirect the customer to `hosted_checkout_url`, or share that URL in the flow you are building.
-4. After the customer completes the payment, verify the final result through the API or with [webhooks](/online-payments/webhooks/).
+4. After the customer completes the payment, [verify the checkout status](/online-payments/guides/response-handling/). You can [subscribe to checkout events](/resources/events/) to receive updates.
 
 <Callout type="note" title="Note">
   A Hosted Checkout session is available for 30 minutes. After that, unpaid sessions show an expired or not found page.
