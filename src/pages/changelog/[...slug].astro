@@ -8,6 +8,7 @@ import slugify from "@sindresorhus/slugify";
 import { Anchor, Body } from "@sumup-oss/circuit-ui";
 import MarkdownLink from "@components/MarkdownLink.astro";
 import { headingComponents } from "@components/nimbus/HeadingPermalink";
+import { components } from "../../components";
 import StandaloneLayout from "../../layouts/StandaloneLayout.astro";
 
 export const prerender = true;
@@ -29,7 +30,9 @@ const { entry, Content, markdownUrl } = await getCollectionPageProps(
   <div data-pagefind-body>
     <article class="post">
       <div class="docs-content">
-        <Content components={{ ...headingComponents, a: MarkdownLink }} />
+        <Content
+          components={{ ...components, ...headingComponents, a: MarkdownLink }}
+        />
       </div>
     </article>
     <Body size="s" color="subtle" className="meta">

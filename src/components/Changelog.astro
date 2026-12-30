@@ -8,6 +8,7 @@ import { archiveTitle, type ChangelogArchive } from "@lib/changelog";
 import { render } from "astro:content";
 import slugify from "@sindresorhus/slugify";
 import { Status, Body, Anchor, Headline } from "@sumup-oss/circuit-ui";
+import { components } from "../components";
 import StandaloneLayout from "../layouts/StandaloneLayout.astro";
 
 type Props = ChangelogArchive;
@@ -117,7 +118,7 @@ const posts = await Promise.all(
             headingLevel={headingLevel}
             sourceUrl={getEntryHref(id)}
           >
-            <Content components={{ a: MarkdownLink }} />
+            <Content components={{ ...components, a: MarkdownLink }} />
           </NestedContent>
         </article>
       </div>
