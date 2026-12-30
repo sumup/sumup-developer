@@ -38,6 +38,41 @@ async function renderTag(name: string) {
   return { dom: new JSDOM(html), page, overview };
 }
 
+it("shows endpoint links and inline events in separate tabs", async () => {
+  const { dom, page } = await renderTag("Checkouts");
+  const doc = dom.window.document;
+  const endpoints = doc.querySelector('[data-nb-tab-label="Endpoints"]')!;
+  expect(endpoints.querySelectorAll("[data-api-endpoint]")).toHaveLength(
+    page.operations.length,
+  );
+  expect(doc.querySelector("[data-api-endpoint-filter]")).toBeNull();
+  expect(endpoints.querySelector(".description")).toBeNull();
+  for (const operation of page.operations) {
+    expect(
+      endpoints.querySelector(`a[href="${operation.href}"]`)?.textContent,
+    ).toContain(operation.label);
+  }
+  const events = doc.querySelector('[data-nb-tab-label="Events"]')!;
+  const names = [...events.querySelectorAll("li code")].map(
+    (node) => node.textContent,
+  );
+  expect(names).toContain("checkouts.paid");
+  expect(names).not.toContain("sales.completed");
+  expect(
+    events.querySelector("a, [data-api-endpoint], [data-http-method]"),
+  ).toBeNull();
+  dom.window.close();
+});
+
+it("shows an empty state for resources without events", async () => {
+  const { dom } = await renderTag("Customers");
+  expect(
+    dom.window.document.querySelector('[data-nb-tab-label="Events"]')
+      ?.textContent,
+  ).toContain("No events for this resource.");
+  dom.window.close();
+});
+
 it("renders every core object beneath the overview with prepared fields", async () => {
   const { dom, overview } = await renderTag("Sales");
   const doc = dom.window.document;

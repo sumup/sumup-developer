@@ -45,6 +45,7 @@ const guideLinks = (text: string) =>
 
 export type TagOverviewSource = {
   description: string;
+  eventsMarkdown: string;
   coreObjects: CoreObject[];
 };
 
@@ -65,7 +66,8 @@ export const apiDescription = (source: string) =>
 
 /** Enrich a copy for Nimbus; synchronized contracts and samples stay untouched. */
 export async function createApiReference() {
-  const spec = structuredClone(source);
+  // Nimbus generates a page per webhook. Keep events on their resource pages.
+  const { webhooks, ...spec } = structuredClone(source);
   const operations: Record<string, string> = {};
   const tagOverviews: Record<string, TagOverviewSource> = {};
   const coreNames: Record<string, string[]> = {};
@@ -161,6 +163,14 @@ export async function createApiReference() {
     const notes = [tag.description];
     if ("x-beta" in tag && tag["x-beta"]) notes.push("**Beta.**");
     const description = apiDescription(notes.filter(Boolean).join("\n\n"));
+    const eventsMarkdown = Object.entries(webhooks)
+      .filter(([, { post }]) => post.tags.includes(tag.name))
+      .map(
+        ([name, { post }]) =>
+          `- \`${name}\`  \n  ${post.description.replaceAll("\n", "\n  ")}`,
+      )
+      .join("\n");
+    if (eventsMarkdown) notes.push(`**Events:**\n\n${eventsMarkdown}`);
     const coreObjects: string[] = [];
     if ("x-core-objects" in tag) {
       const objects = tag["x-core-objects"] as { $ref: string }[];
@@ -184,6 +194,7 @@ export async function createApiReference() {
     }
     tagOverviews[`/api/tags/${tagSlug}/`] = {
       description,
+      eventsMarkdown: apiDescription(eventsMarkdown),
       coreObjects: [],
     };
     coreNames[`/api/tags/${tagSlug}/`] = coreObjects;

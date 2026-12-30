@@ -74,6 +74,25 @@ it("keeps established operation URLs and passes SDK samples through to Nimbus", 
   }
 });
 
+it("lists events on their resource pages without publishing webhook routes", () => {
+  expect(
+    getApiPageSlugs(model).some(({ slug }) => slug.startsWith("webhooks/")),
+  ).toBe(false);
+  for (const tag of source.tags) {
+    const page = getApiPageProps(model, `tags.${tag.name}`);
+    const markdown = renderApiPageMarkdown(page);
+    const events = tagOverviews[page.href].eventsMarkdown;
+    for (const [name, { post }] of Object.entries(source.webhooks)) {
+      const expected = post.tags.includes(tag.name);
+      expect(events.includes(`\`${name}\``)).toBe(expected);
+      if (expected) {
+        expect(markdown).toContain(name);
+        expect(markdown).toContain(post.description);
+      }
+    }
+  }
+});
+
 it("keeps colliding schema names usable without publishing schema pages", () => {
   const page = getApiPageProps(model, "ProcessCheckout");
   expect(page.kind).toBe("operation");

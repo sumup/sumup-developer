@@ -19,9 +19,7 @@ const nextPart = home?.parts[home.part.number];
 
 <div
   class="api-docs"
-  data-api-endpoint-index={
-    page.kind === "api" || page.kind === "section" ? "" : undefined
-  }
+  data-api-endpoint-index={page.kind === "api" ? "" : undefined}
 >
   {page.deprecated && (
     <div class="deprecation" role="note">
@@ -44,9 +42,7 @@ const nextPart = home?.parts[home.part.number];
       )}
     </div>
   )}
-  {(page.kind === "api" || (page.kind === "section" && !tagOverview)) && (
-    <EndpointFilter />
-  )}
+  {page.kind === "api" && <EndpointFilter />}
   {page.kind === "operation" ? (
     <Operation page={page} />
   ) : page.kind === "section" && tagOverview ? (

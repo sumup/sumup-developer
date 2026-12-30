@@ -5,11 +5,12 @@ import MarkdownContent from "@components/MarkdownContent.astro";
 import MethodStatus from "./MethodStatus.astro";
 interface Props {
   operations: ApiOperationRef[];
+  compact?: boolean;
 }
-const { operations } = Astro.props;
+const { operations, compact = false } = Astro.props;
 ---
 
-<ul class="endpoints">
+<ul class:list={["endpoints", { compact }]}>
   {operations.map((operation) => (
     <li data-api-endpoint>
       <a href={operation.href}>
@@ -20,7 +21,7 @@ const { operations } = Astro.props;
         </span>
         {operation.deprecated && <small>Deprecated</small>}
       </a>
-      {operation.description && (
+      {!compact && operation.description && (
         <MarkdownContent
           class="description"
           set:html={renderMarkdown(operation.description)}
@@ -38,6 +39,9 @@ const { operations } = Astro.props;
   li {
     padding-block: var(--cui-spacings-kilo);
     border-bottom: 1px solid var(--cui-border-divider);
+  }
+  .compact li {
+    padding-block: var(--cui-spacings-byte);
   }
   a {
     display: flex;
