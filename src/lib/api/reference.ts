@@ -16,7 +16,6 @@ type Operation = {
   "x-codegen": { method_name: string };
   "x-scopes"?: string[];
   "x-permissions"?: (string | { relation: string })[];
-  "x-deprecation-notice"?: string;
   "x-codeSamples"?: { lang: string; label: string; source: string }[];
 };
 
@@ -64,10 +63,61 @@ export const apiDescription = (source: string) =>
       ].join("\n"),
   );
 
+type Deprecation = {
+  description?: string;
+  date?: string;
+  sunset?: string;
+  "successor-version"?: string;
+  documentation?: string;
+};
+
+function deprecationNotice(details: Deprecation) {
+  const { description, date, sunset, documentation } = details;
+  const successor = details["successor-version"];
+  const parts = [
+    description?.trim(),
+    date && `Deprecation takes effect on ${date}.`,
+    sunset && `Sunset is scheduled for ${sunset}.`,
+    successor && `Use \`${successor}\` instead.`,
+  ];
+  if (documentation && !description?.includes(`](${documentation})`)) {
+    parts.push(`See the [deprecation documentation](<${documentation}>).`);
+  }
+  const notice = parts.filter(Boolean).join(" ");
+  return notice && `**Deprecation notice.** ${notice}`;
+}
+
+// Enrich descriptions before Nimbus builds both pages and agent Markdown.
+// Only the OpenAPI deprecated flag controls the status badges.
+function addDeprecationNotices(value: unknown) {
+  if (!value || typeof value !== "object") return;
+  if ("x-deprecation" in value) {
+    const node = value as {
+      description?: string;
+      "x-deprecation": Deprecation;
+    };
+    const notice = deprecationNotice(node["x-deprecation"]);
+    if (notice)
+      node.description = [node.description, notice]
+        .filter(Boolean)
+        .join("\n\n");
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "properties" || key === "schemas") {
+      // Field names such as "default" are not OpenAPI keywords here.
+      Object.values(child).forEach(addDeprecationNotices);
+    } else if (key !== "example" && key !== "examples" && key !== "default") {
+      addDeprecationNotices(child);
+    }
+  }
+}
+
 /** Enrich a copy for Nimbus; synchronized contracts and samples stay untouched. */
-export async function createApiReference() {
+export async function createApiReference(input = source) {
   // Nimbus generates a page per webhook. Keep events on their resource pages.
-  const { webhooks, ...spec } = structuredClone(source);
+  const copy = structuredClone(input);
+  addDeprecationNotices(copy);
+  const { webhooks, ...spec } = copy;
   const operations: Record<string, string> = {};
   const tagOverviews: Record<string, TagOverviewSource> = {};
   const coreNames: Record<string, string[]> = {};
@@ -139,11 +189,6 @@ export async function createApiReference() {
       // access requirements in the derived description so agents see them too.
       const notes = [operation.description ?? ""];
       if ("x-beta" in operation && operation["x-beta"]) notes.push("**Beta.**");
-      if (operation["x-deprecation-notice"]) {
-        notes.push(
-          `**Deprecation notice:** ${operation["x-deprecation-notice"]}`,
-        );
-      }
       if (operation["x-scopes"]?.length) {
         notes.push(
           `**OAuth scopes:** Requires one of: ${operation["x-scopes"].map((scope) => `\`${scope}\``).join(", ")}.`,

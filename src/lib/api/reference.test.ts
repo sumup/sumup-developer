@@ -37,12 +37,9 @@ let model: ApiModel;
 let legacyLinks: Record<string, string>;
 let tagOverviews: Record<string, TagOverviewSource>;
 
-beforeAll(async () => {
-  const original = JSON.stringify(source);
-  const reference = await createApiReference();
-  legacyLinks = reference.legacyLinks;
-  tagOverviews = reference.tagOverviews;
-  model = await buildApiModel({
+async function buildReference(input = source) {
+  const reference = await createApiReference(input);
+  const model = await buildApiModel({
     collection: "api",
     spec: reference.spec as unknown as Record<string, JsonValue>,
     requireOperationId: true,
@@ -53,7 +50,60 @@ beforeAll(async () => {
     },
     samples: { generate: ["curl"], keepGenerated: ["curl"] },
   });
+  return { ...reference, model };
+}
+
+beforeAll(async () => {
+  const original = JSON.stringify(source);
+  ({ model, legacyLinks, tagOverviews } = await buildReference());
   expect(JSON.stringify(source)).toBe(original);
+});
+
+it("publishes structured deprecation notices in HTML and agent Markdown", async () => {
+  const input = structuredClone(source);
+  const operation = input.paths["/v0.1/checkouts"].get;
+  const guide = "https://developer.sumup.com/resources/authorization/";
+  Object.assign(operation, {
+    "x-deprecation": {
+      description: "Move to the new endpoint.",
+      date: "2027-01-01",
+      sunset: "2027-07-01T00:00:00Z",
+      "successor-version": "/v2/checkouts",
+      documentation: guide,
+    },
+  });
+  const field = input.components.schemas.Member.properties.permissions;
+  Object.assign(field, {
+    "x-deprecation": {
+      description: `Use \`roles\` instead. [Read the guide](${guide})`,
+      documentation: guide,
+    },
+  });
+  const original = JSON.stringify(input);
+  const reference = await buildReference(input);
+  expect(JSON.stringify(input)).toBe(original);
+
+  const page = getApiPageProps(reference.model, operation.operationId);
+  expect(page.deprecated).toBeFalsy();
+  expect(page.description).toContain(operation.description);
+  for (const output of [page.descriptionHtml, renderApiPageMarkdown(page)]) {
+    expect(output).toContain("Move to the new endpoint.");
+    expect(output).toContain("2027-01-01");
+    expect(output).toContain("2027-07-01T00:00:00Z");
+    expect(output).toContain("/v2/checkouts");
+    expect(output).toContain(guide);
+  }
+  expect(page.descriptionHtml).toContain(`href="${guide}"`);
+
+  const members = getApiPageProps(reference.model, "tags.Members");
+  const [member] = reference.tagOverviews[members.href].coreObjects;
+  const permissions = member.fields.find((item) => item.name === "permissions");
+  expect(permissions?.deprecated).toBe(true);
+  expect(permissions?.descriptionHtml).toContain(
+    "Use <code>roles</code> instead.",
+  );
+  expect(permissions?.descriptionHtml?.split(guide)).toHaveLength(2);
+  expect(renderApiPageMarkdown(members)).toContain("Use `roles` instead.");
 });
 
 it("keeps established operation URLs and passes SDK samples through to Nimbus", () => {
